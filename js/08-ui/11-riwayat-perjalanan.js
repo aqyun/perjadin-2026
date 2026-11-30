@@ -290,6 +290,11 @@ function buildRevisionSummaryNote(oldItem, newItem) {
   if (oldMak !== newMak) {
     diffs.push(`MAK (${oldMak || '-'} → ${newMak || '-'})`);
   }
+  const oldOutput = String(oldItem.draft?.fields?.cfg_kegiatan || '').trim();
+  const newOutput = String(newItem.draft?.fields?.cfg_kegiatan || '').trim();
+  if (oldOutput !== newOutput) {
+    diffs.push('Output');
+  }
   if ((oldItem.agenda || '').trim() !== (newItem.agenda || '').trim()) {
     diffs.push('Agenda');
   }

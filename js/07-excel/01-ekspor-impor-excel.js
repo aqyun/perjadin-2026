@@ -18,6 +18,7 @@ const EXCEL_TRIP_FIELDS = [
   ['Kode Kegiatan', 'kodeKegiatan', 'text'],
   ['Kode Sub Kegiatan', 'kodeSubKegiatan', 'text'],
   ['MAK', 'mak', 'text'],
+  ['Output', 'cfg_kegiatan', 'text'],
   ['Biaya Uang Harian', 'cbUH', 'check'],
   ['Biaya Hotel', 'cbHotel', 'check'],
   ['Biaya DPR', 'cbDPR', 'check'],
@@ -56,7 +57,6 @@ const EXCEL_SETTING_FIELDS = [
   ['Nomor Bukti Kuitansi', 'cfg_noBuktiKuitansi'],
   ['Kota Asal', 'cfg_kotaAsal'],
   ['Alamat Kop Kuitansi', 'cfg_alamatKuitansi'],
-  ['Output', 'cfg_kegiatan'],
   ['Nama PPK', 'cfg_ppkNama'],
   ['NIP PPK', 'cfg_ppkNip'],
   ['Jabatan PPK', 'cfg_ppkJabatan'],
@@ -1143,6 +1143,13 @@ function applyPerjadinExcel(wb) {
 
   excelSheetRows(wb, 'Pengaturan').slice(1).forEach(row => {
     const label = String(row[0] ?? '').trim();
+    if (label === 'Output') {
+      if (!tripMap.has('Output')) {
+        const outEl = document.getElementById('cfg_kegiatan');
+        if (outEl) outEl.value = String(row[1] ?? '').trim();
+      }
+      return;
+    }
     const field = EXCEL_SETTING_FIELDS.find(([l]) => l === label);
     if (!field) return;
     const el = document.getElementById(field[1]);

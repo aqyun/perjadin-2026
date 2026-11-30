@@ -41,7 +41,7 @@ function collectPerjadinDraftData() {
   const fieldIds = [
     'noST', 'noSTNum', 'noSTSuffix',
     'tglST', 'tglSPD', 'tglBerangkat', 'tglKembali', 'lamaTugas',
-    'provinsiTujuan', 'kotaTujuan', 'agenda', 'kodeKegiatan', 'kodeSubKegiatan', 'mak',
+    'provinsiTujuan', 'kotaTujuan', 'agenda', 'kodeKegiatan', 'kodeSubKegiatan', 'mak', 'cfg_kegiatan',
     'cbUH', 'cbHotel', 'cbDPR', 'cbTiket',
     'persenUH', 'jenisKegiatan', 'cbKonsumsi',
     'jmlMakanRapat', 'jmlSnackRapat', 'tarifMakan', 'tarifSnack', 'cbTarifMakanManual',
@@ -312,6 +312,8 @@ function resetPerjadinForm(isSilent = false) {
   if (agenda) agenda.value = '';
   const mak = document.getElementById('mak');
   if (mak) mak.value = '';
+  const cfgKegiatan = document.getElementById('cfg_kegiatan');
+  if (cfgKegiatan) cfgKegiatan.value = cfgKegiatan.defaultValue || 'Penyelenggaraan Kegiatan Protokoler Kementerian';
 
   const prov = document.getElementById('provinsiTujuan');
   if (prov) prov.value = '';
