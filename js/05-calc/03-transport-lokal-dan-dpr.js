@@ -495,7 +495,8 @@ function hitungBiaya(emp) {
   const { days, nights } = getEmpDays(emp.id);
   const cbUH = cfg.uhActive;
   const cbHotel = cfg.hotelActive;
-  const uhPercent = cfg.uhPercent ?? (Number(document.getElementById('uhPersentase')?.value) || 1);
+  const uhPercent = cfg.uhPercent ?? (document.getElementById('uhPersentase')?.value || 1);
+  const isMixedUh = (uhPercent === 'custom');
   const isDkiJakarta = sbm.provinsi === 'DKI JAKARTA';
   const isKepSeribu = typeof isKepulauanSeribuTarget === 'function' ? isKepulauanSeribuTarget(sbm) : !!(sbm.isKepulauanSeribu || (sbm.sekitarJakarta && sbm.sekitarJakarta.id === 'kep_seribu'));
   const isDkiNoUh = isDkiJakarta && !isKepSeribu;
@@ -503,6 +504,12 @@ function hitungBiaya(emp) {
   let uhBaseRate = 0;
   let uhTitle = '';
   let effectivePercent = 1;
+  let uhDaysKdo = 0;
+  let uhDaysFull = 0;
+  let uhRateKdo = 0;
+  let uhRateFull = 0;
+  let uhGrossKdo = 0;
+  let uhGrossFull = 0;
 
   if (isDkiNoUh) {
     uhBaseRate = 0;
@@ -518,8 +525,24 @@ function hitungBiaya(emp) {
     effectivePercent = 1;
   } else {
     uhBaseRate = isKepSeribu ? 210000 : sbm.uh;
-    effectivePercent = uhPercent;
-    uhTitle = Math.round((uhPercent ?? 1) * 100) === 100 ? 'Uang Harian' : `Uang Harian ${Math.round((uhPercent ?? 1) * 100)}%`;
+    if (isMixedUh) {
+      uhDaysKdo = (cfg.uhDaysKdo !== undefined && cfg.uhDaysKdo !== null && Number(cfg.uhDaysKdo) >= 0) ? Number(cfg.uhDaysKdo) : 1;
+      uhDaysFull = (cfg.uhDaysFull !== undefined && cfg.uhDaysFull !== null && Number(cfg.uhDaysFull) >= 0)
+        ? Number(cfg.uhDaysFull)
+        : Math.max(0, days - uhDaysKdo);
+
+      uhRateKdo = Math.round(uhBaseRate * 0.6);
+      uhRateFull = uhBaseRate;
+      uhGrossKdo = Math.round(uhRateKdo * uhDaysKdo);
+      uhGrossFull = Math.round(uhRateFull * uhDaysFull);
+
+      const totalGross = uhGrossKdo + uhGrossFull;
+      effectivePercent = (days > 0 && uhBaseRate > 0) ? (totalGross / (uhBaseRate * days)) : 0.8;
+      uhTitle = `Uang Harian Campuran (${uhDaysKdo}h Sewa/KDO & ${uhDaysFull}h Mandiri)`;
+    } else {
+      effectivePercent = Number(uhPercent) || 1;
+      uhTitle = Math.round(effectivePercent * 100) === 100 ? 'Uang Harian' : `Uang Harian ${Math.round(effectivePercent * 100)}%`;
+    }
   }
 
   const multiProv = typeof getMultiProvData === 'function' ? getMultiProvData() : null;
@@ -554,7 +577,7 @@ function hitungBiaya(emp) {
 
   const uhGross = isMultiProv
     ? (uhGross1 + uhGross2)
-    : (cbUH && !isDkiNoUh ? Math.round(uhBaseRate * days * effectivePercent) : 0);
+    : (cbUH && !isDkiNoUh ? (isMixedUh && jenisKeg !== 'diklat' && jenisKeg !== 'fullboard' ? (uhGrossKdo + uhGrossFull) : Math.round(uhBaseRate * days * effectivePercent)) : 0);
 
   const hasKonsumsi = cbUH && cfg.hasKonsumsi;
   const isMealManual = cfg.mealMode === 'manual';
@@ -658,6 +681,14 @@ function hitungBiaya(emp) {
     tiket: tiketVal,
     customCosts,
     total: uh + hotel + representatif + dprVal + tiketVal + customTotal,
+    isMixedUh: isMixedUh && !isDkiNoUh && jenisKeg !== 'diklat' && jenisKeg !== 'fullboard',
+    uhDaysKdo,
+    uhDaysFull,
+    uhRateKdo,
+    uhRateFull,
+    uhGrossKdo,
+    uhGrossFull,
+    uhAlasan60: cfg.uhAlasan60 || 'Sewa Kendaraan',
     isMultiProv,
     multiProvData: isMultiProv ? {
       sbm1,

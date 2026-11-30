@@ -555,6 +555,9 @@ function openLinkedPerdinFromBbm(e = null) {
     }
     return;
   }
+  if (typeof syncLinkedPerjadinTripToForm === 'function') {
+    syncLinkedPerjadinTripToForm(linkedTrip);
+  }
   if (typeof openTripPdfModal === 'function') {
     openTripPdfModal(linkedTrip.id);
   }
@@ -817,10 +820,15 @@ function checkBbmDecemberRule() {
  * HANYA personil yang terdaftar pada Surat Perintah Tugas (SPT) aktif
  */
 function getAvailablePelakuList() {
-  const list = [
-    { nama: 'Kendaraan Dinas Operasional (KDO)', nip: '', gol: '' }
-  ];
-  const seen = new Set(['kendaraan dinas operasional (kdo)']);
+  const katVal = document.getElementById('bbm_kategoriKendaraan')?.value || window.currentBbmRecord?.kategoriKendaraan || 'dinas';
+  const isPribadi = katVal === 'pribadi';
+  const list = [];
+  const seen = new Set();
+
+  if (!isPribadi) {
+    list.push({ nama: 'Kendaraan Dinas Operasional (KDO)', nip: '', gol: '' });
+    seen.add('kendaraan dinas operasional (kdo)');
+  }
 
   const activeTrip = (typeof resolveActiveBbmTrip === 'function') ? resolveActiveBbmTrip(window.currentBbmRecord) : null;
 
@@ -829,7 +837,8 @@ function getAvailablePelakuList() {
     activeTrip.employees.forEach(emp => {
       if (emp && emp.nama && !seen.has(emp.nama.toLowerCase())) {
         seen.add(emp.nama.toLowerCase());
-        list.push({ nama: emp.nama, nip: emp.nip || '', gol: emp.golongan || emp.gol || '' });
+        const empIdObj = (typeof resolveBbmPelaksanaIdentity === 'function') ? resolveBbmPelaksanaIdentity(emp.nama, emp.nip) : { nama: emp.nama, nip: emp.nip || '' };
+        list.push({ nama: empIdObj.nama || emp.nama, nip: empIdObj.nip || emp.nip || '', gol: emp.golongan || emp.gol || '' });
       }
     });
   }
@@ -858,16 +867,6 @@ function getAvailablePelakuList() {
         list.push({ nama: emp.nama, nip: emp.nip || '', gol: emp.golongan || emp.gol || '' });
       }
     });
-  }
-
-  // 4. Pelaksana berkas / Pembuat Daftar di SPT Induk
-  const pelaksanaRaw = activeTrip?.lk_pelaksana || activeTrip?.draft?.fields?.lk_pelaksana || activeTrip?.pelaksanaNama || (useTab1Emps ? document.getElementById('lk_pelaksana')?.value : '') || document.getElementById('bbm_pelaksanaNama')?.value || '';
-  if (pelaksanaRaw) {
-    const pelaksana = (typeof resolveBbmPelaksanaIdentity === 'function') ? resolveBbmPelaksanaIdentity(pelaksanaRaw) : { nama: pelaksanaRaw };
-    if (pelaksana.nama && !seen.has(pelaksana.nama.toLowerCase())) {
-      seen.add(pelaksana.nama.toLowerCase());
-      list.push({ nama: pelaksana.nama, nip: pelaksana.nip || '', gol: '' });
-    }
   }
 
   return list;
@@ -945,6 +944,52 @@ function onBbmBulanPengerjaanChange(val) {
 window.onBbmBulanPengerjaanChange = onBbmBulanPengerjaanChange;
 
 /**
+ * Sinkronisasi otomatis data Perjalanan Dinas induk ke formulir Tab 1 (Input Perjalanan)
+ * saat berkas BBM yang terikat dibuka/dimuat (karena Berkas BBM & Perjadin adalah 1 bundle).
+ */
+function syncLinkedPerjadinTripToForm(linkedTrip) {
+  if (!linkedTrip || !linkedTrip.draft || !linkedTrip.draft.fields) return false;
+  // Jika trip ini sudah aktif sedang diedit di Tab 1, tidak perlu restore ulang
+  if (window._activeEditingTrip?.id && String(window._activeEditingTrip.id) === String(linkedTrip.id)) {
+    return true;
+  }
+
+  const rawMetode = linkedTrip.metodePembayaran || linkedTrip.draft?.fields?.metodePembayaran || linkedTrip.draft?.fields?.lk_metodePembayaran || 'LS';
+  const itemMetode = String(rawMetode).trim().toUpperCase() === 'KKP' ? 'KKP' : 'LS';
+  const itemMak = linkedTrip.mak || linkedTrip.draft?.fields?.mak || '';
+
+  window._activeEditingTrip = {
+    id: linkedTrip.id,
+    cloudId: linkedTrip.cloudId || null,
+    isCloud: !!linkedTrip.isCloud,
+    origNoST: linkedTrip.noST || '',
+    origMak: itemMak,
+    origMetode: itemMetode,
+    status_berkas: linkedTrip.status_berkas || 'diproses',
+    revision_log: Array.isArray(linkedTrip.revision_log) ? [...linkedTrip.revision_log] : []
+  };
+
+  if (typeof restorePerjadinDraftData === 'function') {
+    try {
+      restorePerjadinDraftData(linkedTrip.draft);
+    } catch (e) {
+      console.warn('Gagal memulihkan draft Perjadin induk saat sinkronisasi bundle BBM:', e);
+    }
+  }
+
+  if (typeof onMetodePembayaranChange === 'function') {
+    onMetodePembayaranChange(itemMetode);
+  }
+
+  if (typeof updateRevisionBanner === 'function') {
+    updateRevisionBanner(window._activeEditingTrip);
+  }
+
+  return true;
+}
+window.syncLinkedPerjadinTripToForm = syncLinkedPerjadinTripToForm;
+
+/**
  * Muat data record ke form input
  */
 function loadBbmRecordIntoForm(rec) {
@@ -967,6 +1012,9 @@ function loadBbmRecordIntoForm(rec) {
   const parentCheck = validateBbmParentSpt(rec);
   const hasValidSpt = parentCheck.valid;
   if (hasValidSpt) {
+    if (parentCheck.trip && typeof syncLinkedPerjadinTripToForm === 'function') {
+      syncLinkedPerjadinTripToForm(parentCheck.trip);
+    }
     const recIdentity = resolveParentTripPelaksanaIdentity(parentCheck, rec);
     rec.pelaksanaNama = recIdentity.nama;
     rec.pelaksanaNip = recIdentity.nip;
@@ -1055,15 +1103,17 @@ function renderBbmItemRows(items) {
     return;
   }
 
+  const isPribadi = document.getElementById('bbm_kategoriKendaraan')?.value === 'pribadi';
+  const defaultPelaku = isPribadi ? (getAvailablePelakuList()[0]?.nama || '') : 'Kendaraan Dinas Operasional (KDO)';
   const list = (items && items.length) ? items : [
     {
-      pelaksanaNama: 'Kendaraan Dinas Operasional (KDO)',
+      pelaksanaNama: defaultPelaku,
       kendaraan: 'Mobil',
-      platNomor: 'B 2577 KRK',
+      platNomor: isPribadi ? '' : 'B 2577 KRK',
       tanggal: new Date().toISOString().slice(0, 10),
       jenisBbm: 'Pertamina Dex',
       liter: '',
-      jumlah: 0
+      jumlah: ''
     }
   ];
 
@@ -1086,11 +1136,14 @@ function appendBbmItemRowHtml(item = {}, idx = 0) {
       </select>`;
 
   const pelakuList = getAvailablePelakuList();
-  const requestedPelaku = item.pelaksanaNama || '';
-  if (requestedPelaku && !pelakuList.some(p => p.nama === requestedPelaku)) {
-    pelakuList.push({ nama: requestedPelaku, nip: item.pelaksanaNip || '', gol: '' });
+  const requestedPelaku = (item.pelaksanaNama || '').trim();
+  // Pilihan pelaku BBM HANYA personil yang terdaftar pada SPT aktif (tidak menyuntikkan nama di luar SPT)
+  const matchedPelaku = pelakuList.find(p => p.nama.toLowerCase() === requestedPelaku.toLowerCase());
+  const currentPelaku = matchedPelaku ? matchedPelaku.nama : (pelakuList[0]?.nama || '');
+  if (item) {
+    item.pelaksanaNama = currentPelaku;
+    if (matchedPelaku && matchedPelaku.nip) item.pelaksanaNip = matchedPelaku.nip;
   }
-  const currentPelaku = pelakuList.some(p => p.nama === requestedPelaku) ? requestedPelaku : (pelakuList[0]?.nama || '');
 
   const optHtml = pelakuList.length
     ? pelakuList.map(p => {
@@ -1138,7 +1191,7 @@ function appendBbmItemRowHtml(item = {}, idx = 0) {
       <input type="number" step="0.01" class="form-control bbm-item-liter tr" value="${item.liter || ''}" placeholder="Liter" oninput="onBbmRowFieldChange()">
     </td>
     <td class="bbm-td-jumlah" data-label="Jumlah (Rp)">
-      <input type="text" class="form-control bbm-item-jumlah tr font-bold font-mono" value="${Number(item.jumlah || 0).toLocaleString('id-ID')}" placeholder="0" oninput="onBbmJumlahInput(this)">
+      <input type="text" class="form-control bbm-item-jumlah tr font-bold font-mono" value="${(item.jumlah && Number(item.jumlah) > 0) ? Number(item.jumlah).toLocaleString('id-ID') : ''}" placeholder="0" onfocus="this.select()" oninput="onBbmJumlahInput(this)">
     </td>
     <td class="tc bbm-td-aksi" data-label="Aksi">
       <button type="button" class="btn-icon-danger" onclick="removeBbmItemRow(this)" title="Hapus baris ini">
@@ -1157,9 +1210,9 @@ function addBbmItemRow() {
     alert('Belum ada SPT Induk Perjalanan Dinas (Non-DKI) yang aktif. Silakan isi atau pilih SPT terlebih dahulu di Input Perjalanan atau Riwayat Perjalanan.');
     return;
   }
-  const pelakuList = getAvailablePelakuList();
-  const defPelaku = pelakuList[0]?.nama || '';
   const isPribadi = document.getElementById('bbm_kategoriKendaraan')?.value === 'pribadi';
+  const pelakuList = getAvailablePelakuList();
+  const defPelaku = pelakuList[0]?.nama || (isPribadi ? '' : 'Kendaraan Dinas Operasional (KDO)');
 
   appendBbmItemRowHtml({
     pelaksanaNama: defPelaku,
@@ -1168,7 +1221,7 @@ function addBbmItemRow() {
     tanggal: new Date().toISOString().slice(0, 10),
     jenisBbm: 'Pertamina Dex',
     liter: '',
-    jumlah: 0
+    jumlah: ''
   });
   recalcBbmTotal();
 }
@@ -1196,8 +1249,13 @@ function onBbmItemJenisChange(selectEl) {
 
 function onBbmJumlahInput(inputEl) {
   const raw = inputEl.value.replace(/[^0-9]/g, '');
+  if (!raw) {
+    inputEl.value = '';
+    recalcBbmTotal();
+    return;
+  }
   const val = parseInt(raw, 10) || 0;
-  inputEl.value = val ? val.toLocaleString('id-ID') : '0';
+  inputEl.value = val ? val.toLocaleString('id-ID') : '';
   recalcBbmTotal();
 }
 
@@ -1684,7 +1742,7 @@ function resetBbmForm(preferredTrip = undefined) {
       uraian: 'Pengisian Bahan Bakar Minyak (BBM)',
       jenisBbm: 'Pertamina Dex',
       liter: '',
-      jumlah: 0
+      jumlah: ''
     }
   ] : [];
 
@@ -2248,8 +2306,11 @@ function onBbmHistoryOpen(id) {
     loadBbmRecordIntoForm(found);
     switchBbmTabSubView('form');
     updateBbmDocPreview();
+    const parentCheck = (typeof validateBbmParentSpt === 'function') ? validateBbmParentSpt(found) : null;
+    const noST = found.noST || parentCheck?.trip?.noST || '';
     if (typeof showRefreshToast === 'function') {
-      showRefreshToast('Berkas Terbuka', `Data BBM ${found.noST ? 'ST "' + found.noST + '"' : 'terpilih'} dimuat ke formulir.`);
+      const extraMsg = parentCheck?.trip ? ' & Berkas Perjadin Induk (1 bundle) berhasil dimuat.' : ' dimuat ke formulir.';
+      showRefreshToast('Berkas 1 Bundle Terbuka', `Data BBM ${noST ? 'ST "' + noST + '"' : 'terpilih'}${extraMsg}`);
     }
   }
 }

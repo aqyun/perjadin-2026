@@ -19,7 +19,10 @@ function getDefaultCostConfig(empId) {
   return {
     isCustomized: false,
     uhActive: document.getElementById('cbUH') ? document.getElementById('cbUH').checked : true,
-    uhPercent: Number(document.getElementById('uhPersentase')?.value) || 1,
+    uhPercent: (document.getElementById('uhPersentase')?.value === 'custom') ? 'custom' : (Number(document.getElementById('uhPersentase')?.value) || 1),
+    uhDaysKdo: 1,
+    uhDaysFull: null,
+    uhAlasan60: 'Sewa Kendaraan',
     jenisKeg: document.getElementById('jenisKegiatan')?.value || 'biasa',
     hasKonsumsi: hasKonsumsi,
     mealMode: isMealManual ? 'manual' : 'sbm',
@@ -232,6 +235,53 @@ function renderRincianCockpit(targetEmpId) {
   if (hasKonsumsiEl) hasKonsumsiEl.checked = !!cfg.hasKonsumsi;
   if (konsumsiBodyEl) konsumsiBodyEl.style.display = cfg.hasKonsumsi ? 'block' : 'none';
 
+  // Mixed Uang Harian (Campuran Sebagian Sewa/KDO & Mandiri)
+  const isMixedUh = (cfg.uhPercent === 'custom');
+  const uhMixedWrapEl = document.getElementById('rc_uhMixedWrap');
+  const uhDaysKdoEl = document.getElementById('rc_uhDaysKdo');
+  const uhDaysFullEl = document.getElementById('rc_uhDaysFull');
+  const uhKdoRateSubEl = document.getElementById('rc_uhKdoRateSub');
+  const uhFullRateSubEl = document.getElementById('rc_uhFullRateSub');
+  const uhMixedInfoEl = document.getElementById('rc_uhMixedInfo');
+
+  if (uhMixedWrapEl) {
+    uhMixedWrapEl.style.display = isMixedUh ? 'block' : 'none';
+  }
+  if (isMixedUh) {
+    const isKepSeribu = typeof isKepulauanSeribuTarget === 'function' ? isKepulauanSeribuTarget(sbm) : false;
+    const sbmUhRate = sbm ? (isKepSeribu ? 210000 : (sbm.uh || 0)) : 0;
+    const rateKdo = Math.round(sbmUhRate * 0.6);
+    const rateFull = sbmUhRate;
+    const daysKdo = (cfg.uhDaysKdo !== undefined && cfg.uhDaysKdo !== null && Number(cfg.uhDaysKdo) >= 0) ? Number(cfg.uhDaysKdo) : 1;
+    const daysFull = (cfg.uhDaysFull !== undefined && cfg.uhDaysFull !== null && Number(cfg.uhDaysFull) >= 0)
+      ? Number(cfg.uhDaysFull)
+      : Math.max(0, days - daysKdo);
+
+    if (uhDaysKdoEl) uhDaysKdoEl.value = daysKdo;
+    if (uhDaysFullEl) uhDaysFullEl.value = daysFull;
+    if (uhKdoRateSubEl) uhKdoRateSubEl.textContent = `@ ${typeof rp === 'function' ? rp(rateKdo) : 'Rp ' + rateKdo} / hari (60%)`;
+    if (uhFullRateSubEl) uhFullRateSubEl.textContent = `@ ${typeof rp === 'function' ? rp(rateFull) : 'Rp ' + rateFull} / hari`;
+    if (uhMixedInfoEl) {
+      const grossKdo = Math.round(rateKdo * daysKdo);
+      const grossFull = Math.round(rateFull * daysFull);
+      const totalGross = grossKdo + grossFull;
+      const formatRp = typeof rp === 'function' ? rp : (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+      uhMixedInfoEl.innerHTML = `Rincian: <strong>${daysKdo} hr</strong> &times; ${formatRp(rateKdo)} (${formatRp(grossKdo)}) + <strong>${daysFull} hr</strong> &times; ${formatRp(rateFull)} (${formatRp(grossFull)}) = <strong>${formatRp(totalGross)}</strong>`;
+    }
+  }
+
+  // Alasan / Keterangan Fasilitas 60% (Sewa Kendaraan vs Menggunakan Kendaraan Dinas Operasional)
+  const uhAlasan60El = document.getElementById('rc_uhAlasan60');
+  const uhAlasan60MixedEl = document.getElementById('rc_uhAlasan60Mixed');
+  const uhAlasan60Wrap = document.getElementById('rc_uhAlasan60Wrap');
+  const uhAlasanVal = cfg.uhAlasan60 || 'Sewa Kendaraan';
+  if (uhAlasan60El) uhAlasan60El.value = uhAlasanVal;
+  if (uhAlasan60MixedEl) uhAlasan60MixedEl.value = uhAlasanVal;
+
+  // Hanya tampilkan dropdown alasan luar jika murni 60% (jika custom/mixed, gunakan dropdown di dalam box pembagian)
+  const isOnly60 = (cfg.uhPercent === 0.6);
+  if (uhAlasan60Wrap) uhAlasan60Wrap.style.display = isOnly60 ? 'block' : 'none';
+
   // Meal submode
   const btnMealSbm = document.getElementById('rc_btnMealSbm');
   const btnMealManual = document.getElementById('rc_btnMealManual');
@@ -273,12 +323,20 @@ function renderRincianCockpit(targetEmpId) {
   const uhEffectiveRateEl = document.getElementById('rc_uhEffectiveRate');
   const uhEffectiveSubEl = document.getElementById('rc_uhEffectiveSub');
   if (uhEffectiveRateEl) {
-    const effRate = Math.round((sbm ? sbm.uh : 0) * (cfg.uhPercent ?? 1));
-    uhEffectiveRateEl.textContent = typeof rp === 'function' ? rp(effRate) : 'Rp ' + effRate;
+    if (b.isMixedUh) {
+      uhEffectiveRateEl.textContent = typeof rp === 'function' ? rp(b.uhGross) : 'Rp ' + b.uhGross;
+    } else {
+      const effRate = Math.round((sbm ? sbm.uh : 0) * (cfg.uhPercent ?? 1));
+      uhEffectiveRateEl.textContent = typeof rp === 'function' ? rp(effRate) : 'Rp ' + effRate;
+    }
   }
   if (uhEffectiveSubEl) {
-    const persenText = (cfg.uhPercent === 0.6) ? '60% (Kendaraan Dinas)' : '100% (Standar Penuh)';
-    uhEffectiveSubEl.textContent = `${persenText} • ${days} hari dinas`;
+    if (b.isMixedUh) {
+      uhEffectiveSubEl.textContent = `${b.uhDaysKdo}h 60% (${uhAlasanVal}) + ${b.uhDaysFull}h Uang Harian • Total ${days} hari`;
+    } else {
+      const persenText = (cfg.uhPercent === 0.6) ? `Uang Harian 60% (${uhAlasanVal})` : 'Uang Harian Penuh';
+      uhEffectiveSubEl.textContent = `${persenText} • ${days} hari dinas`;
+    }
   }
 
   // Meal & snack rate badges
@@ -359,8 +417,21 @@ function onCockpitUHChange(isBlur = false) {
   const cfg = getEmployeeCostConfig(empId);
   cfg.isCustomized = true;
   cfg.uhActive = !!document.getElementById('rc_uhActive')?.checked;
-  cfg.uhPercent = Number(document.getElementById('rc_uhPercent')?.value) || 1;
+  const uhVal = document.getElementById('rc_uhPercent')?.value;
+  cfg.uhPercent = (uhVal === 'custom') ? 'custom' : (Number(uhVal) || 1);
   cfg.jenisKeg = document.getElementById('rc_jenisKeg')?.value || 'biasa';
+
+  const { days } = typeof getEmpDays === 'function' ? getEmpDays(empId) : { days: 1 };
+  if (cfg.uhPercent === 'custom') {
+    if (cfg.uhDaysKdo === undefined || cfg.uhDaysKdo === null) cfg.uhDaysKdo = 1;
+    if (cfg.uhDaysFull === undefined || cfg.uhDaysFull === null) cfg.uhDaysFull = Math.max(0, days - cfg.uhDaysKdo);
+  }
+
+  const uhAlasanVal = (cfg.uhPercent === 'custom')
+    ? (document.getElementById('rc_uhAlasan60Mixed')?.value || cfg.uhAlasan60 || 'Sewa Kendaraan')
+    : (document.getElementById('rc_uhAlasan60')?.value || cfg.uhAlasan60 || 'Sewa Kendaraan');
+  if (uhAlasanVal) cfg.uhAlasan60 = uhAlasanVal;
+
   const mealDaysEl = document.getElementById('rc_mealDays') || document.getElementById('rc_hariMakan');
   const mealCountEl = document.getElementById('rc_mealCount') || document.getElementById('rc_makanCount');
   const snackCountEl = document.getElementById('rc_snackCount');
@@ -369,20 +440,78 @@ function onCockpitUHChange(isBlur = false) {
   cfg.mealCount = Number(mealCountEl?.value) || 0;
   cfg.snackCount = Number(snackCountEl?.value) || 0;
 
-  const uhBodyEl = document.getElementById('rc_uhBody');
-  if (uhBodyEl) uhBodyEl.style.display = cfg.uhActive ? 'block' : 'none';
+  renderRincianCockpit(empId);
+  renderRincianEmpPills();
+  if (typeof renderRincian === 'function') renderRincian();
+}
 
-  const deductSummaryEl = document.getElementById('rc_deductionSummary');
-  if (deductSummaryEl) {
-    const emp = employees.find(e => e.id === empId);
-    if (emp) {
-      const b = hitungBiaya(emp);
-      const totalDeduct = (b.mealDeduction || 0) + (b.snackDeduction || 0);
-      deductSummaryEl.innerHTML = `Total Potongan Konsumsi: <strong>${typeof rp === 'function' ? rp(totalDeduct) : 'Rp ' + totalDeduct}</strong>`;
+function onCockpitUHMixedDaysChange(trigger) {
+  const select = document.getElementById('rincianPegawai');
+  if (!select || select.value === '') return;
+  const empId = Number(select.value);
+  if (isNaN(empId)) return;
+
+  const cfg = getEmployeeCostConfig(empId);
+  cfg.isCustomized = true;
+  const { days } = typeof getEmpDays === 'function' ? getEmpDays(empId) : { days: 1 };
+
+  let kdoVal = parseInt(document.getElementById('rc_uhDaysKdo')?.value, 10);
+  let fullVal = parseInt(document.getElementById('rc_uhDaysFull')?.value, 10);
+  if (isNaN(kdoVal) || kdoVal < 0) kdoVal = 0;
+  if (isNaN(fullVal) || fullVal < 0) fullVal = 0;
+
+  if (trigger === 'kdo') {
+    if (kdoVal <= days) {
+      fullVal = Math.max(0, days - kdoVal);
+      const fullInput = document.getElementById('rc_uhDaysFull');
+      if (fullInput) fullInput.value = fullVal;
+    }
+  } else if (trigger === 'full') {
+    if (fullVal <= days) {
+      kdoVal = Math.max(0, days - fullVal);
+      const kdoInput = document.getElementById('rc_uhDaysKdo');
+      if (kdoInput) kdoInput.value = kdoVal;
     }
   }
 
-  updateCockpitKpi(empId);
+  cfg.uhDaysKdo = kdoVal;
+  cfg.uhDaysFull = fullVal;
+
+  renderRincianCockpit(empId);
+  renderRincianEmpPills();
+  if (typeof renderRincian === 'function') renderRincian();
+}
+
+function onCockpitAlasanMixedChange(val) {
+  const select = document.getElementById('rincianPegawai');
+  if (!select || select.value === '') return;
+  const empId = Number(select.value);
+  if (isNaN(empId)) return;
+
+  const cfg = getEmployeeCostConfig(empId);
+  cfg.isCustomized = true;
+  cfg.uhAlasan60 = val || 'Sewa Kendaraan';
+
+  const selAlasan = document.getElementById('rc_uhAlasan60');
+  if (selAlasan) selAlasan.value = cfg.uhAlasan60;
+
+  renderRincianCockpit(empId);
+  if (typeof renderRincian === 'function') renderRincian();
+}
+
+function toggleRincianUhAlasan(empId) {
+  const targetId = Number(empId);
+  const cfg = typeof getEmployeeCostConfig === 'function' ? getEmployeeCostConfig(targetId) : null;
+  if (!cfg) return;
+  cfg.isCustomized = true;
+  cfg.uhAlasan60 = (cfg.uhAlasan60 === 'Menggunakan Kendaraan Dinas Operasional') ? 'Sewa Kendaraan' : 'Menggunakan Kendaraan Dinas Operasional';
+
+  const selAlasan = document.getElementById('rc_uhAlasan60');
+  if (selAlasan) selAlasan.value = cfg.uhAlasan60;
+  const selMixed = document.getElementById('rc_uhAlasan60Mixed');
+  if (selMixed) selMixed.value = cfg.uhAlasan60;
+
+  if (typeof renderRincianCockpit === 'function') renderRincianCockpit(targetId);
   if (typeof renderRincian === 'function') renderRincian();
 }
 

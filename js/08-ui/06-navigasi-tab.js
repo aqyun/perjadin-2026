@@ -45,8 +45,9 @@ function showTab(name) {
   triggerTabProgress();
   showPageTransitionLoader(name, () => {
     switchTabPanel(name);
-    if (name === 'dashboard' && typeof renderDashboardModule === 'function') {
-      renderDashboardModule();
+    if (name === 'dashboard') {
+      if (typeof renderDashboardModule === 'function') renderDashboardModule();
+      if (typeof updateDashboardExecutiveUserAndStats === 'function') updateDashboardExecutiveUserAndStats();
       if (typeof syncTripsFromCloud === 'function') syncTripsFromCloud(true);
     } else if (name === 'sbm' && typeof initViewerSbmCockpit === 'function') {
       initViewerSbmCockpit();
@@ -83,6 +84,7 @@ function switchTabPanel(name) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (name === 'dashboard') {
     if (typeof renderDashboardModule === 'function') renderDashboardModule();
+    if (typeof updateDashboardExecutiveUserAndStats === 'function') updateDashboardExecutiveUserAndStats();
     if (typeof syncTripsFromCloud === 'function') syncTripsFromCloud(true);
   }
   if (name === 'sbm' && typeof initViewerSbmCockpit === 'function') initViewerSbmCockpit();
