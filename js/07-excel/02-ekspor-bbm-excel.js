@@ -31,7 +31,7 @@ function exportBbmToExcel(d) {
   const wb = XLSX.utils.book_new();
 
   const receipt = getBbmReceiptPeriod(data);
-  const bulanAngka = receipt.bulanAngka || '11';
+  const bulanAngka = receipt.bulanAngka || String(new Date().getMonth() + 1);
   const noKuitansi = (typeof formatBbmNoKuitansi === 'function')
     ? formatBbmNoKuitansi(data.noKuitansi, bulanAngka, receipt.tahun)
     : `            /KW/Bend/Satker - Sj/${bulanAngka}/${receipt.tahun}`;
