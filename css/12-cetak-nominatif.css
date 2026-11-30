@@ -65,6 +65,7 @@
 /* Isi yang dalam tabel: 11px */
 .nominatif-table {
   width: 100%;
+  border: 1px solid #000;
   border-collapse: collapse;
   table-layout: fixed;
   color: #000;
@@ -221,7 +222,7 @@
 .kuitansi-area {
   max-width: 720px;
   margin: 0 auto;
-  padding: 10px;
+  padding: 26px 10px 10px;
   color: #111;
   background: #fff;
   font: 12px Arial,sans-serif;
@@ -230,7 +231,7 @@
 .kuitansi-area h2 {
   text-align: center;
   font-family: Arial,sans-serif;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   margin: 0 0 14px;
 }
@@ -893,6 +894,7 @@
 
 .rekap-spt-table {
   width: 100%;
+  border: 1px solid #222;
   border-collapse: collapse;
   table-layout: fixed;
   font-size: 12px;
@@ -916,15 +918,15 @@
 }
 
 .rekap-spt-table col:nth-child(2) {
-  width: 7%;
+  width: 6.5%;
 }
 
 .rekap-spt-table col:nth-child(3) {
-  width: 27%;
+  width: 32%;
 }
 
 .rekap-spt-table col:nth-child(4) {
-  width: 11%;
+  width: 10%;
 }
 
 .rekap-spt-table col:nth-child(5) {
@@ -936,7 +938,7 @@
 }
 
 .rekap-spt-table col:nth-child(7) {
-  width: 20%;
+  width: 16.5%;
 }
 
 .rekap-spt-table td span {
@@ -950,32 +952,37 @@
 }
 
 .rekap-spt-emp-box {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%;
   height: 100%;
   min-height: 100%;
   box-sizing: border-box;
 }
 
 .rekap-spt-emp-nama {
-  flex: 1 1 auto;
   display: flex;
   align-items: center;
+  width: 100%;
+  min-height: 42px;
   padding: 5px 6px;
   border-bottom: 1px solid #222;
   word-break: break-word;
   line-height: 1.3;
   font-size: 12px;
+  box-sizing: border-box;
 }
 
 .rekap-spt-emp-nip {
-  flex: 0 0 auto;
   display: flex;
   align-items: center;
-  padding: 4px 6px;
+  width: 100%;
+  min-height: 42px;
+  padding: 5px 6px;
   white-space: nowrap;
   font-size: 12px;
   line-height: 1.3;
+  box-sizing: border-box;
 }
 
 .rekap-spt-center {
@@ -1147,7 +1154,61 @@
 }
 
 @page rekap-rincian {
-  size: landscape;
+  size: A4 landscape;
   margin: 10mm 8mm 8mm 8mm;
+}
+
+@media print {
+  body.print-rekap-rincian #tab-rekap-rincian,
+  #tab-rekap-rincian.tab-content.active {
+    page: rekap-rincian;
+  }
+
+  .rekap-rincian-area {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 3px !important;
+    margin: 0 !important;
+    font-size: 11px !important;
+    color: #000 !important;
+  }
+
+  .rekap-rincian-area h2 {
+    font-size: 15px !important;
+    margin-bottom: 10px !important;
+    color: #000 !important;
+  }
+
+  .rekap-rincian-meta {
+    margin-bottom: 12px !important;
+    font-size: 11px !important;
+  }
+
+  .rekap-rincian-meta td {
+    color: #000 !important;
+  }
+
+  .rekap-rincian-table {
+    font-size: 10.5px !important;
+    border-color: #000 !important;
+  }
+
+  .rekap-rincian-table th,
+  .rekap-rincian-table td {
+    border-color: #000 !important;
+    color: #000 !important;
+    padding: 4px 4px !important;
+  }
+
+  .rekap-rincian-terbilang {
+    border-color: #000 !important;
+    color: #000 !important;
+  }
+
+  .rekap-rincian-signatures {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    color: #000 !important;
+  }
 }
 

@@ -996,9 +996,51 @@ function renderRekapRincian() {
   `;
 }
 
+function syncDynamicPrintPageStyle(orientation = '') {
+  if (typeof document === 'undefined') return;
+  const existing = document.getElementById('perdinkuDynamicPrintPage');
+  if (!orientation) {
+    if (existing) existing.remove();
+    return;
+  }
+  const cssText = orientation === 'landscape'
+    ? '@media print { @page { size: A4 landscape !important; margin: 10mm 8mm 8mm 8mm !important; } #tab-rekap-rincian { page: auto !important; } }'
+    : '';
+  if (!cssText) {
+    if (existing) existing.remove();
+    return;
+  }
+  const styleEl = existing || document.createElement('style');
+  styleEl.id = 'perdinkuDynamicPrintPage';
+  styleEl.textContent = cssText;
+  if (!styleEl.parentNode) document.head.appendChild(styleEl);
+}
+
+if (typeof window !== 'undefined' && !window._perdinkuDynamicPrintHooked) {
+  window._perdinkuDynamicPrintHooked = true;
+  window.addEventListener('beforeprint', () => {
+    const rekapTab = document.getElementById('tab-rekap-rincian');
+    const hasPrintClass = Array.from(document.body.classList).some(c => c.startsWith('print-'));
+    const isRekapPrinting = document.body.classList.contains('print-rekap-rincian') ||
+      (!hasPrintClass && rekapTab?.classList.contains('active'));
+    if (isRekapPrinting) {
+      syncDynamicPrintPageStyle('landscape');
+    } else {
+      syncDynamicPrintPageStyle('');
+    }
+  });
+  window.addEventListener('afterprint', () => {
+    syncDynamicPrintPageStyle('');
+  });
+}
+
 function printRekapRincian() {
-  const clearPrintMode = () => document.body.classList.remove('print-rekap-rincian');
+  const clearPrintMode = () => {
+    document.body.classList.remove('print-rekap-rincian');
+    syncDynamicPrintPageStyle('');
+  };
   document.body.classList.add('print-rekap-rincian');
+  syncDynamicPrintPageStyle('landscape');
   window.addEventListener('afterprint', clearPrintMode, { once: true });
   window.print();
 }
@@ -1040,8 +1082,8 @@ function renderRekapSPT() {
 
       <table class="rekap-spt-table">
         <colgroup>
-          <col style="width:4%"><col style="width:7%"><col style="width:27%">
-          <col style="width:11%"><col style="width:15%"><col style="width:16%"><col style="width:20%">
+          <col style="width:4%"><col style="width:6.5%"><col style="width:32%">
+          <col style="width:10%"><col style="width:15%"><col style="width:16%"><col style="width:16.5%">
         </colgroup>
         <thead>
           <tr>
@@ -1081,9 +1123,29 @@ function renderRekapSPT() {
       </div>
     </section>
   `;
+  syncRekapSPTUniformRowHeight();
+}
+
+function syncRekapSPTUniformRowHeight() {
+  const out = document.getElementById('rekapSPTOut');
+  if (!out || out.offsetParent === null) return;
+  const cells = Array.from(out.querySelectorAll('.rekap-spt-emp-nama, .rekap-spt-emp-nip'));
+  if (!cells.length) return;
+  cells.forEach(el => { el.style.minHeight = ''; });
+  let maxHalf = 42;
+  cells.forEach(el => {
+    const h = Math.ceil(el.getBoundingClientRect().height || 0);
+    if (h > maxHalf) maxHalf = h;
+  });
+  out.querySelectorAll('.rekap-spt-table tbody tr').forEach(tr => {
+    const halfRow = Math.ceil((tr.getBoundingClientRect().height || 0) / 2);
+    if (halfRow > maxHalf) maxHalf = halfRow;
+  });
+  cells.forEach(el => { el.style.minHeight = `${maxHalf}px`; });
 }
 
 function printRekapSPT() {
+  syncRekapSPTUniformRowHeight();
   const clearPrintMode = () => document.body.classList.remove('print-rekap-spt');
   document.body.classList.add('print-rekap-spt');
   window.addEventListener('afterprint', clearPrintMode, { once: true });
