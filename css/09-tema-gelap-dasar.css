@@ -33,6 +33,7 @@ html[data-theme="dark"] .st-suffix-dropdown-wrap {
 
 html[data-theme="dark"] .st-suffix-select {
   color: #93c5fd !important;
+  background-image: none !important;
 }
 
 html[data-theme="dark"] .st-suffix-select option {
