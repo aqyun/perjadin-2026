@@ -285,7 +285,6 @@ function buildKuitansiHtml(emp) {
   const ppkJabatan = document.getElementById('cfg_ppkJabatan')?.value || '';
   const bendNama = document.getElementById('cfg_bendNama')?.value || '';
   const bendNip = document.getElementById('cfg_bendNip')?.value || '';
-  const isKKP = ((document.getElementById('metodePembayaran')?.value || document.getElementById('lk_metodePembayaran')?.value || 'LS') === 'KKP');
   const logoSrc = (typeof LOGO_PKP_BASE64 !== 'undefined' && LOGO_PKP_BASE64) ? LOGO_PKP_BASE64 : 'logo-pkp.webp';
 
   return `
@@ -306,7 +305,7 @@ function buildKuitansiHtml(emp) {
         <tr><td>Mata Anggaran</td><td>:</td><td>${mak}</td></tr>
       </table>
 
-      <h2 class="kuitansi-perorangan-title">${isKKP ? 'KUITANSI KKP' : 'K W I T A N S I'}</h2>
+      <h2 class="kuitansi-perorangan-title">K W I T A N S I</h2>
       <table class="kuitansi-perorangan-details">
         <tr><td>Sudah Terima dari</td><td>:</td><td>${jabatanDuaBaris(ppkJabatan)}</td></tr>
         <tr><td>Uang Sebesar</td><td>:</td><td>Rp. &nbsp; ${Number(biaya.total).toLocaleString('id-ID')}</td></tr>
