@@ -599,7 +599,9 @@ function computeSimulasiData() {
 
   // 1. Uang Harian & Potongan Konsumsi
   const cbUh = !!document.getElementById('simCbUh')?.checked;
-  let uhPercent = parseFloat(document.getElementById('simUhPercent')?.value ?? '1');
+  const simUhSelectVal = document.getElementById('simUhPercent')?.value;
+  const isMixedSim = (simUhSelectVal === 'custom');
+  let uhPercent = parseFloat(simUhSelectVal ?? '1');
   if (isNaN(uhPercent) || (uhPercent !== 0.6 && uhPercent !== 1)) uhPercent = 1;
 
   let uhRate = 0;
@@ -633,9 +635,24 @@ function computeSimulasiData() {
     uhLabel = effectivePct === 0.6 ? 'Uang Harian (60% Kendaraan Dinas)' : 'Uang Harian Penuh';
   }
 
-  const uhGrossPerPerson = (cbUh && uhRate > 0)
-    ? Math.round(uhRate * hari * effectivePct)
-    : 0;
+  let simDaysKdo = 0;
+  let simDaysFull = 0;
+  let uhGrossPerPerson = 0;
+
+  if (cbUh && uhRate > 0) {
+    if (isMixedSim && !isDkiLocal && jenis !== 'diklat' && jenis !== 'fullboard') {
+      simDaysKdo = parseInt(document.getElementById('simUhDaysKdo')?.value, 10);
+      if (isNaN(simDaysKdo) || simDaysKdo < 0) simDaysKdo = 1;
+      simDaysFull = parseInt(document.getElementById('simUhDaysFull')?.value, 10);
+      if (isNaN(simDaysFull) || simDaysFull < 0) simDaysFull = Math.max(0, hari - simDaysKdo);
+
+      uhGrossPerPerson = Math.round(uhRate * simDaysKdo * 0.6) + Math.round(uhRate * simDaysFull * 1.0);
+      effectivePct = (hari > 0 && uhRate > 0) ? (uhGrossPerPerson / (uhRate * hari)) : 0.8;
+      uhLabel = `Uang Harian Campuran (${simDaysKdo}h Sewa/KDO @60% + ${simDaysFull}h Mandiri)`;
+    } else {
+      uhGrossPerPerson = Math.round(uhRate * hari * effectivePct);
+    }
+  }
 
   // Konsumsi: Jika Rapat, otomatis selalu dipotong 1x makan dan 1x snack per hari
   const isRapat = (jenis === 'rapat');
@@ -794,6 +811,9 @@ function computeSimulasiData() {
     cbUh,
     uhRate,
     effectivePct,
+    isMixedUh: isMixedSim && !isDkiLocal && jenis !== 'diklat' && jenis !== 'fullboard',
+    simDaysKdo,
+    simDaysFull,
     uhLabel,
     uhGrossPerPerson,
     cbKonsumsi,
@@ -926,6 +946,35 @@ function onSimParamChange() {
     }
     if (uhPercentWrap) {
       uhPercentWrap.style.display = 'block';
+    }
+  }
+
+  // Kontrol Campuran Uang Harian
+  const simUhMixedBox = document.getElementById('simUhMixedBox');
+  const simUhDaysKdo = document.getElementById('simUhDaysKdo');
+  const simUhDaysFull = document.getElementById('simUhDaysFull');
+  const simUhMixedNote = document.getElementById('simUhMixedNote');
+  const isSimMixed = (uhPctSelect?.value === 'custom') && !isDkiLocal && (jenis !== 'diklat' && jenis !== 'fullboard');
+
+  if (simUhMixedBox) {
+    simUhMixedBox.style.display = isSimMixed ? 'block' : 'none';
+  }
+  if (isSimMixed) {
+    let kdoDays = parseInt(simUhDaysKdo?.value, 10);
+    if (isNaN(kdoDays) || kdoDays < 0) {
+      kdoDays = 1;
+      if (simUhDaysKdo) simUhDaysKdo.value = 1;
+    }
+    let fullDays = parseInt(simUhDaysFull?.value, 10);
+    if (isNaN(fullDays) || fullDays < 0) {
+      fullDays = Math.max(0, hari - kdoDays);
+      if (simUhDaysFull) simUhDaysFull.value = fullDays;
+    }
+
+    const sbmUhVal = isKepSeribu ? 210000 : (sbm.uh || 0);
+    const kdoVal = Math.round(sbmUhVal * 0.6);
+    if (simUhMixedNote) {
+      simUhMixedNote.innerHTML = `Sewa/KDO (60%): <strong>${formatRp(kdoVal)}</strong> | Mandiri: <strong>${formatRp(sbmUhVal)}</strong>`;
     }
   }
 
@@ -1116,9 +1165,14 @@ function renderSimulasiResult(data) {
 
   // Breakdown rows
   const rows = [];
-  const uhFormulaParts = [`${formatRp(data.uhRate)} × ${data.hari} hr`];
-  if (Math.round(data.effectivePct * 100) !== 100 && data.uhRate > 0) {
-    uhFormulaParts.push(`(${Math.round(data.effectivePct * 100)}%)`);
+  const uhFormulaParts = [];
+  if (data.isMixedUh) {
+    uhFormulaParts.push(`(${data.simDaysKdo} hr @60% + ${data.simDaysFull} hr Mandiri)`);
+  } else {
+    uhFormulaParts.push(`${formatRp(data.uhRate)} × ${data.hari} hr`);
+    if (Math.round(data.effectivePct * 100) !== 100 && data.uhRate > 0) {
+      uhFormulaParts.push(`(${Math.round(data.effectivePct * 100)}%)`);
+    }
   }
   if (data.konsumsiDeductPerPerson > 0) {
     if (data.jenis === 'rapat') {
@@ -1390,7 +1444,27 @@ document.addEventListener('click', function(e) {
   }
 });
 
+function onSimMixedDaysChange(trigger) {
+  const hari = parseInt(document.getElementById('simLamaHari')?.value, 10) || 1;
+  const kdoInput = document.getElementById('simUhDaysKdo');
+  const fullInput = document.getElementById('simUhDaysFull');
+  let kdo = parseInt(kdoInput?.value, 10);
+  let full = parseInt(fullInput?.value, 10);
+  if (isNaN(kdo) || kdo < 0) kdo = 0;
+  if (isNaN(full) || full < 0) full = 0;
+
+  if (trigger === 'kdo' && kdo <= hari) {
+    full = Math.max(0, hari - kdo);
+    if (fullInput) fullInput.value = full;
+  } else if (trigger === 'full' && full <= hari) {
+    kdo = Math.max(0, hari - full);
+    if (kdoInput) kdoInput.value = kdo;
+  }
+  onSimParamChange();
+}
+
 if (typeof window !== 'undefined') {
+  window.onSimMixedDaysChange = onSimMixedDaysChange;
   window.openSbmLimitModal = openSbmLimitModal;
   window.openMealLimitModal = openMealLimitModal;
   window.closeMealLimitModal = closeMealLimitModal;

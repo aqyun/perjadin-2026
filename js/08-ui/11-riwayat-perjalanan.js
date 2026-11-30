@@ -969,10 +969,16 @@ function renderDashboardModule(passedList = null) {
 
   // Update KPI cards
   const elCountDiproses = document.getElementById('kpiCountDiproses');
-  if (elCountDiproses) elCountDiproses.textContent = totalDiproses;
+  if (elCountDiproses) {
+    if (typeof window.animateNumberCount === 'function') window.animateNumberCount(elCountDiproses, totalDiproses);
+    else elCountDiproses.textContent = totalDiproses;
+  }
 
   const elCountDicairkan = document.getElementById('kpiCountDicairkan');
-  if (elCountDicairkan) elCountDicairkan.textContent = totalDicairkan;
+  if (elCountDicairkan) {
+    if (typeof window.animateNumberCount === 'function') window.animateNumberCount(elCountDicairkan, totalDicairkan);
+    else elCountDicairkan.textContent = totalDicairkan;
+  }
 
   const elNominalDicairkan = document.getElementById('kpiNominalDicairkan');
   if (elNominalDicairkan) {
@@ -984,7 +990,10 @@ function renderDashboardModule(passedList = null) {
   }
 
   const elCountTotal = document.getElementById('kpiCountTotal');
-  if (elCountTotal) elCountTotal.textContent = totalAll;
+  if (elCountTotal) {
+    if (typeof window.animateNumberCount === 'function') window.animateNumberCount(elCountTotal, totalAll);
+    else elCountTotal.textContent = totalAll;
+  }
 
   // Update Progress Bar
   const pct = totalAll > 0 ? Math.round((totalDicairkan / totalAll) * 100) : 0;
@@ -996,6 +1005,22 @@ function renderDashboardModule(passedList = null) {
 
   const progressPct = document.getElementById('dashboardProgressPct');
   if (progressPct) progressPct.textContent = `${pct}% Tuntas`;
+
+  // Update Breakdown Pills di Kartu Progres
+  const countBBM = list.filter(x => x.recordType === 'bbm').length;
+  const countKKP = list.filter(x => {
+    if (x.recordType === 'bbm') return false;
+    const raw = x.metodePembayaran || x.draft?.fields?.metodePembayaran || x.draft?.fields?.lk_metodePembayaran || 'LS';
+    return String(raw).trim().toUpperCase() === 'KKP';
+  }).length;
+  const countLS = Math.max(0, totalAll - countBBM - countKKP);
+
+  const elPillLS = document.getElementById('dashPillLS');
+  if (elPillLS) elPillLS.textContent = `LS: ${countLS} Berkas`;
+  const elPillBBM = document.getElementById('dashPillBBM');
+  if (elPillBBM) elPillBBM.textContent = `BBM: ${countBBM} Berkas`;
+  const elPillKKP = document.getElementById('dashPillKKP');
+  if (elPillKKP) elPillKKP.textContent = `KKP: ${countKKP} Non-Tunai`;
 
   // Render recent 5 entries on dashboard (termasuk Berkas BBM & Perdin)
   const recentContainer = document.getElementById('dashboardRecentList');

@@ -40,6 +40,7 @@ function bootPerdinKu() {
     if (typeof setupRealtimeValidation === 'function') setupRealtimeValidation();
     if (typeof initViewerSbmCockpit === 'function') initViewerSbmCockpit();
     if (typeof renderDashboardModule === 'function') renderDashboardModule();
+    if (typeof initDashboardExecutive === 'function') initDashboardExecutive();
     if (typeof renderTripHistory === 'function') renderTripHistory();
     if (typeof updateKKPBadgesAndNav === 'function') updateKKPBadgesAndNav();
     if (typeof updateAllSpdSuffixLabels === 'function') updateAllSpdSuffixLabels();
