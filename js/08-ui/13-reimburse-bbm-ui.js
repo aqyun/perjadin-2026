@@ -266,6 +266,14 @@ async function initBbmModule() {
       resetBbmForm(null);
     }
     syncBbmNipPelaksana();
+    if (window.currentBbmRecord) {
+      const initPeriod = (typeof getBbmReceiptPeriod === 'function')
+        ? getBbmReceiptPeriod(window.currentBbmRecord, { ignoreDom: true })
+        : { bulanAngka: String(new Date().getMonth() + 1) };
+      syncBbmBulanPengerjaanInputs(initPeriod.bulanAngka);
+    } else {
+      syncBbmBulanPengerjaanInputs(String(new Date().getMonth() + 1));
+    }
 
     renderBbmHistoryTable();
     checkBbmDecemberRule();
@@ -909,11 +917,46 @@ function updateBbmUraianOtomatis() {
 }
 
 /**
+ * Sinkronkan nilai dropdown Bulan Pengerjaan Berkas di form input & toolbar pratinjau dokumen
+ */
+function syncBbmBulanPengerjaanInputs(bulanVal) {
+  const fallbackNum = (typeof getCurrentCalendarBbmMonth === 'function')
+    ? getCurrentCalendarBbmMonth()
+    : (new Date().getMonth() + 1);
+  const parsed = (typeof parseBbmMonthNumber === 'function')
+    ? parseBbmMonthNumber(bulanVal)
+    : parseInt(bulanVal, 10);
+  const normalized = (parsed >= 1 && parsed <= 12) ? String(parsed) : String(fallbackNum);
+  ['bbm_bulanPengerjaan', 'bbm_bulanPengerjaanDoc'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.value !== normalized) el.value = normalized;
+  });
+  return normalized;
+}
+
+function onBbmBulanPengerjaanChange(val) {
+  const normalized = syncBbmBulanPengerjaanInputs(val);
+  if (window.currentBbmRecord) {
+    window.currentBbmRecord.bulanPengerjaan = normalized;
+  }
+  collectBbmFormData();
+  updateBbmDocPreview();
+}
+window.onBbmBulanPengerjaanChange = onBbmBulanPengerjaanChange;
+
+/**
  * Muat data record ke form input
  */
 function loadBbmRecordIntoForm(rec) {
   if (!rec) return;
+  const resolvedPeriod = (typeof getBbmReceiptPeriod === 'function')
+    ? getBbmReceiptPeriod(rec, { ignoreDom: true })
+    : { bulanAngka: String(new Date().getMonth() + 1), bulanBerjalan: '' };
+  rec.bulanPengerjaan = resolvedPeriod.bulanPengerjaan || resolvedPeriod.bulanAngka;
+  if (resolvedPeriod.bulanBerjalan) rec.bulanBerjalan = resolvedPeriod.bulanBerjalan;
   window.currentBbmRecord = rec;
+
+  syncBbmBulanPengerjaanInputs(rec.bulanPengerjaan);
 
   const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = (v ?? ''); };
 
@@ -1240,13 +1283,21 @@ function collectBbmFormData() {
   });
   const pelaksanaBuktiStr = [...buktiPelakSet].join(', ');
 
+  const prevRec = window.currentBbmRecord || {};
+  const selectedBulan =
+    document.getElementById('bbm_bulanPengerjaan')?.value ||
+    document.getElementById('bbm_bulanPengerjaanDoc')?.value ||
+    prevRec.bulanPengerjaan ||
+    '';
+
   const receipt = getBbmReceiptPeriod({
     items,
-    tanggalKembali: window.currentBbmRecord?.tanggalKembali || getV('tglKembali') || ''
+    tanggalKembali: prevRec.tanggalKembali || getV('tglKembali') || '',
+    ta: prevRec.ta || '',
+    bulanPengerjaan: selectedBulan
   });
   const tahunBerkas = receipt.tahun;
   const firstItem = items[0] || {};
-  const prevRec = window.currentBbmRecord || {};
 
   // Nomor SPT dan metadata SPT WAJIB terkunci mengikuti SPT Induk Perjadin (tidak dapat diubah manual & bukan DKI Jakarta)
   const parentCheck = validateBbmParentSpt(prevRec);
@@ -1274,6 +1325,8 @@ function collectBbmFormData() {
     kategoriKendaraan: document.getElementById('bbm_kategoriKendaraan')?.value || 'dinas',
     tanggalMasuk: '',
     tanggalBukti: receipt.tanggalBukti,
+    bulanPengerjaan: receipt.bulanPengerjaan,
+    bulanBerjalan: receipt.bulanBerjalan,
     tanggalKuitansi: receipt.tanggalKuitansi,
     nomorSPM: '-',
     nomorSPD: '-',
@@ -1286,8 +1339,8 @@ function collectBbmFormData() {
     namaPenyedia: getV('bbm_namaPenyedia') || 'Biro Komunikasi Publik',
     noBukti: '-',
     noKuitansi: (typeof formatBbmNoKuitansi === 'function')
-      ? formatBbmNoKuitansi(prevRec.noKuitansi, receipt.bulanAngka || '11', tahunBerkas)
-      : `            /KW/Bend/Satker - Sj/${receipt.bulanAngka || '11'}/${tahunBerkas}`,
+      ? formatBbmNoKuitansi(prevRec.noKuitansi, receipt.bulanAngka, tahunBerkas)
+      : `            /KW/Bend/Satker - Sj/${receipt.bulanAngka || String(new Date().getMonth() + 1)}/${tahunBerkas}`,
     kendaraan: firstItem.kendaraan || 'Mobil',
     platNomor: uniquePlates[0] || firstItem.platNomor || '',
     platDisplay: uniquePlates.join(' • ') || firstItem.platNomor || '',

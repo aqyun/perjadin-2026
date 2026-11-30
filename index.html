@@ -47,7 +47,7 @@
   <link rel="stylesheet" href="css/31-dashboard-modular-dan-filter.css?v=20261127_36">
   <link rel="stylesheet" href="css/32-revisi-dan-mobile-nav.css?v=20261127_01">
   <link rel="stylesheet" href="css/33-kalkulator-simulasi.css?v=20261126_21">
-  <link rel="stylesheet" href="css/34-reimburse-bbm.css?v=20261130_01">
+  <link rel="stylesheet" href="css/34-reimburse-bbm.css?v=20261130_02">
 </head>
 <body class="auth-locked">
 
@@ -2664,7 +2664,7 @@
               </div>
             </div>
 
-            <div class="form-grid form-grid-2">
+            <div class="form-grid form-grid-3">
               <div class="form-group">
                 <label class="form-label" for="bbm_namaPenyedia">Nama Penyedia / Pengaju</label>
                 <input type="text" id="bbm_namaPenyedia" class="form-control" value="" placeholder="Otomatis terisi saat SPT Induk aktif" oninput="onBbmRowFieldChange()">
@@ -2672,6 +2672,23 @@
               <div class="form-group">
                 <label class="form-label" for="bbm_jenisPengadaan">Jenis Pengadaan</label>
                 <input type="text" id="bbm_jenisPengadaan" class="form-control" value="" placeholder="Otomatis terisi saat SPT Induk aktif" oninput="onBbmRowFieldChange()">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bbm_bulanPengerjaan">Bulan Pengerjaan Berkas (Kuitansi)</label>
+                <select id="bbm_bulanPengerjaan" class="form-control font-bold" onchange="onBbmBulanPengerjaanChange(this.value, 'bbm_bulanPengerjaan')">
+                  <option value="1">Januari (1)</option>
+                  <option value="2">Februari (2)</option>
+                  <option value="3">Maret (3)</option>
+                  <option value="4">April (4)</option>
+                  <option value="5">Mei (5)</option>
+                  <option value="6">Juni (6)</option>
+                  <option value="7">Juli (7)</option>
+                  <option value="8">Agustus (8)</option>
+                  <option value="9">September (9)</option>
+                  <option value="10">Oktober (10)</option>
+                  <option value="11">November (11)</option>
+                  <option value="12">Desember (12)</option>
+                </select>
               </div>
             </div>
 
@@ -2912,6 +2929,23 @@
             </button>
           </div>
           <div class="bbm-doc-actions">
+            <div class="bbm-doc-month-control">
+              <label class="bbm-doc-month-label" for="bbm_bulanPengerjaanDoc">Bulan Berkas</label>
+              <select id="bbm_bulanPengerjaanDoc" class="form-control bbm-doc-month-select" onchange="onBbmBulanPengerjaanChange(this.value, 'bbm_bulanPengerjaanDoc')">
+                <option value="1">Januari</option>
+                <option value="2">Februari</option>
+                <option value="3">Maret</option>
+                <option value="4">April</option>
+                <option value="5">Mei</option>
+                <option value="6">Juni</option>
+                <option value="7">Juli</option>
+                <option value="8">Agustus</option>
+                <option value="9">September</option>
+                <option value="10">Oktober</option>
+                <option value="11">November</option>
+                <option value="12">Desember</option>
+              </select>
+            </div>
             <button type="button" class="btn btn-outline" onclick="downloadBbmExcelCurrent()" title="Ekspor 4 Sheet Excel (.xlsx) plek ketiplek template">
               <svg class="ico"><use href="#i-file"></use></svg> Unduh Excel (.xlsx)
             </button>
@@ -3864,9 +3898,9 @@
 <script src="js/06-documents/01-render-nominatif-dan-rekap.js?v=20261130_08"></script>
 <script src="js/06-documents/02-render-rincian-per-orang.js?v=20261126_13"></script>
 <script src="js/06-documents/03-render-dpr-per-orang.js?v=20261130_09"></script>
-<script src="js/06-documents/04-render-bbm.js?v=20261127_31"></script>
+<script src="js/06-documents/04-render-bbm.js?v=20261130_32"></script>
 <script src="js/07-excel/01-ekspor-impor-excel.js?v=20261130_06"></script>
-<script src="js/07-excel/02-ekspor-bbm-excel.js?v=20261127_30"></script>
+<script src="js/07-excel/02-ekspor-bbm-excel.js?v=20261130_31"></script>
 <script src="js/08-ui/01-mode-tampilan.js?v=20261126_13"></script>
 <script src="js/08-ui/02-init-aplikasi.js?v=20261126_13"></script>
 <script src="js/08-ui/03-validasi-form.js?v=20261126_13"></script>
@@ -3879,6 +3913,6 @@
 <script src="js/08-ui/10-autosave-draft.js?v=20261130_06"></script>
 <script src="js/08-ui/11-riwayat-perjalanan.js?v=20261130_06"></script>
 <script src="js/08-ui/12-modal-dokumen-pdf.js?v=20261126_13"></script>
-<script src="js/08-ui/13-reimburse-bbm-ui.js?v=20261130_01"></script>
+<script src="js/08-ui/13-reimburse-bbm-ui.js?v=20261130_02"></script>
 </body>
 </html>

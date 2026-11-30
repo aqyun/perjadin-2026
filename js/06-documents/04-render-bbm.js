@@ -24,30 +24,79 @@ function formatNip(nip, defaultBlank = '') {
   return `NIP. ${s}`;
 }
 
+const BBM_MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+function getCurrentCalendarBbmMonth() {
+  return new Date().getMonth() + 1;
+}
+
+function parseBbmMonthNumber(value) {
+  if (value == null || value === '') return null;
+  const raw = String(value).trim();
+  if (!raw) return null;
+  if (/^\d{1,2}$/.test(raw)) {
+    const num = parseInt(raw, 10);
+    return (num >= 1 && num <= 12) ? num : null;
+  }
+  const lower = raw.toLowerCase();
+  const idx = BBM_MONTH_NAMES.findIndex(m => lower === m.toLowerCase() || lower.startsWith(m.toLowerCase() + ' '));
+  return idx >= 0 ? idx + 1 : null;
+}
+
+function extractBbmMonthFromNoKuitansi(noKuitansi) {
+  if (!noKuitansi || typeof noKuitansi !== 'string') return null;
+  const m = noKuitansi.match(/\/(\d{1,2})\/(\d{4})\s*$/);
+  if (!m) return null;
+  const num = parseInt(m[1], 10);
+  return (num >= 1 && num <= 12) ? num : null;
+}
+
 function formatTanggalIndoLengkap(dStr) {
   if (!dStr) return '';
   if (/[a-zA-Z]/.test(dStr)) return dStr;
   const parts = dStr.split('-');
   if (parts.length === 3) {
-    const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     const day = parseInt(parts[2], 10);
-    const month = months[parseInt(parts[1], 10) - 1] || '';
+    const month = BBM_MONTH_NAMES[parseInt(parts[1], 10) - 1] || '';
     const year = parts[0];
     return `${day} ${month} ${year}`;
   }
   return dStr;
 }
 
-function getBbmReceiptPeriod(data = {}) {
+function getBbmReceiptPeriod(data = {}, options = {}) {
   const itemDates = Array.isArray(data.items) ? data.items.map(item => item.tanggal).filter(Boolean) : [];
   const dates = [...itemDates, data.tanggalKembali, data.tanggalBerangkat, data.tanggalBukti]
     .filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date || ''))
     .sort();
   const referenceDate = dates[dates.length - 1] || new Date().toISOString().slice(0, 10);
-  const [tahun, bulanStr] = referenceDate.split('-');
-  const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-  const bulanNum = parseInt(bulanStr, 10) || 11;
-  const namaBulan = months[bulanNum - 1] || 'November';
+  const [dateTahun] = referenceDate.split('-');
+  const tahun = (data.ta && /^\d{4}$/.test(String(data.ta).trim()))
+    ? String(data.ta).trim()
+    : (dateTahun || String(new Date().getFullYear()));
+
+  const activeId = (typeof window !== 'undefined' && window.currentBbmRecord?.id) ? String(window.currentBbmRecord.id) : '';
+  const isDomContext = !options.ignoreDom && typeof document !== 'undefined' && (!data.id || !activeId || String(data.id) === activeId);
+  const domMonth = isDomContext
+    ? parseBbmMonthNumber(
+        document.getElementById('bbm_bulanPengerjaan')?.value ||
+        document.getElementById('bbm_bulanPengerjaanDoc')?.value
+      )
+    : null;
+
+  const explicitMonth =
+    parseBbmMonthNumber(data.bulanPengerjaan) ??
+    parseBbmMonthNumber(data.bulanAngka) ??
+    parseBbmMonthNumber(data.bulanBerjalan) ??
+    parseBbmMonthNumber(data.bulan);
+
+  const legacySavedMonth =
+    parseBbmMonthNumber(data.tanggalKuitansi) ??
+    extractBbmMonthFromNoKuitansi(data.noKuitansi);
+
+  const fallbackMonth = getCurrentCalendarBbmMonth();
+  const bulanNum = explicitMonth ?? domMonth ?? legacySavedMonth ?? fallbackMonth;
+  const namaBulan = BBM_MONTH_NAMES[bulanNum - 1] || BBM_MONTH_NAMES[fallbackMonth - 1];
   const bulanAngka = String(bulanNum);
   return {
     tanggalBukti: referenceDate,
@@ -62,8 +111,8 @@ function getBbmReceiptPeriod(data = {}) {
 }
 
 function formatBbmNoKuitansi(dataNoKuitansi, bulanAngka, tahun) {
-  const bulan = bulanAngka || '11';
-  const thn = tahun || '2026';
+  const bulan = String(parseBbmMonthNumber(bulanAngka) || getCurrentCalendarBbmMonth());
+  const thn = tahun || String(new Date().getFullYear());
   if (dataNoKuitansi && typeof dataNoKuitansi === 'string') {
     const trimmed = dataNoKuitansi.trim();
     const numMatch = trimmed.match(/^([0-9A-Za-z.\-_]+)\s*\/KW\//i);
@@ -107,6 +156,10 @@ function getBbmUraianKuitansi(data = {}) {
 }
 
 function getDefaultBbmData() {
+  const curMonthNum = getCurrentCalendarBbmMonth();
+  const curMonthStr = String(curMonthNum);
+  const curMonthName = BBM_MONTH_NAMES[curMonthNum - 1] || 'November';
+  const curYear = String(new Date().getFullYear());
   const data = {
     id: 'bbm_' + Date.now(),
     kategoriKendaraan: 'dinas',
@@ -116,7 +169,7 @@ function getDefaultBbmData() {
     pelaksanaNip: '',
     namaPenyedia: 'Biro Komunikasi Publik',
     noBukti: '-',
-    noKuitansi: '            /KW/Bend/Satker - Sj/11/2026',
+    noKuitansi: formatBbmNoKuitansi('', curMonthStr, curYear),
     noST: '       /ST/Sj.07/2026',
     agenda: 'BBM pada Kegiatan Perjalanan Dinas',
     tanggalBerangkat: '2026-10-14',
@@ -126,13 +179,15 @@ function getDefaultBbmData() {
     kendaraan: 'Mobil',
     platNomor: 'B 2577 KRK',
     tanggalBukti: '2026-11-20',
-    tanggalKuitansi: 'November 2026',
+    bulanPengerjaan: curMonthStr,
+    bulanBerjalan: curMonthName,
+    tanggalKuitansi: `${curMonthName} ${curYear}`,
     tempatKota: 'Jakarta',
     akun: '146.01.WA.7665.EBA.994.002.0D.523121',
     namaAkun: 'Belanja Pemeliharaan Peralatan dan Mesin',
     outputKegiatan: 'Perawatan Kendaraan Bermotor',
     jenisPengadaan: 'Perawatan Kendaraan Bermotor',
-    ta: '2026',
+    ta: curYear,
     items: [
       {
         id: 1,
@@ -266,9 +321,9 @@ function renderBbmChecklistHtml(d) {
   const pekerjaanText = getBbmUraianKegiatan(data);
 
   return `
-    <div class="bbm-paper bbm-paper-checklist" style="font-family: Arial, sans-serif; color: #000; background: #fff;">
+    <div class="bbm-paper bbm-paper-checklist" style="padding-top: 18px; font-family: Arial, sans-serif; color: #000; background: #fff;">
       <!-- KOP RESMI IDENTIK DENGAN LEMBAR KENDALI PERJADIN -->
-      <header class="lembar-kendali-header">
+      <header class="lembar-kendali-header" style="padding-bottom: 4px;">
         <img class="lembar-kendali-logo" src="${logoSrc}" alt="Logo PKP">
         <div>
           <div class="lembar-kendali-ministry">KEMENTERIAN PERUMAHAN DAN KAWASAN PERMUKIMAN <span>REPUBLIK INDONESIA</span></div>
@@ -279,7 +334,7 @@ function renderBbmChecklistHtml(d) {
       </header>
 
       <!-- TANGGAL MASUK BERKAS (CENTERED POLOS TANPA KOTAK) -->
-      <div style="text-align: center; font-size: 11px; margin: 10px 0 6px 0; font-family: Arial, sans-serif;">
+      <div style="text-align: center; font-size: 11px; margin: 5px 0 4px 0; font-family: Arial, sans-serif;">
         Tanggal Masuk Berkas : &nbsp;${tglMasuk || ''}
       </div>
 
@@ -300,8 +355,8 @@ function renderBbmChecklistHtml(d) {
         <table style="width: 100%; border-collapse: collapse; border-bottom: 1px solid #000; font-size: 11px;">
           <colgroup>
             <col style="width: 14%;">
-            <col style="width: 45%;">
-            <col style="width: 41%;">
+            <col style="width: 55%;">
+            <col style="width: 31%;">
           </colgroup>
           <tr>
             <td rowspan="2" style="border-right: 1px solid #000; padding: 6px 6px; text-align: center; vertical-align: middle; font-weight: bold; line-height: 1.35;">
@@ -346,7 +401,7 @@ function renderBbmChecklistHtml(d) {
             <strong style="margin-right: 8px;">Akun/Kegiatan :</strong>
             <span style="font-family: Arial, sans-serif;">${data.akun || '146.01.WA.7665.EBA.994.002.0D.523121'}</span>
           </div>
-          <div style="width: 41%; padding: 5px 8px; display: flex; align-items: center; box-sizing: border-box;">
+          <div style="width: 31%; padding: 5px 8px; display: flex; align-items: center; box-sizing: border-box;">
             <strong style="width: 90px; flex-shrink: 0;">Nilai (Rp)</strong>
             <span style="width: 14px; text-align: center; flex-shrink: 0;">:</span>
             <span style="font-family: Arial, sans-serif;">${nilaiFmt}</span>
@@ -472,7 +527,7 @@ function renderBbmChecklistHtml(d) {
 function renderBbmKuitansiHtml(d) {
   const data = d || getDefaultBbmData();
   const receipt = getBbmReceiptPeriod(data);
-  const bulanAngka = receipt.bulanAngka || '11';
+  const bulanAngka = receipt.bulanAngka || String(getCurrentCalendarBbmMonth());
   const noKuitansi = formatBbmNoKuitansi(data.noKuitansi, bulanAngka, receipt.tahun);
   const terbilangTeks = (typeof terbilang === 'function')
     ? terbilang(data.nilaiTotal || 0)
