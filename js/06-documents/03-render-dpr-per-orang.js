@@ -37,6 +37,23 @@ function saveDPRNoSPD() {
   renderDPR();
 }
 
+const DPR_KKP_HOTEL_RE = /\b(hotel|penginapan|homestay|guest\s*house|guesthouse|wisma|resort|villa|hostel|inn|aston|horison|santika|swiss-?bel|ibis|mercure|novotel|pullman|favehotel|pop!\s*hotel|reddoorz|oyo)\b/i;
+const DPR_KKP_TRAIN_RE = /\b(kereta(\s*api)?|kai|ka\b|stasiun|argo|taksaka|gajayana|bima|sembrani|lodaya|turangga|parahyangan)\b/i;
+const DPR_KKP_FLIGHT_RE = /\b(pesawat|penerbangan|flight|maskapai|garuda|citilink|lion(\s*air)?|batik(\s*air)?|sriwijaya|super\s*air(\s*jet)?|pelita(\s*air)?|wings(\s*air)?|airasia|trigana|transnusa|nam\s*air)\b/i;
+
+function getDprKkpExpenseLabel(name, isTicket) {
+  const raw = String(name || '').trim();
+  if (!raw) return isTicket ? 'Tiket Perjalanan' : 'Pengeluaran Riil';
+  if (DPR_KKP_HOTEL_RE.test(raw) && !isTicket) return 'Hotel';
+  if (DPR_KKP_TRAIN_RE.test(raw)) return 'Tiket Kereta Api';
+  if (DPR_KKP_FLIGHT_RE.test(raw)) return 'Tiket Pesawat';
+  if (/\bwhoosh\b/i.test(raw)) return 'Tiket Whoosh';
+  if (/\b(kapal|ferry|feri|speedboat|pelni|asdp)\b/i.test(raw)) return 'Tiket Kapal';
+  if (/\b(bus|travel|shuttle|damri)\b/i.test(raw)) return 'Tiket Bus/Travel';
+  if (isTicket) return 'Tiket Perjalanan';
+  return raw;
+}
+
 function buildDPRKKPHtml(emp, extraClass = '') {
   const alamat = document.getElementById('cfg_alamatSatker')?.value || '';
   const kotaAsal = document.getElementById('cfg_kotaAsal')?.value || 'Jakarta';
@@ -77,33 +94,26 @@ function buildDPRKKPHtml(emp, extraClass = '') {
   const biaya = hitungBiaya(emp);
 
   // Kumpulkan rincian pengeluaran riil KKP yang diinputkan (bukan uang harian & bukan transport, terutama tiket dan hotel)
-  const kkpItems = [];
-
-  // 1. Hotel / Penginapan
-  if (biaya.hotel > 0) {
-    if (biaya.hotelDetails && biaya.hotelDetails.length > 1) {
-      biaya.hotelDetails.forEach(h => {
-        if (h.total > 0) {
-          const hName = h.name ? (/^hotel/i.test(h.name) ? h.name : `Hotel (${h.name})`) : 'Hotel';
-          kkpItems.push({ nama: hName, jumlah: h.total, adaBukti: true });
-        }
-      });
+  const kkpItemsMap = new Map();
+  const pushKkpItem = (nama, jumlah, adaBukti) => {
+    const cleanLabel = String(nama || '').trim() || 'Pengeluaran Riil';
+    const existing = kkpItemsMap.get(cleanLabel);
+    if (existing) {
+      existing.jumlah += jumlah;
+      existing.adaBukti = existing.adaBukti || adaBukti;
     } else {
-      const firstHotel = biaya.hotelDetails && biaya.hotelDetails[0];
-      const hName = (firstHotel && firstHotel.name)
-        ? (/^hotel/i.test(firstHotel.name) ? firstHotel.name : `Hotel (${firstHotel.name})`)
-        : 'Hotel';
-      kkpItems.push({ nama: hName, jumlah: biaya.hotel, adaBukti: true });
+      kkpItemsMap.set(cleanLabel, { nama: cleanLabel, jumlah, adaBukti });
     }
+  };
+
+  // 1. Hotel / Penginapan (cukup tampilkan kategori umum 'Hotel' tanpa nama hotel/lokasi)
+  if (biaya.hotel > 0) {
+    pushKkpItem('Hotel', biaya.hotel, true);
   }
 
   // 2. Tiket Pesawat SBM (jika dicentang / aktif)
   if (biaya.tiket > 0) {
-    kkpItems.push({
-      nama: 'Tiket Pesawat',
-      jumlah: biaya.tiket,
-      adaBukti: true
-    });
+    pushKkpItem('Tiket Pesawat', biaya.tiket, true);
   }
 
   // 3. Rincian Biaya Tambahan (customCosts: Tiket / Biaya yang bukan transport dan bukan uang harian)
@@ -114,18 +124,13 @@ function buildDPRKKPHtml(emp, extraClass = '') {
       const isTicket = item.isTicket || (typeof TICKET_COST_RE !== 'undefined' && TICKET_COST_RE.test(item.name));
       // Hanya masukkan biaya yang BUKAN transport lokal/taksi/tol/bbm (fokus pada Tiket atau pengeluaran riil KKP lainnya)
       if (!isTransport) {
-        let label = item.name;
-        if (isTicket && typeof getTicketCostLabel === 'function') {
-          label = getTicketCostLabel(item.name);
-        }
-        kkpItems.push({
-          nama: label,
-          jumlah: item.amount,
-          adaBukti: true
-        });
+        const label = getDprKkpExpenseLabel(item.name, isTicket);
+        pushKkpItem(label, item.amount, true);
       }
     });
   }
+
+  const kkpItems = Array.from(kkpItemsMap.values());
 
   // Jika belum ada pengeluaran hotel / tiket sama sekali (nominal 0)
   if (kkpItems.length === 0) {
