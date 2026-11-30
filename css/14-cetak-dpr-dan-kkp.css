@@ -317,6 +317,14 @@
   .tabs-nav,
   .app-header,
   .btn-row,
+  .bottom-nav-mobile,
+  .app-loader,
+  #appLoader,
+  .tab-progress,
+  #tabProgress,
+  .page-loader,
+  #pageLoader,
+  .val-toast,
   .welcome-overlay,
   .pmk-overlay,
   .modal-backdrop,
@@ -403,6 +411,14 @@
     break-after: avoid;
   }
 
+  .kuitansi-area {
+    padding: 14mm 0 0 !important;
+  }
+
+  .kuitansi-area h2 {
+    font-size: 18px !important;
+  }
+
   .kuitansi-frame {
     min-height: 0 !important;
   }
@@ -452,6 +468,13 @@
     page-break-after: auto !important;
     break-after: auto !important;
     overflow: visible !important;
+  }
+
+  /* Sisakan ruang aman 3px agar garis tepi kanan border-collapse tabel 100% tidak terpotong batas @page */
+  .nominatif-area,
+  .rekap-spt-area,
+  .rekap-rincian-area {
+    padding: 0 3px !important;
   }
 
   .rincian-doc {

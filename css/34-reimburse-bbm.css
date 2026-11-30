@@ -2616,20 +2616,25 @@ html[data-theme="dark"] #tab-bbm .bbm-form-card.is-locked-no-spt .bbm-pelaksana-
   .app-sidebar,
   .app-topbar,
   .bottom-nav,
+  .bottom-nav-mobile,
   .bbm-hero-card,
   .bbm-sub-nav,
   #bbm_sub_form,
+  #bbm_sub_history,
+  #bbmTrackRecordModal,
   .bbm-preview-toolbar,
   .btn-print-fixed,
   .no-print {
     display: none !important;
   }
 
-  .main-content,
-  .tab-content.active,
-  #tab-bbm,
-  #bbm_sub_docs,
-  .bbm-paper-container {
+  /* Pastikan #tab-bbm HANYA tercetak saat modul BBM sendiri yang sedang dicetak */
+  body.print-bbm #tab-bbm.tab-content,
+  body:not([class*="print-"]) #tab-bbm.tab-content.active,
+  body.print-bbm #bbm_sub_docs,
+  body:not([class*="print-"]) #tab-bbm.tab-content.active #bbm_sub_docs,
+  body.print-bbm .bbm-paper-container,
+  body:not([class*="print-"]) #tab-bbm.tab-content.active .bbm-paper-container {
     display: block !important;
     padding: 0 !important;
     margin: 0 !important;

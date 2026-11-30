@@ -2329,6 +2329,9 @@ async function printBbmActiveDocument() {
 
   // Pastikan render target siap cetak
   updateBbmDocPreview();
+  const clearPrintMode = () => document.body.classList.remove('print-bbm');
+  document.body.classList.add('print-bbm');
+  window.addEventListener('afterprint', clearPrintMode, { once: true });
   window.print();
 }
 
