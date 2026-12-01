@@ -89,6 +89,7 @@ function buildRincianHtml(emp) {
   const kotaAsal = document.getElementById('cfg_kotaAsal')?.value || 'Jakarta';
   const ppkNama = document.getElementById('cfg_ppkNama')?.value || '';
   const ppkNip = document.getElementById('cfg_ppkNip')?.value || '';
+  const ppkJabatan = document.getElementById('cfg_ppkJabatan')?.value || '';
   const bendNama = document.getElementById('cfg_bendNama')?.value || '';
   const bendNip = document.getElementById('cfg_bendNip')?.value || '';
   const agenda = document.getElementById('agenda')?.value || '-';
@@ -517,8 +518,7 @@ function buildRincianHtml(emp) {
       </div>
 
       <div class="rincian-ppk-sig">
-        <div>Pejabat Pembuat Komitmen</div>
-        <div>Sekretariat Jenderal Kementerian PKP</div>
+        <div>${jabatanDuaBaris(ppkJabatan)}</div>
         <div class="rincian-sig-space"></div>
         <div class="rincian-name live-editable" contenteditable="true">${ppkNama}</div>
         <div>${ppkNip}</div>

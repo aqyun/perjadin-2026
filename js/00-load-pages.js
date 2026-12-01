@@ -28,7 +28,7 @@
     "js/05-calc/04-viewer-sbm-cockpit.js?v=20261126_24",
     "js/05-calc/05-kalkulator-simulasi.js?v=20261130_26",
     "js/06-documents/01-render-nominatif-dan-rekap.js?v=20261201_02",
-    "js/06-documents/02-render-rincian-per-orang.js?v=20261130_26",
+    "js/06-documents/02-render-rincian-per-orang.js?v=20261201_27",
     "js/06-documents/03-render-dpr-per-orang.js?v=20261130_09",
     "js/06-documents/04-render-bbm.js?v=20261201_33",
     "js/07-excel/01-ekspor-impor-excel.js?v=20261201_07",
