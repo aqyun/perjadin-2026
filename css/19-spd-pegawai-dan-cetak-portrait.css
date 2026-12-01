@@ -134,37 +134,37 @@
     width: 14px !important;
     text-align: center !important;
   }
-  /* Isi yang dalam tabel: 11px */
+  /* Isi yang dalam tabel: 12px */
   body.print-nominatif .nominatif-table {
     width: 100% !important;
     max-width: 100% !important;
     border: 1px solid #000 !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
     color: #000 !important;
   }
   body.print-nominatif .nominatif-table th,
   body.print-nominatif .nominatif-table td {
     padding: 5px 3px !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
     color: #000 !important;
     border: 1px solid #000 !important;
   }
   body.print-nominatif .nominatif-table td * {
     border: none !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
   }
   body.print-nominatif .nominatif-table td.nominatif-nip {
     padding: 5px 2px !important;
     white-space: nowrap !important;
     letter-spacing: -0.25px !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
     text-align: center !important;
   }
   body.print-nominatif .nominatif-table td.nominatif-date-cell {
     padding: 5px 2px !important;
     white-space: nowrap !important;
     text-align: center !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
   }
   body.print-nominatif .nominatif-terbilang {
     padding: 6px 8px !important;
