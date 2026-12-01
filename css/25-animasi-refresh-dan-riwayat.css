@@ -198,8 +198,29 @@ html[data-theme="dark"] .val-toast-success .val-toast-close:hover {
 .history-search-wrap {
   position: relative;
   flex: 1;
-  max-width: none;
+  max-width: 480px;
   min-width: 260px;
+}
+
+#tab-riwayat .history-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+#tab-riwayat .history-search-wrap {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+
+@media screen and (max-width: 768px) {
+  #tab-riwayat .history-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #tab-riwayat .history-stats {
+    justify-self: end;
+  }
 }
 
 .history-search-wrap input {
