@@ -198,7 +198,7 @@ html[data-theme="dark"] .val-toast-success .val-toast-close:hover {
 .history-search-wrap {
   position: relative;
   flex: 1;
-  max-width: 480px;
+  max-width: none;
   min-width: 260px;
 }
 
