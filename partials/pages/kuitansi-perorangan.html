@@ -1,0 +1,38 @@
+
+      <div class="btn-row no-print">
+        <div class="btn-row-left">
+          <button class="btn btn-secondary" onclick="showTab('input')"><svg class="ico"><use href="#i-arrow-left"></use></svg>Kembali</button>
+        </div>
+        <div class="btn-row-right">
+          <button class="btn btn-primary" onclick="refreshDocument(this, 'renderKuitansiPerorangan')"><svg class="ico"><use href="#i-refresh"></use></svg>Refresh</button>
+          <button class="btn btn-success" onclick="printKuitansiPerorangan()"><svg class="ico"><use href="#i-print"></use></svg>Cetak Kuitansi</button>
+        </div>
+      </div>
+      <div class="card no-print">
+        <div class="card-head">
+          <span class="card-ico"><svg class="ico"><use href="#i-user"></use></svg></span>
+          <div class="card-heading">
+            <h2 class="card-title">Pilih Pegawai untuk Kuitansi</h2>
+            <p class="card-sub">Satu kuitansi untuk satu pegawai</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-grid form-grid-emp-spd">
+            <div class="form-group">
+              <label for="kuitansiPeroranganPegawai">Pegawai</label>
+              <select id="kuitansiPeroranganPegawai" onchange="onKuitansiPeroranganEmployeeChange()">
+                <option value="">-- Pilih Pegawai --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="kuitansiPeroranganNoSPD">No. SPD Perorangan <span class="req-star" title="Wajib diisi">*</span></label>
+              <div class="spd-prefix-wrap">
+                <input type="text" id="kuitansiPeroranganNoSPD" class="spd-number-input" placeholder="001" oninput="saveKuitansiPeroranganSPD()">
+                <span class="spd-suffix-label" id="kuitansiPeroranganNoSPDSuffix">/SPD/Birkom/10/2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="kuitansiPeroranganOut"></div>
+    

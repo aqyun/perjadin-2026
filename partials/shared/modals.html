@@ -1,0 +1,551 @@
+<!-- ============================================================ WELCOME MODAL -->
+<div class="welcome-overlay no-print" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" onclick="handleWelcomeBackdrop(event)">
+  <div class="welcome-modal" id="welcomeModal">
+    <button type="button" class="icon-btn welcome-close" onclick="closeWelcome()" aria-label="Tutup jendela selamat datang">
+      <svg class="ico"><use href="#i-close"></use></svg>
+    </button>
+    <div class="welcome-glow" aria-hidden="true"></div>
+    <div class="welcome-header">
+      <div class="welcome-logo-wrap">
+        <img class="welcome-logo" src="logo-perdinku.png?v=3" alt="Logo PerdinKu">
+      </div>
+      <div class="welcome-title-wrap">
+        <span class="welcome-badge">Aplikasi Resmi TA 2026</span>
+        <h2 class="welcome-title" id="welcomeTitle">Selamat Datang di PerdinKu</h2>
+        <p class="welcome-subtitle">Perjalanan Dinas · Biro Komunikasi Publik</p>
+      </div>
+    </div>
+    <div class="welcome-body">
+      <p class="welcome-desc">
+        Aplikasi terpadu untuk menyusun, menghitung tarif SBM, dan mencetak seluruh kelengkapan administrasi perjalanan dinas secara otomatis, cepat, dan siap cetak.
+      </p>
+      <div class="welcome-features">
+        <div class="welcome-feat">
+          <div class="welcome-feat-ico"><svg class="ico"><use href="#i-edit"></use></svg></div>
+          <div class="welcome-feat-text">
+            <strong>Input Sekali, Terhubung ke Semua Form</strong>
+            <span>Nomor ST, rute, tanggal perjalanan, dan pegawai yang ditugaskan otomatis tersinkronisasi.</span>
+          </div>
+        </div>
+        <div class="welcome-feat">
+          <div class="welcome-feat-ico"><svg class="ico"><use href="#i-chart"></use></svg></div>
+          <div class="welcome-feat-text">
+            <strong>Perhitungan Otomatis Standar SBM</strong>
+            <span>Uang harian, hotel, transport, dan pengeluaran riil dihitung akurat berdasarkan standar PMK.</span>
+          </div>
+        </div>
+        <div class="welcome-feat">
+          <div class="welcome-feat-ico"><svg class="ico"><use href="#i-print"></use></svg></div>
+          <div class="welcome-feat-text">
+            <strong>Format Dokumen Resmi Siap Cetak</strong>
+            <span>Kuitansi Perorangan, SPPD, Rincian Biaya, DPR, Rekapitulasi, dan Lembar Kendali.</span>
+          </div>
+        </div>
+      </div>
+      <label class="welcome-dont-show">
+        <input type="checkbox" id="welcomeDontShow">
+        <span>Jangan tampilkan lagi jendela selamat datang ini</span>
+      </label>
+    </div>
+    <div class="welcome-footer">
+      <button type="button" class="btn btn-primary welcome-btn" onclick="closeWelcome()">
+        <span>Mulai Gunakan PerdinKu</span>
+        <svg class="ico"><use href="#i-arrow-right"></use></svg>
+      </button>
+      <div class="welcome-meta">
+        <span>Kementerian Perumahan dan Kawasan Permukiman</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ AUTH MODAL (LOGIN / SIGN UP) -->
+<div class="welcome-overlay no-print" id="authModalOverlay" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" onclick="handleAuthBackdrop(event)">
+  <div class="welcome-modal auth-modal-card">
+    <button type="button" class="icon-btn welcome-close" onclick="closeAuthModal()" aria-label="Tutup jendela">
+      <svg class="ico"><use href="#i-close"></use></svg>
+    </button>
+    <div class="auth-modal-header">
+      <div class="auth-logo-badge">
+        <img src="logo-perdinku.png" alt="PerdinKu" class="auth-logo-img">
+        <span>PerdinKu Cloud Database</span>
+      </div>
+      <h3 class="auth-modal-title" id="authModalTitle">Akun &amp; Basis Data Bersama</h3>
+      <p class="auth-modal-sub">Masuk untuk melihat dan berbagi arsip perjalanan dinas dengan rekan kerja.</p>
+
+      <div class="auth-nav-tabs">
+        <button type="button" class="auth-nav-tab active" id="tabAuthLogin" onclick="switchAuthTab('login')">Masuk (Login)</button>
+        <button type="button" class="auth-nav-tab" id="tabAuthSignup" onclick="switchAuthTab('signup')">Daftar Akun Baru</button>
+      </div>
+    </div>
+
+    <!-- PANE LOGIN -->
+    <div class="auth-pane" id="authLoginPane">
+      <div class="auth-alert" id="authLoginAlert" style="display:none;"></div>
+      <form onsubmit="handleAuthLogin(event)" class="auth-form">
+        <div class="auth-field">
+          <label for="authLoginEmail">Alamat Email <span class="label-req" style="color:#ef4444; font-weight:700;">*</span> <span style="font-size:11px; color:#ef4444; font-weight:600; margin-left:3px;">(Wajib diisi)</span></label>
+          <input type="email" id="authLoginEmail" placeholder="contoh: nama@gmail.com" value="aqyunrm@gmail.com" required autocomplete="email">
+        </div>
+        <div class="auth-field">
+          <div class="auth-label-row">
+            <label for="authLoginPassword">Kata Sandi <span class="label-req" style="color:#ef4444; font-weight:700;">*</span> <span style="font-size:11px; color:#ef4444; font-weight:600; margin-left:3px;">(Wajib diisi)</span></label>
+            <a href="javascript:void(0)" class="auth-forgot-link" onclick="switchAuthTab('reset')">Lupa Kata Sandi?</a>
+          </div>
+          <input type="password" id="authLoginPassword" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-auth-submit" id="btnSubmitLogin">
+          <svg class="ico"><use href="#i-check"></use></svg>
+          <span>Masuk</span>
+        </button>
+      </form>
+      <div class="auth-footer-links">
+        <span>Belum punya akun? <a href="javascript:void(0)" onclick="switchAuthTab('signup')">Daftar di sini</a></span>
+      </div>
+    </div>
+
+    <!-- PANE SIGN UP -->
+    <div class="auth-pane" id="authSignupPane" style="display:none;">
+      <div class="auth-alert" id="authSignupAlert" style="display:none;"></div>
+      <form onsubmit="handleAuthSignUp(event)" class="auth-form">
+        <div class="auth-field">
+          <label for="authSignupName">Nama Lengkap &amp; Gelar <span class="label-req" style="color:#ef4444; font-weight:700;">*</span> <span style="font-size:11px; color:#ef4444; font-weight:600; margin-left:3px;">(Wajib diisi)</span></label>
+          <input type="text" id="authSignupName" placeholder="Contoh: Budi Santoso, S.Kom." required autocomplete="name">
+        </div>
+        <div class="auth-field">
+          <label for="authSignupEmail">Alamat Email <span class="label-req" style="color:#ef4444; font-weight:700;">*</span> <span style="font-size:11px; color:#ef4444; font-weight:600; margin-left:3px;">(Wajib diisi)</span></label>
+          <input type="email" id="authSignupEmail" placeholder="contoh: nama@gmail.com" required autocomplete="email">
+        </div>
+        <div class="auth-field">
+          <label for="authSignupPassword">Kata Sandi (Minimal 6 karakter) <span class="label-req" style="color:#ef4444; font-weight:700;">*</span> <span style="font-size:11px; color:#ef4444; font-weight:600; margin-left:3px;">(Wajib diisi)</span></label>
+          <input type="password" id="authSignupPassword" placeholder="••••••••" minlength="6" required autocomplete="new-password">
+        </div>
+        <div class="auth-field">
+          <div class="auth-role-signup-notice">
+            <svg class="ico"><use href="#i-info"></use></svg>
+            <div>
+              <strong>Hak Akses Akun:</strong> Akun baru otomatis didaftarkan sebagai <strong>Viewer</strong> (Hanya Lihat). Hak akses <strong>Admin</strong> (edit &amp; hapus) diberikan langsung oleh Administrator utama.
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-auth-submit" id="btnSubmitSignup">
+          <svg class="ico"><use href="#i-plus"></use></svg>
+          <span>Daftar Akun</span>
+        </button>
+      </form>
+      <div class="auth-footer-links">
+        <span>Sudah punya akun? <a href="javascript:void(0)" onclick="switchAuthTab('login')">Masuk di sini</a></span>
+      </div>
+    </div>
+
+    <!-- PANE RESET PASSWORD -->
+    <div class="auth-pane" id="authResetPane" style="display:none;">
+      <div class="auth-alert" id="authResetAlert" style="display:none;"></div>
+      <p class="auth-pane-desc">Masukkan alamat email akun Anda yang telah terdaftar. Kami akan mengirimkan tautan untuk mengatur ulang kata sandi ke email Anda.</p>
+      <form onsubmit="handleAuthForgotPassword(event)" class="auth-form">
+        <div class="auth-field">
+          <label for="authResetEmail">Alamat Email Terdaftar <span class="label-req" style="color:#ef4444; font-weight:700;">*</span> <span style="font-size:11px; color:#ef4444; font-weight:600; margin-left:3px;">(Wajib diisi)</span></label>
+          <input type="email" id="authResetEmail" placeholder="contoh: nama@gmail.com" required autocomplete="email">
+        </div>
+        <button type="submit" class="btn btn-primary btn-auth-submit" id="btnSubmitReset">
+          <svg class="ico"><use href="#i-refresh"></use></svg>
+          <span>Kirim Tautan Atur Ulang</span>
+        </button>
+      </form>
+      <div class="auth-footer-links">
+        <span>Ingat kata sandi? <a href="javascript:void(0)" onclick="switchAuthTab('login')">Kembali ke Masuk</a></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ MODAL UPDATE KATA SANDI (RECOVERY) -->
+<div class="welcome-overlay no-print" id="updatePasswordOverlay" role="dialog" aria-modal="true" aria-labelledby="updatePasswordTitle">
+  <div class="welcome-modal auth-modal-card">
+    <button type="button" class="icon-btn welcome-close" onclick="closeUpdatePasswordModal()" aria-label="Tutup jendela">
+      <svg class="ico"><use href="#i-close"></use></svg>
+    </button>
+    <div class="auth-modal-header">
+      <div class="auth-logo-badge">
+        <img src="logo-perdinku.png" alt="PerdinKu" class="auth-logo-img">
+        <span>Atur Ulang Kata Sandi</span>
+      </div>
+      <h3 class="auth-modal-title" id="updatePasswordTitle">Buat Kata Sandi Baru</h3>
+      <p class="auth-modal-sub">Masukkan kata sandi baru untuk akun Anda agar dapat login kembali.</p>
+    </div>
+    <div class="auth-pane">
+      <div class="auth-alert" id="updatePasswordAlert" style="display:none;"></div>
+      <form onsubmit="handleAuthUpdatePassword(event)" class="auth-form">
+        <div class="auth-field">
+          <label for="newPasswordInput">Kata Sandi Baru</label>
+          <input type="password" id="newPasswordInput" placeholder="Minimal 6 karakter" minlength="6" required autocomplete="new-password">
+        </div>
+        <div class="auth-field">
+          <label for="newPasswordConfirmInput">Konfirmasi Kata Sandi Baru</label>
+          <input type="password" id="newPasswordConfirmInput" placeholder="Ketik ulang kata sandi baru" minlength="6" required autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-auth-submit" id="btnSubmitNewPassword">
+          <svg class="ico"><use href="#i-check"></use></svg>
+          <span>Simpan Kata Sandi Baru</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ MODAL MANAJEMEN PENGGUNA (HANYA ADMIN) -->
+<div class="welcome-overlay no-print" id="userMgmtOverlay" role="dialog" aria-modal="true" aria-labelledby="userMgmtTitle" onclick="handleUserMgmtBackdrop(event)">
+  <div class="welcome-modal auth-modal-card user-mgmt-modal-card">
+    <!-- Tombol Close (X) Aktif & Responsif -->
+    <button type="button" class="user-mgmt-close-btn" onclick="closeUserManagementModal()" aria-label="Tutup jendela Manajemen Pengguna" title="Tutup jendela (Esc)">
+      <svg class="ico"><use href="#i-close"></use></svg>
+    </button>
+    
+    <div class="user-mgmt-header">
+      <div class="user-mgmt-badge">
+        <svg class="ico"><use href="#i-user"></use></svg>
+        <span>Kelola Hak Akses Tim</span>
+      </div>
+      <h3 class="user-mgmt-title" id="userMgmtTitle">Manajemen Pengguna &amp; Peran</h3>
+      <p class="user-mgmt-sub">Sebagai Admin, Anda dapat mengatur hak akses <strong>Admin</strong> (akses penuh), <strong>Operator</strong> (buat &amp; update progres), atau <strong>Viewer</strong> (hanya lihat) kepada anggota tim yang terdaftar.</p>
+      
+      <!-- Stats Ringkasan Pengguna -->
+      <div class="user-mgmt-stats-bar" id="userMgmtStatsBar">
+        <div class="user-stat-item">
+          <span class="user-stat-dot dot-total"></span>
+          <span class="user-stat-label">Total Anggota:</span>
+          <strong id="statTotalUsers" class="user-stat-val">1</strong>
+        </div>
+        <div class="user-stat-divider"></div>
+        <div class="user-stat-item">
+          <span class="user-stat-dot dot-admin"></span>
+          <span class="user-stat-label">Admin:</span>
+          <strong id="statAdminUsers" class="user-stat-val val-admin">1</strong>
+        </div>
+        <div class="user-stat-divider"></div>
+        <div class="user-stat-item">
+          <span class="user-stat-dot dot-operator" style="background:#3b82f6;"></span>
+          <span class="user-stat-label">Operator:</span>
+          <strong id="statOperatorUsers" class="user-stat-val val-operator" style="color:#2563eb;">0</strong>
+        </div>
+        <div class="user-stat-divider"></div>
+        <div class="user-stat-item">
+          <span class="user-stat-dot dot-viewer"></span>
+          <span class="user-stat-label">Viewer:</span>
+          <strong id="statViewerUsers" class="user-stat-val val-viewer">0</strong>
+        </div>
+      </div>
+    </div>
+    
+    <div class="user-mgmt-toolbar">
+      <div class="user-mgmt-search-wrap">
+        <svg class="ico"><use href="#i-search"></use></svg>
+        <input type="search" id="userMgmtSearch" placeholder="Cari nama atau email pengguna..." oninput="filterUserManagementList()">
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm btn-refresh-users" onclick="loadUserManagementList()" title="Muat ulang daftar pengguna">
+        <svg class="ico"><use href="#i-refresh"></use></svg>
+        <span>Segarkan</span>
+      </button>
+    </div>
+
+    <div class="user-mgmt-body">
+      <div id="userMgmtAlert" class="auth-alert" style="display:none;"></div>
+      <div id="userMgmtList" class="user-mgmt-list">
+        <!-- Rendered dynamically by js/supabase.js -->
+        <div class="user-mgmt-loading">
+          <div class="user-mgmt-spinner"></div>
+          <span>Memuat data pengguna dari cloud...</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="user-mgmt-footer">
+      <div class="user-mgmt-footer-hint">
+        <svg class="ico"><use href="#i-info"></use></svg>
+        <span>Anggota baru yang mendaftar otomatis menjadi <strong>Viewer</strong>. Hak Admin hanya dapat diberikan oleh Anda.</span>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeUserManagementModal()">
+        <span>Tutup</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ MODAL KONFIGURASI SUPABASE -->
+<div class="welcome-overlay no-print" id="sbConfigOverlay" role="dialog" aria-modal="true" aria-labelledby="sbConfigTitle" onclick="handleSbConfigBackdrop(event)">
+  <div class="welcome-modal auth-modal-card">
+    <button type="button" class="icon-btn welcome-close" onclick="closeSbConfigModal()" aria-label="Tutup jendela">
+      <svg class="ico"><use href="#i-close"></use></svg>
+    </button>
+    <div class="auth-modal-header">
+      <div class="auth-logo-badge">
+        <svg class="ico" style="width:18px;height:18px;fill:none;stroke:#3ecf8e;stroke-width:2;"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span>Supabase Connection</span>
+      </div>
+      <h3 class="auth-modal-title" id="sbConfigTitle">Koneksi Database Cloud</h3>
+      <p class="auth-modal-sub">Hubungkan PerdinKu dengan project Supabase Anda untuk berbagi riwayat perjalanan dinas secara aman.</p>
+    </div>
+
+    <form onsubmit="saveSbConfig(event)" class="auth-form" style="padding: 0 4px;">
+      <div class="auth-field">
+        <label for="sbCfgUrl">Project URL Supabase</label>
+        <input type="text" id="sbCfgUrl" value="https://nrwnovsmbbacngmktrhz.supabase.co" required>
+        <small class="auth-field-hint">Dapat dilihat di Project Settings ➔ API ➔ Project URL.</small>
+      </div>
+      <div class="auth-field">
+        <label for="sbCfgAnon">Project API Key (Anon / Public Key)</label>
+        <textarea id="sbCfgAnon" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." required style="width:100%;font-family:monospace;font-size:11px;padding:8px;border-radius:6px;border:1px solid #cbd5e1;resize:vertical;"></textarea>
+        <small class="auth-field-hint" style="line-height:1.4;display:block;margin-top:4px;">
+          Gunakan <strong>Anon Public Key</strong> (diawali <code>eyJhbGci...</code> atau <code>sb_publishable_...</code>).<br>
+          <span style="color:#e11d48;font-weight:600;">⚠️ Jangan gunakan Secret Key (sb_secret_...) di browser!</span>
+        </small>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="submit" class="btn btn-primary btn-auth-submit" style="flex:1;">
+          <svg class="ico"><use href="#i-save"></use></svg>
+          <span>Simpan &amp; Hubungkan</span>
+        </button>
+        <button type="button" class="btn btn-outline" onclick="resetSbConfigToDefault()" title="Kembalikan URL &amp; API Key bawaan proyek" style="white-space:nowrap;font-size:12px;padding:10px 14px;">
+          <svg class="ico"><use href="#i-refresh"></use></svg>
+          <span>Reset Default</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================ PMK VIEWER MODAL -->
+<div class="pmk-overlay no-print" id="pmkOverlay" role="dialog" aria-modal="true" aria-labelledby="pmkTitle" onclick="handlePmkBackdrop(event)">
+  <div class="pmk-modal" id="pmkModal">
+    <div class="pmk-header">
+      <div class="pmk-title-wrap">
+        <div class="pmk-badge-row">
+          <span class="pmk-badge">Dokumen Resmi SBM 2026</span>
+          <span class="pmk-badge-sec">PMK No. 32 Tahun 2025</span>
+        </div>
+        <h2 class="pmk-title" id="pmkTitle">Standar Biaya Masukan Tahun Anggaran 2026</h2>
+        <p class="pmk-subtitle">Peraturan Menteri Keuangan RI Nomor 32 Tahun 2025 (110 Halaman)</p>
+      </div>
+      <div class="pmk-actions">
+        <a href="PMK_Nomor_32_Tahun_2025_SBM_2026.pdf#page=15" target="_blank" rel="noopener noreferrer" class="pmk-btn" id="pmkNewTabBtn" title="Buka PDF di tab baru peramban pada halaman yang sedang dilihat">
+          <svg class="ico"><use href="#i-receipt"></use></svg>
+          <span>Tab Baru</span>
+        </a>
+        <a href="PMK_Nomor_32_Tahun_2025_SBM_2026.pdf" download="PMK_Nomor_32_Tahun_2025_SBM_2026.pdf" class="pmk-btn" title="Unduh salinan PDF PMK 32/2025">
+          <svg class="ico"><use href="#i-load"></use></svg>
+          <span>Unduh</span>
+        </a>
+        <button type="button" class="pmk-close" onclick="closePmkModal()" aria-label="Tutup pratinjau PMK" title="Tutup (Esc)">
+          <svg class="ico"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Navigation Pills -->
+    <div class="pmk-nav-bar">
+      <span class="pmk-nav-label">Tabel Standar:</span>
+      <div class="pmk-pills-wrap">
+        <button type="button" class="pmk-pill active" data-page="15" onclick="jumpPmkPage(15, this)" title="Tabel Satuan Biaya Uang Harian & Uang Representasi">
+          <span class="pill-page">Hal 15</span>
+          <span class="pill-name">Uang Harian</span>
+        </button>
+        <button type="button" class="pmk-pill" data-page="19" onclick="jumpPmkPage(19, this)" title="Tabel Satuan Biaya Penginapan Perjalanan Dinas Dalam Negeri">
+          <span class="pill-page">Hal 19</span>
+          <span class="pill-name">Penginapan/Hotel</span>
+        </button>
+        <button type="button" class="pmk-pill" data-page="20" onclick="jumpPmkPage(20, this)" title="Satuan Biaya Paket Rapat Luar Kantor (Halfday, Fullday, Fullboard)">
+          <span class="pill-page">Hal 20</span>
+          <span class="pill-name">Rapat Fullboard</span>
+        </button>
+        <button type="button" class="pmk-pill" data-page="30" onclick="jumpPmkPage(30, this)" title="Satuan Biaya Sewa Kendaraan">
+          <span class="pill-page">Hal 30</span>
+          <span class="pill-name">Sewa Mobil</span>
+        </button>
+        <button type="button" class="pmk-pill" data-page="37" onclick="jumpPmkPage(37, this)" title="Satuan Biaya Konsumsi Rapat & Snack">
+          <span class="pill-page">Hal 37</span>
+          <span class="pill-name">Makan & Snack</span>
+        </button>
+        <button type="button" class="pmk-pill" data-page="68" onclick="jumpPmkPage(68, this)" title="Satuan Biaya Transportasi dari DKI Jakarta ke Daerah Sekitarnya">
+          <span class="pill-page">Hal 68</span>
+          <span class="pill-name">Transport Jakarta-Bodetabek</span>
+        </button>
+        <button type="button" class="pmk-pill" data-page="69" onclick="jumpPmkPage(69, this)" title="Dasar Hukum Biaya Transpor Kegiatan Dalam Kota PP Rp 170.000 (DPR Jakarta)">
+          <span class="pill-page">Hal 69</span>
+          <span class="pill-name">Transpor Dalam Kota (DPR Rp 170.000)</span>
+        </button>
+        <button type="button" class="pmk-pill" data-page="86" onclick="jumpPmkPage(86, this)" title="Satuan Biaya Tiket Pesawat Perjalanan Dinas Dalam Negeri PP">
+          <span class="pill-page">Hal 86</span>
+          <span class="pill-name">Tiket Pesawat PP</span>
+        </button>
+      </div>
+      <div class="pmk-goto-wrap">
+        <span class="pmk-goto-label">Hal:</span>
+        <input type="number" id="pmkPageInput" min="1" max="110" value="15" class="pmk-goto-input" title="Ketik nomor halaman (1-110) lalu tekan Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();jumpPmkFromInput();}">
+        <button type="button" class="pmk-goto-btn" onclick="jumpPmkFromInput()" title="Lompat ke halaman yang diketik">Go</button>
+      </div>
+    </div>
+
+    <!-- Viewer Body -->
+    <div class="pmk-body">
+      <iframe id="pmkPdfFrame" class="pmk-iframe" title="PDF Viewer PMK SBM 2026" src="about:blank"></iframe>
+      <div class="pmk-fallback" id="pmkFallback" style="display:none;">
+        <div class="pmk-fallback-card">
+          <svg class="ico pmk-fallback-ico"><use href="#i-alert"></use></svg>
+          <h3>Pratinjau PDF di Peramban</h3>
+          <p>Jika pratinjau PDF tidak tampil langsung di dalam peramban, Anda dapat membukanya di tab baru atau mengunduh dokumen resminya.</p>
+          <div class="pmk-fallback-actions">
+            <a href="PMK_Nomor_32_Tahun_2025_SBM_2026.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              <svg class="ico"><use href="#i-receipt"></use></svg>
+              <span>Buka di Tab Baru</span>
+            </a>
+            <a href="PMK_Nomor_32_Tahun_2025_SBM_2026.pdf" download="PMK_Nomor_32_Tahun_2025_SBM_2026.pdf" class="btn btn-secondary">
+              <svg class="ico"><use href="#i-load"></use></svg>
+              <span>Unduh File PMK</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ MODAL DOKUMEN & BERKAS PDF LENGKAP PER ORANG -->
+<div class="welcome-overlay no-print" id="tripPdfModalOverlay" role="dialog" aria-modal="true" aria-labelledby="tripPdfModalAgenda" onclick="handleTripPdfBackdrop(event)" style="display:none;">
+  <div class="welcome-modal trip-pdf-modal">
+    <!-- Tombol Close (X) -->
+    <button type="button" class="icon-btn welcome-close" onclick="closeTripPdfModal()" aria-label="Tutup jendela">
+      <svg class="ico"><use href="#i-close"></use></svg>
+    </button>
+
+    <!-- Header Dokumen Modal -->
+    <div class="trip-pdf-modal-header">
+      <div class="trip-pdf-kicker-row">
+        <span class="trip-pdf-badge-st" id="tripPdfModalNoST">000/ST/Sj.07/2026</span>
+        <span class="trip-pdf-badge-mak" id="tripPdfModalMAK">524111</span>
+        <span class="history-status-badge status-diproses" id="tripPdfModalStatus">Diproses ke Satker</span>
+      </div>
+      <h2 class="trip-pdf-modal-title" id="tripPdfModalAgenda">Agenda Perjalanan Dinas</h2>
+      <div class="trip-pdf-modal-meta">
+        <span id="tripPdfModalDest">Tujuan: -</span>
+        <span class="meta-sep">&bull;</span>
+        <span id="tripPdfModalDates">Tanggal: -</span>
+        <span class="meta-sep">&bull;</span>
+        <span class="trip-pdf-total-cost" id="tripPdfModalTotalCost">Total: Rp 0</span>
+      </div>
+    </div>
+
+    <!-- Info Banner Panduan Unduh -->
+    <div class="trip-pdf-info-banner">
+      <div class="banner-ico">💡</div>
+      <div class="banner-txt">
+        <strong>Dokumen Lengkap Siap Unduh &amp; Cetak per Pelaksana</strong>
+        <p>Klik tombol <strong>Unduh PDF Lengkap</strong> pada nama pelaksana untuk langsung mengunduh seluruh berkas pertanggungjawaban (Kuitansi, Rincian Riil, DPR, dan SPPD) dalam 1 file PDF terkompilasi resmi.</p>
+      </div>
+    </div>
+
+    <!-- Daftar Pelaksana Per Orang -->
+    <div class="trip-pdf-emp-list" id="tripPdfEmpList">
+      <!-- Diisi secara dinamis oleh ui.js -->
+    </div>
+
+    <!-- Footer Modal -->
+    <div class="trip-pdf-modal-footer">
+      <div class="trip-pdf-footer-left">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnTripPdfRincian" onclick="downloadTripRincianPdfFromModal()" title="Unduh rekapitulasi Rincian Biaya Perjalanan (PDF)">
+          <svg class="ico"><use href="#i-list"></use></svg>
+          <span>Unduh Rincian (PDF)</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnTripPdfZip" onclick="downloadTripZipFromModal()" title="Unduh seluruh paket kegiatan (Semua PDF + Excel) dalam file ZIP">
+          <svg class="ico"><use href="#i-package"></use></svg>
+          <span>Unduh Semua Berkas (ZIP)</span>
+        </button>
+      </div>
+      <div class="trip-pdf-footer-right">
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeTripPdfModal()">
+          <span>Tutup</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ MODAL TRACK RECORD & RINCIAN BERKAS BBM -->
+<div class="welcome-overlay no-print" id="bbmTrackRecordModal" role="dialog" aria-modal="true" aria-labelledby="bbmTrackRecordTitle" onclick="if (event.target === this) closeBbmTrackRecordModal()" style="display:none;">
+  <div class="welcome-modal bbm-track-modal">
+    <button type="button" class="icon-btn welcome-close" onclick="closeBbmTrackRecordModal()" aria-label="Tutup jendela">
+      <svg class="ico"><use href="#i-close"></use></svg>
+    </button>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+      <span class="bbm-tr-modal-icon"><svg class="ico"><use href="#i-fuel"></use></svg></span>
+      <h3 id="bbmTrackRecordTitle" style="margin:0;font-size:16px;font-weight:700;">Track Record Berkas BBM</h3>
+    </div>
+    <div id="bbmTrackRecordBody"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="closeBbmTrackRecordModal()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ DUPLICATE MEAL MODAL -->
+<div class="welcome-overlay no-print" id="mealDuplicateOverlay" role="dialog" aria-modal="true" aria-labelledby="mealDuplicateTitle" onclick="handleMealDuplicateBackdrop(event)">
+  <div class="welcome-modal" style="max-width: 440px; padding: 28px 24px; text-align: center;">
+    <button type="button" class="icon-btn welcome-close" onclick="closeMealDuplicateModal()" aria-label="Tutup pesan">
+      <svg class="ico"><use href="#i-close"></use></svg>
+    </button>
+    <div style="width: 54px; height: 54px; border-radius: 50%; background: #fee2e2; color: #dc2626; display: inline-flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; margin-bottom: 14px;">
+      !
+    </div>
+    <h3 id="mealDuplicateTitle" style="font-size: 17px; font-weight: 700; color: var(--text-1, #1e293b); margin: 0 0 8px 0;">
+      Sesi Makan Sudah Diinput
+    </h3>
+    <p id="mealDuplicateMsg" style="font-size: 13.5px; color: var(--text-2, #64748b); line-height: 1.5; margin: 0 0 20px 0;">
+      Sesi Makan Siang untuk Hari 1 sudah diinput sebelumnya sehingga tidak bisa diinput ganda.
+    </p>
+    <button type="button" class="btn btn-primary" style="min-width: 120px; font-weight: 600;" onclick="closeMealDuplicateModal()">
+      Mengerti
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================ SBM MEAL LIMIT MODAL -->
+<div class="welcome-overlay no-print" id="mealLimitOverlay" role="dialog" aria-modal="true" aria-labelledby="mealLimitTitle" onclick="handleMealLimitBackdrop(event)">
+  <div class="welcome-modal" style="max-width: 440px; padding: 28px 24px; text-align: center;">
+    <button type="button" class="icon-btn welcome-close" onclick="closeMealLimitModal()" aria-label="Tutup pesan">
+      <svg class="ico"><use href="#i-close"></use></svg>
+    </button>
+    <div style="width: 54px; height: 54px; border-radius: 50%; background: #fef3c7; color: #d97706; display: inline-flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; margin-bottom: 14px;">
+      !
+    </div>
+    <h3 id="mealLimitTitle" style="font-size: 17px; font-weight: 700; color: var(--text-1, #1e293b); margin: 0 0 8px 0;">
+      Melebihi Batas SBM Daerah
+    </h3>
+    <p id="mealLimitMsg" style="font-size: 13.5px; color: var(--text-2, #64748b); line-height: 1.5; margin: 0 0 20px 0;">
+      Tarif makan riil per orang tidak boleh melebihi tarif Standar Biaya Masukan (SBM) daerah tujuan.
+    </p>
+    <button type="button" class="btn btn-primary" style="min-width: 120px; font-weight: 600;" onclick="closeMealLimitModal()">
+      Mengerti
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================ DKI TRANSPORT LOCKED MODAL -->
+<div class="welcome-overlay no-print" id="dkiTransportOverlay" role="dialog" aria-modal="true" aria-labelledby="dkiTransportTitle" onclick="handleDkiTransportBackdrop(event)">
+  <div class="welcome-modal" style="max-width: 460px; padding: 28px 24px; text-align: center;">
+    <button type="button" class="icon-btn welcome-close" onclick="closeDkiTransportModal()" aria-label="Tutup pesan">
+      <svg class="ico"><use href="#i-close"></use></svg>
+    </button>
+    <div style="width: 56px; height: 56px; border-radius: 50%; background: #eff6ff; color: #2563eb; display: inline-flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; margin: 0 auto 14px auto;">
+      🏛️
+    </div>
+    <h3 id="dkiTransportTitle" style="font-size: 17px; font-weight: 700; color: var(--text-1, #1e293b); margin: 0 0 10px 0;">
+      Transport DKI Jakarta Otomatis (Rp 170.000)
+    </h3>
+    <p id="dkiTransportMsg" style="font-size: 13.5px; color: var(--text-2, #64748b); line-height: 1.55; margin: 0 0 20px 0; text-align: justify;">
+      Untuk perjalanan dinas di <strong>DKI Jakarta</strong>, komponen biaya transport menggunakan tarif tetap <strong>Daftar Pengeluaran Riil (DPR) sebesar Rp 170.000 / orang</strong> secara default/otomatis sesuai ketentuan SBM, sehingga tidak dapat ditambah atau diedit dengan rincian transport manual.
+    </p>
+    <button type="button" class="btn btn-primary" style="min-width: 140px; font-weight: 600;" onclick="closeDkiTransportModal()">
+      Mengerti
+    </button>
+  </div>
+</div>
+

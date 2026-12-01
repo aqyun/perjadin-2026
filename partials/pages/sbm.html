@@ -1,0 +1,263 @@
+
+      <section class="card sbm-viewer-cockpit-card no-print" id="viewerSbmCockpitCard">
+        <!-- HEADER COCKPIT -->
+        <div class="card-head sbm-viewer-head">
+          <div class="sbm-viewer-heading-group">
+            <span class="card-ico sbm-viewer-ico"><svg class="ico"><use href="#i-wallet"></use></svg></span>
+            <div class="card-heading">
+              <div class="sbm-viewer-badge-tag">PANDUAN STANDAR BIAYA MASUKAN TA 2026 • PMK NOMOR 32 TAHUN 2025</div>
+              <h2 class="card-title">Kamus &amp; Cek Tarif SBM Resmi 2026</h2>
+              <p class="card-sub">Cek acuan pagu plafon resmi SBM 2026 berdasarkan Kota / Kabupaten maupun Provinsi di seluruh Indonesia.</p>
+            </div>
+          </div>
+          <div class="sbm-viewer-actions">
+            <button type="button" class="btn btn-primary btn-sm sbm-btn-to-simulasi" onclick="openSimulasiFromSbmViewer()" title="Hitung simulasi biaya untuk kota/provinsi terpilih" style="display:none;">
+              <svg class="ico"><use href="#i-sliders"></use></svg>
+              <span>Simulasikan Kota Ini</span>
+            </button>
+            <button type="button" class="btn-sbm-pmk sbm-viewer-btn-pmk" onclick="openPmkModal()" title="Cek Dokumen Asli PMK SBM 2026">
+              <svg class="ico"><use href="#i-file-lines"></use></svg>
+              <span>Cek Dasar PMK</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetSbmViewerToDefault()" title="Kembali ke acuan awal DKI Jakarta">
+              <svg class="ico"><use href="#i-refresh"></use></svg>
+              <span>Reset DKI Jakarta</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card-body sbm-viewer-body">
+          <!-- SEARCH & SELECTION CONSOLE -->
+          <div class="sbm-console-wrapper">
+            <!-- PENCARIAN CEPAT KOTA / PROVINSI -->
+            <div class="sbm-search-city-box">
+              <div class="sbm-search-input-wrap">
+                <svg class="ico sbm-search-icon"><use href="#i-search"></use></svg>
+                <input type="text" id="viewerSbmSearchInput" class="sbm-search-input" placeholder="Cari nama kota, kabupaten, atau provinsi (contoh: Surabaya, Bandung, Bogor, Balikpapan, Denpasar, Medan...)" autocomplete="off" oninput="onViewerSbmSearchInput(this.value)">
+                <button type="button" id="btnSbmSearchClear" class="sbm-search-clear-btn" onclick="clearViewerSbmSearch()" style="display:none;" title="Bersihkan pencarian">×</button>
+              </div>
+              <div id="viewerSbmSearchResults" class="sbm-search-results-floating" style="display:none;"></div>
+            </div>
+
+            <!-- DUAL DROPDOWN ROW (PROVINSI & KOTA) -->
+            <div class="sbm-dual-select-row">
+              <div class="sbm-select-col">
+                <label for="viewerSbmSelectProv" class="sbm-field-label">
+                  <svg class="ico" style="width:15px;height:15px;fill:currentColor;"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                  <span>Pilih Provinsi Acuan SBM:</span>
+                </label>
+                <div class="field-control is-select sbm-select-control">
+                  <select id="viewerSbmSelectProv" class="sbm-filter-select" onchange="onViewerSbmProvChange(this.value)">
+                    <!-- Populated by initViewerSbmCockpit() -->
+                  </select>
+                </div>
+              </div>
+
+              <div class="sbm-select-col">
+                <label for="viewerSbmSelectCity" class="sbm-field-label">
+                  <svg class="ico" style="width:15px;height:15px;fill:currentColor;"><path d="M15 11V5l-3-3-3 3v2H3v14h18V11h-6zm-8 8H5v-2h2v2zm0-4H5v-2h2v2zm0-4H5V9h2v2zm6 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V9h2v2zm0-4h-2V5h2v2zm6 12h-2v-2h2v2zm0-4h-2v-2h2v2z"/></svg>
+                  <span>Pilih Kota / Kabupaten Tujuan:</span>
+                </label>
+                <div class="field-control is-select sbm-select-control">
+                  <select id="viewerSbmSelectCity" class="sbm-filter-select" onchange="onViewerSbmCityDropdownChange(this.value)">
+                    <!-- Populated by initViewerSbmCockpit() -->
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- CHIPS DESTINASI POPULER -->
+            <div class="sbm-popular-chips-wrap">
+              <span class="sbm-chips-label">Pencarian Cepat:</span>
+              <div class="sbm-chips-scroll">
+                <button type="button" class="sbm-chip-btn active" data-chip="all" onclick="quickSelectSbmCity('all')">🏛️ DKI Jakarta</button>
+                <button type="button" class="sbm-chip-btn" data-chip="bgr_kota" onclick="quickSelectSbmCity('bgr_kota')">🚗 Kota Bogor</button>
+                <button type="button" class="sbm-chip-btn" data-chip="bks_kota" onclick="quickSelectSbmCity('bks_kota')">🚗 Kota Bekasi</button>
+                <button type="button" class="sbm-chip-btn" data-chip="dpk_kota" onclick="quickSelectSbmCity('dpk_kota')">🚗 Depok</button>
+                <button type="button" class="sbm-chip-btn" data-chip="tgr_kota" onclick="quickSelectSbmCity('tgr_kota')">🚗 Tangerang</button>
+                <button type="button" class="sbm-chip-btn" data-chip="kep_seribu" onclick="quickSelectSbmCity('kep_seribu')">⛴️ Kep. Seribu</button>
+                <button type="button" class="sbm-chip-btn" data-chip="bdg_kota" onclick="quickSelectSbmCity('bdg_kota')">📍 Bandung</button>
+                <button type="button" class="sbm-chip-btn" data-chip="sby_kota" onclick="quickSelectSbmCity('sby_kota')">📍 Surabaya</button>
+                <button type="button" class="sbm-chip-btn" data-chip="jog_kota" onclick="quickSelectSbmCity('jog_kota')">📍 Yogyakarta</button>
+                <button type="button" class="sbm-chip-btn" data-chip="smg_kota" onclick="quickSelectSbmCity('smg_kota')">📍 Semarang</button>
+                <button type="button" class="sbm-chip-btn" data-chip="dps_kota" onclick="quickSelectSbmCity('dps_kota')">📍 Denpasar (Bali)</button>
+                <button type="button" class="sbm-chip-btn" data-chip="ikn_ppu" onclick="quickSelectSbmCity('ikn_ppu')">📍 IKN / Balikpapan</button>
+                <button type="button" class="sbm-chip-btn" data-chip="mks_kota" onclick="quickSelectSbmCity('mks_kota')">📍 Makassar</button>
+                <button type="button" class="sbm-chip-btn" data-chip="mdn_sumut" onclick="quickSelectSbmCity('mdn_sumut')">📍 Medan</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ACTIVE LOCATION & SPECIAL RULES BANNER -->
+          <div class="sbm-location-hero-card" id="viewerSbmLocationBanner">
+            <div class="sbm-location-hero-main">
+              <div class="sbm-hero-badges-row">
+                <span class="sbm-prov-pill" id="viewerSbmActivePill">
+                  <span class="sbm-prov-pill-dot"></span>
+                  <span id="viewerSbmActiveName">DKI JAKARTA</span>
+                </span>
+                <span class="sbm-city-badge" id="viewerSbmActiveCityBadge">Jakarta Pusat</span>
+                <span class="sbm-zone-badge" id="viewerSbmZoneBadge">Jawa • Wilayah Ibukota</span>
+              </div>
+              <h3 class="sbm-hero-title" id="viewerSbmHeroTitle">DKI JAKARTA — Jakarta Pusat</h3>
+              <p class="sbm-hero-sub" id="viewerSbmHeroSub">Dasar hukum tarif resmi mengikuti Peraturan Menteri Keuangan PMK Nomor 32 Tahun 2025.</p>
+            </div>
+            <div class="sbm-location-hero-note" id="viewerSbmSpecialNotice">
+              <!-- Diisi secara dinamis jika terdapat aturan khusus (Bodetabek/Kep. Seribu/Dalam Kota) -->
+            </div>
+          </div>
+
+          <!-- 4 KATEGORI UTAMA TARIF SBM (TOTAL 11 KARTU RESMI) -->
+          <div class="sbm-sections-container">
+            
+            <!-- KATEGORI 1: UANG HARIAN & UANG SAKU -->
+            <div class="sbm-category-group">
+              <div class="sbm-category-header cat-header-green">
+                <div class="sbm-cat-icon">🪙</div>
+                <div class="sbm-cat-info">
+                  <h4 class="sbm-cat-title">Uang Harian &amp; Uang Saku</h4>
+                  <span class="sbm-cat-sub">Satuan biaya per hari tugas (Orang / Hari)</span>
+                </div>
+              </div>
+              <div class="sbm-category-grid grid-cols-3">
+                <div class="sbm-card-item is-clickable" onclick="openPmkModal(15)" title="Klik untuk cek dasar tarif di PMK Hal 15 (Uang Harian)">
+                  <div class="sbm-card-top">
+                    <span class="sbm-card-label">Uang Harian Perdin ↗</span>
+                    <span class="sbm-card-badge badge-pmk">PMK Hal 15</span>
+                  </div>
+                  <strong class="sbm-card-val sbm-val-highlight" id="vsbm_uh">-</strong>
+                  <span class="sbm-card-unit" id="vsbm_uh_unit">/ Orang / Hari (OH)</span>
+                </div>
+
+                <div class="sbm-card-item is-clickable" onclick="openPmkModal(15)" title="Klik untuk cek dasar tarif di PMK Hal 15 (Uang Harian Diklat)">
+                  <div class="sbm-card-top">
+                    <span class="sbm-card-label">Uang Harian Diklat ↗</span>
+                    <span class="sbm-card-badge badge-pmk">PMK Hal 15</span>
+                  </div>
+                  <strong class="sbm-card-val" id="vsbm_diklat">-</strong>
+                  <span class="sbm-card-unit">/ Orang / Hari Diklat</span>
+                </div>
+
+                <div class="sbm-card-item is-clickable" onclick="openPmkModal(20)" title="Klik untuk cek dasar tarif di PMK Hal 20 (Rapat Fullboard)">
+                  <div class="sbm-card-top">
+                    <span class="sbm-card-label">Uang Saku Fullboard ↗</span>
+                    <span class="sbm-card-badge badge-pmk">PMK Hal 20</span>
+                  </div>
+                  <strong class="sbm-card-val" id="vsbm_fullboard">-</strong>
+                  <span class="sbm-card-unit">/ Orang / Hari Paket Rapat</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- KATEGORI 2: PLAFON HOTEL / AKOMODASI -->
+            <div class="sbm-category-group">
+              <div class="sbm-category-header cat-header-purple">
+                <div class="sbm-cat-icon">🏨</div>
+                <div class="sbm-cat-info">
+                  <h4 class="sbm-cat-title">Plafon Hotel / Akomodasi</h4>
+                  <span class="sbm-cat-sub">Pagu tarif tertinggi resmi per kamar per malam</span>
+                </div>
+              </div>
+              <div class="sbm-category-grid grid-cols-2">
+                <div class="sbm-card-item is-clickable" onclick="openPmkModal(19)" title="Klik untuk cek dasar tarif di PMK Hal 19 (Penginapan Gol IV)">
+                  <div class="sbm-card-top">
+                    <span class="sbm-card-label">Penginapan Golongan IV / Eselon III ↗</span>
+                    <span class="sbm-card-badge badge-pmk">PMK Hal 19</span>
+                  </div>
+                  <strong class="sbm-card-val sbm-val-purple" id="vsbm_h4">-</strong>
+                  <span class="sbm-card-unit">/ Kamar / Malam (Pagu Maksimal)</span>
+                </div>
+
+                <div class="sbm-card-item is-clickable" onclick="openPmkModal(19)" title="Klik untuk cek dasar tarif di PMK Hal 19 (Penginapan Gol III)">
+                  <div class="sbm-card-top">
+                    <span class="sbm-card-label">Penginapan Golongan III / Pelaksana ↗</span>
+                    <span class="sbm-card-badge badge-pmk">PMK Hal 19</span>
+                  </div>
+                  <strong class="sbm-card-val sbm-val-purple" id="vsbm_h3">-</strong>
+                  <span class="sbm-card-unit">/ Kamar / Malam (Pagu Maksimal)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- KATEGORI 3: TRANSPORTASI & TIKET PERJALANAN PP -->
+            <div class="sbm-category-group">
+              <div class="sbm-category-header cat-header-blue">
+                <div class="sbm-cat-icon">✈️</div>
+                <div class="sbm-cat-info">
+                  <h4 class="sbm-cat-title">Transportasi, Taksi &amp; Tiket Pesawat PP</h4>
+                  <span class="sbm-cat-sub">Biaya transportasi antar provinsi, taksi, dan tiket resmi</span>
+                </div>
+              </div>
+              <div class="sbm-category-grid grid-cols-4">
+                <div class="sbm-card-item is-clickable" onclick="openPmkModal(86)" title="Klik untuk cek dasar tarif di PMK Hal 86 (Tiket Pesawat PP)">
+                  <div class="sbm-card-top">
+                    <span class="sbm-card-label">Tiket Pesawat PP ↗</span>
+                    <span class="sbm-card-badge badge-pmk">PMK Hal 86</span>
+                  </div>
+                  <strong class="sbm-card-val sbm-val-blue" id="vsbm_tiket">-</strong>
+                  <span class="sbm-card-unit">Ekonomi Jakarta PP</span>
+                </div>
+
+                <div class="sbm-card-item is-clickable" onclick="openPmkModal(68)" title="Klik untuk cek dasar tarif di PMK Hal 68 (Transport Jakarta-Sekitar)">
+                  <div class="sbm-card-top">
+                    <span class="sbm-card-label">DPR Jakarta PP ↗</span>
+                    <span class="sbm-card-badge badge-pmk">PMK Hal 68</span>
+                  </div>
+                  <strong class="sbm-card-val" id="vsbm_jkt">-</strong>
+                  <span class="sbm-card-unit">Transportasi Darat PP</span>
+                </div>
+
+                <div class="sbm-card-item is-clickable" onclick="openPmkModal(68)" title="Klik untuk cek dasar tarif di PMK Hal 68 (Sewa Kendaraan &amp; Transport)">
+                  <div class="sbm-card-top">
+                    <span class="sbm-card-label">Taxi Lokal / Bandara ↗</span>
+                    <span class="sbm-card-badge badge-pmk">PMK Hal 68</span>
+                  </div>
+                  <strong class="sbm-card-val" id="vsbm_taxi">-</strong>
+                  <span class="sbm-card-unit">Satuan Biaya Taksi Asal/Tujuan</span>
+                </div>
+
+                <div class="sbm-card-item is-clickable" onclick="openPmkModal(69)" title="Klik untuk cek dasar tarif di PMK Hal 69 (DPR Dalam Kota Rp 170.000)">
+                  <div class="sbm-card-top">
+                    <span class="sbm-card-label">DPR Dibayarkan ↗</span>
+                    <span class="sbm-card-badge badge-pmk">PMK Hal 69</span>
+                  </div>
+                  <strong class="sbm-card-val" id="vsbm_dpr">-</strong>
+                  <span class="sbm-card-unit">Ketetapan Khusus Penugasan</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- KATEGORI 4: KONSUMSI KEGIATAN RAPAT SBM -->
+            <div class="sbm-category-group">
+              <div class="sbm-category-header cat-header-amber">
+                <div class="sbm-cat-icon">🍱</div>
+                <div class="sbm-cat-info">
+                  <h4 class="sbm-cat-title">Konsumsi Kegiatan Rapat Resmi</h4>
+                  <span class="sbm-cat-sub">Standar biaya makan dan kudapan rapat dinas di luar kantor</span>
+                </div>
+              </div>
+              <div class="sbm-category-grid grid-cols-2">
+                <div class="sbm-card-item is-clickable" onclick="openPmkModal(37)" title="Klik untuk cek dasar tarif di PMK Hal 37 (Makan Rapat)">
+                  <div class="sbm-card-top">
+                    <span class="sbm-card-label">Makan Rapat SBM ↗</span>
+                    <span class="sbm-card-badge badge-pmk">PMK Hal 37</span>
+                  </div>
+                  <strong class="sbm-card-val sbm-val-amber" id="vsbm_makan">-</strong>
+                  <span class="sbm-card-unit">/ Orang / Kali Makan Rapat</span>
+                </div>
+
+                <div class="sbm-card-item is-clickable" onclick="openPmkModal(37)" title="Klik untuk cek dasar tarif di PMK Hal 37 (Snack Rapat)">
+                  <div class="sbm-card-top">
+                    <span class="sbm-card-label">Snack Rapat SBM ↗</span>
+                    <span class="sbm-card-badge badge-pmk">PMK Hal 37</span>
+                  </div>
+                  <strong class="sbm-card-val sbm-val-amber" id="vsbm_snack">-</strong>
+                  <span class="sbm-card-unit">/ Orang / Kali Snack Rapat</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+    

@@ -286,9 +286,9 @@ function applyRolePermissions() {
       if (typeof showTab === 'function') showTab('dashboard');
     }
     const pageEyebrow = document.getElementById('pageEyebrow');
-    if (pageEyebrow) pageEyebrow.textContent = 'Portal Eksekutif';
+    if (pageEyebrow) pageEyebrow.textContent = 'Portal Pemantau';
     const pageTitle = document.getElementById('pageTitle');
-    if (pageTitle) pageTitle.textContent = 'Dashboard Eksekutif';
+    if (pageTitle) pageTitle.textContent = 'Dashboard';
   } else if (isAdm) {
     document.body.classList.add('role-admin');
     document.body.classList.remove('role-viewer', 'role-operator');
@@ -335,7 +335,7 @@ function applyRolePermissions() {
       banner.innerHTML = `
         <svg class="ico"><use href="#i-info"></use></svg>
         <div class="banner-text">
-          <strong>Dashboard Eksekutif Viewer (${currentAuthUser.email}):</strong> Anda dapat memantau status real-time berkas yang diproses ke satker &amp; telah dicairkan, mengecek Kamus SBM 2026, menjalankan Kalkulator Simulasi Biaya, serta membuka dan mencetak dokumen resmi.
+          <strong>Akses Viewer (${currentAuthUser.email}):</strong> Anda dapat memantau status real-time berkas yang diproses ke satker &amp; telah dicairkan, mengecek Kamus SBM 2026, menjalankan Kalkulator Simulasi Biaya, serta membuka dan mencetak dokumen resmi.
         </div>
       `;
     }

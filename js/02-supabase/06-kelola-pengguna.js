@@ -470,7 +470,7 @@ async function updateUserRole(userId, userEmail, newRole, selectEl) {
 
     // Jika yang diubah adalah akun pengguna yang sedang login saat ini, perbarui status aktifnya
     if (currentAuthUser && String(currentAuthUser.id) === String(userId)) {
-      currentAuthUser.role = targetRole;
+      setCurrentAuthUser({ ...currentAuthUser, role: targetRole });
       if (typeof applyRolePermissions === 'function') applyRolePermissions();
       if (typeof renderAuthWidget === 'function') renderAuthWidget();
     }
@@ -583,14 +583,7 @@ function resetSbConfigToDefault() {
   }
 }
 
-// Inisialisasi otomatis setelah halaman siap
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => {
-    initSupabaseAuth();
-  });
-} else {
-  initSupabaseAuth();
-}
+document.addEventListener('perdinku:modules-ready', initSupabaseAuth, { once: true });
 
 // Export fungsi ke window scope
 window.initSupabaseAuth = initSupabaseAuth;
