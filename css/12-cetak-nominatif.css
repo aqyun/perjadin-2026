@@ -1012,6 +1012,17 @@
   margin: 0 0 4px;
 }
 
+@media screen {
+  .rekap-rincian-area,
+  .rekap-rincian-area :not(h2) {
+    font-size: 12px;
+  }
+
+  .rekap-rincian-area h2 {
+    font-size: 16px;
+  }
+}
+
 .rekap-rincian-meta {
   width: 100%;
   margin-bottom: 20px;
