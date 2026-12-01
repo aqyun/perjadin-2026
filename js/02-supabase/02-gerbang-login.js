@@ -253,6 +253,9 @@ function applyRolePermissions() {
   if (inputTabBtn) {
     inputTabBtn.style.display = isViewer ? 'none' : 'flex';
   }
+  document.querySelectorAll('.btn-new-trip-action').forEach(el => {
+    el.style.display = isViewer ? 'none' : '';
+  });
 
   // Toggle Reimburse BBM (Hanya Admin & Operator yang boleh melihat menu dan akses BBM)
   const bbmTabBtns = document.querySelectorAll('.tab-btn[data-tab="bbm"], .bottom-nav-btn[data-tab="bbm"]');

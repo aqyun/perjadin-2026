@@ -266,7 +266,7 @@
   }
   body.print-rincian .rincian-tbl col.col-rincian-ket,
   body.print-rincian .rincian-subtbl col.col-rincian-ket {
-    width: 250px !important;
+    width: 280px !important;
   }
   body.print-rincian .rincian-tbl td[colspan="3"],
   body.print-rincian .rincian-tbl td.rincian-subtbl-cell {

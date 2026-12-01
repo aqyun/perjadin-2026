@@ -344,6 +344,9 @@ function resetPerjadinForm(isSilent = false) {
     if (el) el.value = 1;
   });
 
+  const cbUH = document.getElementById('cbUH'); if (cbUH) cbUH.checked = true;
+  const cbHotel = document.getElementById('cbHotel'); if (cbHotel) cbHotel.checked = false;
+  const uhPersentase = document.getElementById('uhPersentase'); if (uhPersentase) uhPersentase.value = '1';
   const cbDPR = document.getElementById('cbDPR'); if (cbDPR) cbDPR.checked = true;
   const cbTiket = document.getElementById('cbTiket'); if (cbTiket) cbTiket.checked = false;
   const cbKonsumsi = document.getElementById('cbKonsumsi'); if (cbKonsumsi) cbKonsumsi.checked = false;

@@ -601,8 +601,7 @@ function computeSimulasiData() {
   const cbUh = !!document.getElementById('simCbUh')?.checked;
   const simUhSelectVal = document.getElementById('simUhPercent')?.value;
   const isMixedSim = (simUhSelectVal === 'custom');
-  let uhPercent = parseFloat(simUhSelectVal ?? '1');
-  if (isNaN(uhPercent) || (uhPercent !== 0.6 && uhPercent !== 1)) uhPercent = 1;
+  const uhFacilityMode = simUhSelectVal === 'kdo' ? 'kdo' : (simUhSelectVal === '0.6' ? 'sewa' : 'full');
 
   let uhRate = 0;
   let effectivePct = 1;
@@ -622,35 +621,53 @@ function computeSimulasiData() {
     uhLabel = 'Uang Harian Fullboard';
   } else if (isKepSeribu) {
     uhRate = 210000;
-    effectivePct = uhPercent;
-    uhLabel = effectivePct === 0.6 ? 'Uang Harian Kep. Seribu (60% Kendaraan Dinas)' : 'Uang Harian Kep. Seribu';
+    uhLabel = 'Uang Harian Kep. Seribu';
   } else if (jenis === 'rapat') {
     uhRate = sbm.uh || 0;
-    effectivePct = uhPercent;
-    uhLabel = effectivePct === 0.6 ? 'Uang Harian Rapat (60% Kendaraan Dinas)' : 'Uang Harian Rapat';
+    uhLabel = 'Uang Harian Rapat';
   } else {
     // biasa
     uhRate = sbm.uh || 0;
-    effectivePct = uhPercent;
-    uhLabel = effectivePct === 0.6 ? 'Uang Harian (60% Kendaraan Dinas)' : 'Uang Harian Penuh';
+    uhLabel = 'Uang Harian Penuh';
   }
 
   let simDaysKdo = 0;
+  let simDaysSewa = 0;
   let simDaysFull = 0;
+  let uhRateKdo = 0;
+  let uhRateSewa = 0;
+  let uhRateFull = 0;
   let uhGrossPerPerson = 0;
 
   if (cbUh && uhRate > 0) {
     if (isMixedSim && !isDkiLocal && jenis !== 'diklat' && jenis !== 'fullboard') {
       simDaysKdo = parseInt(document.getElementById('simUhDaysKdo')?.value, 10);
       if (isNaN(simDaysKdo) || simDaysKdo < 0) simDaysKdo = 1;
+      simDaysSewa = parseInt(document.getElementById('simUhDaysSewa')?.value, 10);
+      if (isNaN(simDaysSewa) || simDaysSewa < 0) simDaysSewa = 0;
       simDaysFull = parseInt(document.getElementById('simUhDaysFull')?.value, 10);
-      if (isNaN(simDaysFull) || simDaysFull < 0) simDaysFull = Math.max(0, hari - simDaysKdo);
+      if (isNaN(simDaysFull) || simDaysFull < 0) simDaysFull = Math.max(0, hari - simDaysKdo - simDaysSewa);
 
-      uhGrossPerPerson = Math.round(uhRate * simDaysKdo * 0.6) + Math.round(uhRate * simDaysFull * 1.0);
+      uhRateKdo = getUhFacilityRate(uhRate, 'kdo');
+      uhRateSewa = getUhFacilityRate(uhRate, 'sewa');
+      uhRateFull = uhRate;
+      uhGrossPerPerson = Math.round(uhRateKdo * simDaysKdo)
+        + Math.round(uhRateSewa * simDaysSewa)
+        + Math.round(uhRateFull * simDaysFull);
       effectivePct = (hari > 0 && uhRate > 0) ? (uhGrossPerPerson / (uhRate * hari)) : 0.8;
-      uhLabel = `Uang Harian Campuran (${simDaysKdo}h Sewa/KDO @60% + ${simDaysFull}h Mandiri)`;
+      uhLabel = `Uang Harian Campuran (${simDaysKdo}h KDO, ${simDaysSewa}h sewa, ${simDaysFull}h mandiri)`;
     } else {
-      uhGrossPerPerson = Math.round(uhRate * hari * effectivePct);
+      if (jenis !== 'diklat' && jenis !== 'fullboard' && uhFacilityMode !== 'full') {
+        const facilityRate = getUhFacilityRate(uhRate, uhFacilityMode);
+        effectivePct = uhRate > 0 ? facilityRate / uhRate : 0;
+        uhGrossPerPerson = Math.round(facilityRate * hari);
+        uhLabel = uhFacilityMode === 'kdo'
+          ? 'Uang Harian'
+          : 'Uang Harian 60%';
+      } else {
+        effectivePct = 1;
+        uhGrossPerPerson = Math.round(uhRate * hari);
+      }
     }
   }
 
@@ -813,7 +830,12 @@ function computeSimulasiData() {
     effectivePct,
     isMixedUh: isMixedSim && !isDkiLocal && jenis !== 'diklat' && jenis !== 'fullboard',
     simDaysKdo,
+    simDaysSewa,
     simDaysFull,
+    uhFacilityMode,
+    uhRateKdo,
+    uhRateSewa,
+    uhRateFull,
     uhLabel,
     uhGrossPerPerson,
     cbKonsumsi,
@@ -865,6 +887,7 @@ function onSimParamChange() {
   const { sbm, cityObj } = resolveSimDestination(simState.provId, simState.cityId);
   if (!sbm) return;
 
+  const hari = Math.max(1, Math.min(30, parseInt(document.getElementById('simHari')?.value, 10) || 1));
   const isDki = sbm.provinsi === 'DKI JAKARTA';
   const isKepSeribu = !!(cityObj && (cityObj.id === 'kep_seribu' || /seribu/i.test(cityObj.nama)));
   const isDkiLocal = isDki && !isKepSeribu;
@@ -952,6 +975,7 @@ function onSimParamChange() {
   // Kontrol Campuran Uang Harian
   const simUhMixedBox = document.getElementById('simUhMixedBox');
   const simUhDaysKdo = document.getElementById('simUhDaysKdo');
+  const simUhDaysSewa = document.getElementById('simUhDaysSewa');
   const simUhDaysFull = document.getElementById('simUhDaysFull');
   const simUhMixedNote = document.getElementById('simUhMixedNote');
   const isSimMixed = (uhPctSelect?.value === 'custom') && !isDkiLocal && (jenis !== 'diklat' && jenis !== 'fullboard');
@@ -965,16 +989,27 @@ function onSimParamChange() {
       kdoDays = 1;
       if (simUhDaysKdo) simUhDaysKdo.value = 1;
     }
-    let fullDays = parseInt(simUhDaysFull?.value, 10);
-    if (isNaN(fullDays) || fullDays < 0) {
-      fullDays = Math.max(0, hari - kdoDays);
-      if (simUhDaysFull) simUhDaysFull.value = fullDays;
+    let sewaDays = parseInt(simUhDaysSewa?.value, 10);
+    if (isNaN(sewaDays) || sewaDays < 0) {
+      sewaDays = 0;
+      if (simUhDaysSewa) simUhDaysSewa.value = 0;
     }
+    let fullDays = parseInt(simUhDaysFull?.value, 10);
+    if (isNaN(fullDays) || fullDays < 0) fullDays = 0;
+    if (kdoDays + sewaDays > hari) {
+      sewaDays = Math.min(sewaDays, hari);
+      kdoDays = Math.min(kdoDays, Math.max(0, hari - sewaDays));
+    }
+    fullDays = Math.max(0, hari - kdoDays - sewaDays);
+    if (simUhDaysKdo) simUhDaysKdo.value = kdoDays;
+    if (simUhDaysSewa) simUhDaysSewa.value = sewaDays;
+    if (simUhDaysFull) simUhDaysFull.value = fullDays;
 
     const sbmUhVal = isKepSeribu ? 210000 : (sbm.uh || 0);
-    const kdoVal = Math.round(sbmUhVal * 0.6);
+    const kdoVal = getUhFacilityRate(sbmUhVal, 'kdo');
+    const sewaVal = getUhFacilityRate(sbmUhVal, 'sewa');
     if (simUhMixedNote) {
-      simUhMixedNote.innerHTML = `Sewa/KDO (60%): <strong>${formatRp(kdoVal)}</strong> | Mandiri: <strong>${formatRp(sbmUhVal)}</strong>`;
+      simUhMixedNote.innerHTML = `KDO: <strong>${formatRp(kdoVal)}</strong> | Sewa: <strong>${formatRp(sewaVal)}</strong> | Mandiri: <strong>${formatRp(sbmUhVal)}</strong> per hari`;
     }
   }
 
@@ -1167,12 +1202,13 @@ function renderSimulasiResult(data) {
   const rows = [];
   const uhFormulaParts = [];
   if (data.isMixedUh) {
-    uhFormulaParts.push(`(${data.simDaysKdo} hr @60% + ${data.simDaysFull} hr Mandiri)`);
+    uhFormulaParts.push(`(${data.simDaysKdo} hr KDO @${formatRp(data.uhRateKdo)} + ${data.simDaysSewa} hr sewa @${formatRp(data.uhRateSewa)} + ${data.simDaysFull} hr mandiri @${formatRp(data.uhRateFull)})`);
+  } else if (data.uhFacilityMode === 'kdo' && data.uhRate > 0) {
+    uhFormulaParts.push(`(${formatRp(data.uhRate)} − Rp170.000) × ${data.hari} hr`);
+  } else if (data.uhFacilityMode === 'sewa' && data.uhRate > 0) {
+    uhFormulaParts.push(`${formatRp(data.uhRate)} × ${data.hari} hr (60%)`);
   } else {
     uhFormulaParts.push(`${formatRp(data.uhRate)} × ${data.hari} hr`);
-    if (Math.round(data.effectivePct * 100) !== 100 && data.uhRate > 0) {
-      uhFormulaParts.push(`(${Math.round(data.effectivePct * 100)}%)`);
-    }
   }
   if (data.konsumsiDeductPerPerson > 0) {
     if (data.jenis === 'rapat') {
@@ -1445,21 +1481,34 @@ document.addEventListener('click', function(e) {
 });
 
 function onSimMixedDaysChange(trigger) {
-  const hari = parseInt(document.getElementById('simLamaHari')?.value, 10) || 1;
+  const hari = parseInt(document.getElementById('simHari')?.value, 10) || 1;
   const kdoInput = document.getElementById('simUhDaysKdo');
+  const sewaInput = document.getElementById('simUhDaysSewa');
   const fullInput = document.getElementById('simUhDaysFull');
   let kdo = parseInt(kdoInput?.value, 10);
+  let sewa = parseInt(sewaInput?.value, 10);
   let full = parseInt(fullInput?.value, 10);
   if (isNaN(kdo) || kdo < 0) kdo = 0;
+  if (isNaN(sewa) || sewa < 0) sewa = 0;
   if (isNaN(full) || full < 0) full = 0;
 
-  if (trigger === 'kdo' && kdo <= hari) {
-    full = Math.max(0, hari - kdo);
-    if (fullInput) fullInput.value = full;
-  } else if (trigger === 'full' && full <= hari) {
-    kdo = Math.max(0, hari - full);
-    if (kdoInput) kdoInput.value = kdo;
+  if (trigger === 'kdo') {
+    kdo = Math.min(kdo, hari);
+    sewa = Math.min(sewa, Math.max(0, hari - kdo));
+    full = Math.max(0, hari - kdo - sewa);
+  } else if (trigger === 'sewa') {
+    sewa = Math.min(sewa, hari);
+    kdo = Math.min(kdo, Math.max(0, hari - sewa));
+    full = Math.max(0, hari - kdo - sewa);
+  } else if (trigger === 'full') {
+    full = Math.min(full, hari);
+    const facilityDays = Math.max(0, hari - full);
+    sewa = Math.min(sewa, facilityDays);
+    kdo = facilityDays - sewa;
   }
+  if (kdoInput) kdoInput.value = kdo;
+  if (sewaInput) sewaInput.value = sewa;
+  if (fullInput) fullInput.value = full;
   onSimParamChange();
 }
 
