@@ -548,6 +548,24 @@ async function generatePdfBlobFromHtml(htmlContent, optOverrides = {}) {
       el.style.boxShadow = 'none';
       el.style.border = 'none';
     });
+    const rekapKuitansi = doc.querySelector('.kuitansi-area');
+    if (rekapKuitansi) {
+      rekapKuitansi.style.width = '100%';
+      rekapKuitansi.style.maxWidth = '720px';
+      rekapKuitansi.style.boxSizing = 'border-box';
+      rekapKuitansi.style.pageBreakAfter = 'auto';
+      rekapKuitansi.style.breakAfter = 'auto';
+      rekapKuitansi.querySelectorAll('*').forEach(child => {
+        child.style.fontSize = child.matches('h2') ? '16px' : '12px';
+      });
+      const kuitansiFrame = rekapKuitansi.querySelector('.kuitansi-frame');
+      if (kuitansiFrame) {
+        kuitansiFrame.style.minHeight = '0';
+        kuitansiFrame.style.height = 'auto';
+        kuitansiFrame.style.pageBreakInside = 'avoid';
+        kuitansiFrame.style.breakInside = 'avoid';
+      }
+    }
     cleanHtml = doc.body.innerHTML;
   } catch (e) {
     cleanHtml = (htmlContent || '')

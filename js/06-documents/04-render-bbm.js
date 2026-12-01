@@ -334,25 +334,25 @@ function renderBbmChecklistHtml(d) {
       </header>
 
       <!-- TANGGAL MASUK BERKAS (CENTERED POLOS TANPA KOTAK) -->
-      <div style="text-align: center; font-size: 11px; margin: 5px 0 4px 0; font-family: Arial, sans-serif;">
+      <div style="text-align: center; font-size: 12px; margin: 5px 0 4px 0; font-family: Arial, sans-serif;">
         Tanggal Masuk Berkas : &nbsp;${tglMasuk || ''}
       </div>
 
       <!-- KOTAK TABEL UTAMA CHECKLIST TERPADU BINGKAI HITAM -->
-      <div class="bbm-checklist-main-box" style="border: 1.5px solid #000; background: #fff; color: #000; font-family: Arial, sans-serif; font-size: 11px; line-height: 1.35; box-sizing: border-box;">
+      <div class="bbm-checklist-main-box" style="border: 1.5px solid #000; background: #fff; color: #000; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.35; box-sizing: border-box;">
         
         <!-- BARIS 1: PELAKSANA PERTANGGUNGJAWABAN (SINKRON BERKAS PERJADIN) -->
-        <div style="border-bottom: 1px solid #000; padding: 5px 8px; font-size: 11px;">
+        <div style="border-bottom: 1px solid #000; padding: 5px 8px; font-size: 12px;">
           <strong>PELAKSANA PERTANGGUNGJAWABAN</strong> &nbsp; : &nbsp; ${pelaksana}
         </div>
 
         <!-- BARIS 2: CHECKLIST PENGENDALIAN PENGADAAN BARANG / JASA -->
-        <div style="border-bottom: 1px solid #000; padding: 6px 8px; text-align: center; font-size: 12px; font-weight: bold; letter-spacing: 0.3px;">
+        <div style="border-bottom: 1px solid #000; padding: 6px 8px; text-align: center; font-size: 16px; font-weight: bold; letter-spacing: 0.3px;">
           CHECKLIST PENGENDALIAN PENGADAAN BARANG / JASA
         </div>
 
         <!-- BARIS 3 & 4: PELAKSANA PEKERJAAN | PENYEDIA & PEKERJAAN | NOMOR & TANGGAL BUKTI -->
-        <table style="width: 100%; border-collapse: collapse; border-bottom: 1px solid #000; font-size: 11px;">
+        <table style="width: 100%; border-collapse: collapse; border-bottom: 1px solid #000; font-size: 12px;">
           <colgroup>
             <col style="width: 14%;">
             <col style="width: 55%;">
@@ -371,7 +371,7 @@ function renderBbmChecklistHtml(d) {
             </td>
             <td style="border-bottom: 1px solid #000; padding: 5px 8px; vertical-align: top;">
               <div style="display: flex; align-items: flex-start;">
-                <span style="width: 115px; flex-shrink: 0; font-weight: bold; font-size: 10px; line-height: 1.25;">Nomor Bukti<br>Pembayaran /<br>Kuitansi / SPK</span>
+                <span style="width: 115px; flex-shrink: 0; font-weight: bold; font-size: 12px; line-height: 1.25;">Nomor Bukti<br>Pembayaran /<br>Kuitansi / SPK</span>
                 <span style="width: 14px; text-align: center; flex-shrink: 0; padding-top: 1px;">:</span>
                 <span style="padding-top: 1px;">${data.noBukti || '-'}</span>
               </div>
@@ -387,7 +387,7 @@ function renderBbmChecklistHtml(d) {
             </td>
             <td style="padding: 5px 8px; vertical-align: top;">
               <div style="display: flex; align-items: flex-start;">
-                <span style="width: 115px; flex-shrink: 0; font-weight: bold; font-size: 10px; line-height: 1.25;">Tanggal Bukti<br>Pembayaran /<br>Kuitansi / SPK</span>
+                <span style="width: 115px; flex-shrink: 0; font-weight: bold; font-size: 12px; line-height: 1.25;">Tanggal Bukti<br>Pembayaran /<br>Kuitansi / SPK</span>
                 <span style="width: 14px; text-align: center; flex-shrink: 0; padding-top: 1px;">:</span>
                 <span style="padding-top: 1px; white-space: nowrap;">&nbsp;</span>
               </div>
@@ -396,7 +396,7 @@ function renderBbmChecklistHtml(d) {
         </table>
 
         <!-- BARIS 5: AKUN / KEGIATAN & NILAI (RP) -->
-        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #000; font-size: 11px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #000; font-size: 12px;">
           <div style="padding: 5px 8px; display: flex; align-items: center; flex: 1;">
             <strong style="margin-right: 8px;">Akun/Kegiatan :</strong>
             <span style="font-family: Arial, sans-serif;">${data.akun || '146.01.WA.7665.EBA.994.002.0D.523121'}</span>
@@ -409,12 +409,12 @@ function renderBbmChecklistHtml(d) {
         </div>
 
         <!-- BARIS 6: JENIS PENGADAAN -->
-        <div style="border-bottom: 1px solid #000; padding: 5px 8px; font-size: 11px;">
+        <div style="border-bottom: 1px solid #000; padding: 5px 8px; font-size: 12px;">
           <strong>Jenis Pengadaan :</strong> ${data.jenisPengadaan || 'Perawatan Kendaraan Bermotor'}
         </div>
 
         <!-- BARIS 7-12: TABEL BERKAS KEGIATAN (TERMASUK SURAT TUGAS, UNDANGAN, LAPORAN, DOKUMENTASI) -->
-        <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
           <colgroup>
             <col style="width: 48px;">
             <col style="width: auto;">
@@ -478,14 +478,14 @@ function renderBbmChecklistHtml(d) {
         </table>
 
         <!-- BARIS CATATAN -->
-        <div style="border-top: 1px solid #000; padding: 6px 8px; min-height: 65px; font-size: 11px; box-sizing: border-box;">
+        <div style="border-top: 1px solid #000; padding: 6px 8px; min-height: 65px; font-size: 12px; box-sizing: border-box;">
           <strong>Catatan :</strong> ${data.catatan ? `<span>${data.catatan}</span>` : ''}
         </div>
 
       </div>
 
       <!-- TANDA TANGAN 3 KOLOM RESMI (POLOS TANPA UNDERLINE / GARIS BAWAH) -->
-      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 24px; text-align: center; font-size: 11px; line-height: 1.35; font-family: Arial, sans-serif;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 24px; text-align: center; font-size: 12px; line-height: 1.35; font-family: Arial, sans-serif;">
         <div>
           <div>Disetujui</div>
           <div style="font-weight: bold;">Pejabat Pembuat Komitmen</div>
@@ -547,13 +547,13 @@ function renderBbmKuitansiHtml(d) {
   return `
     <div class="bbm-paper bbm-paper-kuitansi" style="padding: 20px;">
       <!-- KOTAK BINGKAI UTAMA KUITANSI (FLUSH BORDER TO BORDER, TANPA GAP DI GARIS) -->
-      <div class="bbm-kuitansi-border-box" style="border: 1.5px solid #000; padding: 0; background: #ffffff; color: #000000; font-family: Arial, sans-serif; font-size: 11px; line-height: 1.4; box-sizing: border-box;">
+      <div class="bbm-kuitansi-border-box" style="border: 1.5px solid #000; padding: 0; background: #ffffff; color: #000000; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.4; box-sizing: border-box;">
         
         <!-- BAGIAN 1: HEADER, JUDUL, ISI KUITANSI, DAN PEMBUAT DAFTAR -->
         <div style="padding: 24px 30px 18px 30px;">
           <!-- HEADER KANAN ATAS: TA, NOMOR BUKTI, AKUN -->
           <div style="display: flex; justify-content: flex-end; margin-bottom: 22px; font-family: Arial, sans-serif;">
-            <table style="border-collapse: collapse; font-size: 11px; font-family: Arial, sans-serif;">
+            <table style="border-collapse: collapse; font-size: 12px; font-family: Arial, sans-serif;">
               <tr>
                 <td style="width: 85px; vertical-align: top; font-family: Arial, sans-serif;">TA</td>
                 <td style="width: 14px; text-align: center; vertical-align: top; font-family: Arial, sans-serif;">:</td>
@@ -572,18 +572,18 @@ function renderBbmKuitansiHtml(d) {
               <tr>
                 <td></td>
                 <td></td>
-                <td style="font-size: 10.5px; padding-top: 2px; font-family: Arial, sans-serif;">(${data.namaAkun || 'Belanja Pemeliharaan Peralatan dan Mesin'})</td>
+                <td style="font-size: 12px; padding-top: 2px; font-family: Arial, sans-serif;">(${data.namaAkun || 'Belanja Pemeliharaan Peralatan dan Mesin'})</td>
               </tr>
             </table>
           </div>
 
           <!-- JUDUL TENGAH -->
           <div style="text-align: center; margin-bottom: 28px;">
-            <h2 style="font-size: 15px; font-weight: bold; margin: 0; letter-spacing: 0.5px;">KUITANSI / BUKTI PEMBAYARAN</h2>
+            <h2 style="font-size: 16px; font-weight: bold; margin: 0; letter-spacing: 0.5px;">KUITANSI / BUKTI PEMBAYARAN</h2>
           </div>
 
           <!-- ISI KUITANSI -->
-          <table style="width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 25px;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 25px;">
             <tr>
               <td style="width: 140px; vertical-align: top; padding: 4px 0;">Sudah terima dari</td>
               <td style="width: 14px; vertical-align: top; text-align: center; padding: 4px 0;">:</td>
@@ -618,7 +618,7 @@ function renderBbmKuitansiHtml(d) {
 
           <!-- BLOK TANDA TANGAN 1: PEMBUAT DAFTAR (KANAN) -->
           <div style="display: flex; justify-content: flex-end; font-family: Arial, sans-serif;">
-            <div style="width: 320px; font-size: 11px; font-family: Arial, sans-serif;">
+            <div style="width: 320px; font-size: 12px; font-family: Arial, sans-serif;">
               <table style="border-collapse: collapse; margin-bottom: 4px; font-family: Arial, sans-serif;">
                 <tr>
                   <td style="width: 110px; font-family: Arial, sans-serif;">Tempat / Tanggal</td>
@@ -639,7 +639,7 @@ function renderBbmKuitansiHtml(d) {
 
         <!-- BAGIAN 2: BLOK TANDA TANGAN PPK (KIRI) DAN BENDAHARA (KANAN) -->
         <div style="padding: 14px 30px 18px 30px;">
-          <div style="display: flex; justify-content: space-between; font-size: 11px; line-height: 1.35;">
+          <div style="display: flex; justify-content: space-between; font-size: 12px; line-height: 1.35;">
             <div style="width: 52%;">
               <div>Setuju dibebankan pada mata anggaran berkenaan,</div>
               <div>An. Kuasa Pengguna Anggaran</div>
@@ -665,7 +665,7 @@ function renderBbmKuitansiHtml(d) {
 
         <!-- BAGIAN 3: BLOK TANDA TANGAN KASUBBAG TU (KIRI) -->
         <div style="padding: 14px 30px 22px 30px;">
-          <div style="width: 65%; font-size: 11px; line-height: 1.35;">
+          <div style="width: 65%; font-size: 12px; line-height: 1.35;">
             <div>Barang / pekerjaan tersebut telah diterima / diselesaikan dengan lengkap dan baik</div>
             <div>Pejabat yang bertanggungjawab</div>
             <div>Kepala Subbagian Tata Usaha</div>
@@ -757,24 +757,24 @@ function renderBbmRincianHtml(d) {
   });
 
   return `
-    <div class="bbm-paper bbm-paper-rincian" style="padding: 40px 48px; background: #ffffff; color: #000000; font-family: Arial, sans-serif; font-size: 11.5px; line-height: 1.45;">
+    <div class="bbm-paper bbm-paper-rincian" style="padding: 40px 48px; background: #ffffff; color: #000000; font-family: Arial, sans-serif; font-size: 12px; line-height: 1.45;">
       
       <!-- JUDUL RESMI TENGAH -->
       <div style="text-align: center; margin-bottom: 28px;">
-        <h2 style="font-size: 15px; font-weight: bold; margin: 0;">Daftar Rincian Pembayaran</h2>
+        <h2 style="font-size: 16px; font-weight: bold; margin: 0;">Daftar Rincian Pembayaran</h2>
       </div>
 
       <!-- KETERANGAN PERNYATAAN PENANGGUNGJAWAB -->
-      <p style="font-size: 11px; line-height: 1.5; margin: 0 0 10px 0; text-align: justify;">
+      <p style="font-size: 12px; line-height: 1.5; margin: 0 0 10px 0; text-align: justify;">
         Yang bertandatangan di bawah ini menyatakan bahwa kami bertanggungjawab atas pengeluaran yang tidak diperoleh kuitansi, dengan perincian sebagai berikut:
       </p>
 
-      <p style="font-size: 11px; margin: 0 0 16px 0;">
+      <p style="font-size: 12px; margin: 0 0 16px 0;">
         Klasifikasi anggaran : fungsi / sub fungsi / program / kegiatan / output / sub kelompok akun / akun
       </p>
 
       <!-- TABEL RINCIAN 3 KOLOM PERSIS GAMBAR USER -->
-      <table style="width: 100%; border-collapse: collapse; border: 1px solid #000; font-size: 11px; margin-bottom: 16px;">
+      <table style="width: 100%; border-collapse: collapse; border: 1px solid #000; font-size: 12px; margin-bottom: 16px;">
         <thead>
           <tr>
             <th style="width: 45px; border: 1px solid #000; padding: 6px; text-align: center; font-weight: bold;">No</th>
@@ -798,13 +798,13 @@ function renderBbmRincianHtml(d) {
       </table>
 
       <!-- PERNYATAAN PENUTUP RESMI KAS NEGARA -->
-      <p style="font-size: 11px; line-height: 1.5; margin: 0 0 28px 0; text-align: justify;">
+      <p style="font-size: 12px; line-height: 1.5; margin: 0 0 28px 0; text-align: justify;">
         Jumlah uang tersebut di atas benar - benar di keluarkan untuk pelaksanaan dukungan atas kegiatan biro kompu, kami bersedia untuk menyetorkan kelebihan tersebut ke kas negara
       </p>
 
       <!-- TANDA TANGAN PPK KANAN -->
       <div style="display: flex; justify-content: flex-end;">
-        <div style="width: 320px; font-size: 11px; text-align: left; line-height: 1.35;">
+        <div style="width: 320px; font-size: 12px; text-align: left; line-height: 1.35;">
           <div>Jakarta, &nbsp; &nbsp; &nbsp; ${receipt.tanggalKuitansi}</div>
           <div style="margin-top: 3px;">Pejabat Pembuat Komitmen</div>
           <div>Sekretariat Jenderal</div>

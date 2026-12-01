@@ -1,14 +1,5 @@
 /* Rincian per orang */
 
-#tab-rincian {
-  page: rincian;
-}
-
-@page rincian {
-  size: portrait;
-  margin: 10mm 10mm 10mm 10mm;
-}
-
 .rincian-doc {
   max-width: 680px;
   margin: 0 auto;
@@ -295,15 +286,6 @@
 }
 
 /* SPPD per orang */
-
-#tab-sppd-perorangan {
-  page: sppd;
-}
-
-@page sppd {
-  size: portrait;
-  margin: 10mm 10mm 10mm 10mm;
-}
 
 .sppd-area {
   width: 100%;
