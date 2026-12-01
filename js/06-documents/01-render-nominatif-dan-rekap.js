@@ -9,13 +9,15 @@
 // =====================================================================
 function renderRekapKuitansi() {
   const out = document.getElementById('rekapKuitansiOut');
+  const today = new Date();
   const dateValue = document.getElementById('tglSPD')?.value || document.getElementById('tglST')?.value || '';
-  const date = dateValue ? new Date(`${dateValue}T00:00:00`) : new Date();
+  const date = dateValue ? new Date(`${dateValue}T00:00:00`) : today;
   const year = date.getFullYear();
   const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const currentMonth = months[today.getMonth()];
   const monthInput = document.getElementById('bulanKuitansi');
-  if (monthInput && !monthInput.value) monthInput.value = months[date.getMonth()];
-  const month = (monthInput ? monthInput.value.trim() : '') || months[date.getMonth()];
+  if (monthInput && !monthInput.value) monthInput.value = currentMonth;
+  const month = (monthInput ? monthInput.value.trim() : '') || currentMonth;
 
   if (selectedEmpIds.size === 0) {
     if (out) out.innerHTML = '<div class="alert-warn no-print">Belum ada pegawai yang dipilih. Kembali ke tab Input Perjalanan.</div>';
@@ -46,7 +48,7 @@ function renderRekapKuitansi() {
 
   out.innerHTML = `
     <section class="kuitansi-area">
-      <h2>${isKKP ? 'KUITANSI KKP' : 'KUITANSI LS'}</h2>
+      <h2 class="${isKKP ? 'kuitansi-kkp-title' : 'kuitansi-ls-title'}">${isKKP ? 'KUITANSI KKP' : 'KUITANSI LS'}</h2>
       <div class="kuitansi-frame">
         <table class="kuitansi-reference">
           <tr><td>TA</td><td>:</td><td>${year}</td></tr>

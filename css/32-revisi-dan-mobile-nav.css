@@ -1217,3 +1217,35 @@ body:not(.role-viewer) .bottom-nav-btn[data-tab="simulasi"] {
   }
 }
 
+#tab-rekap-kuitansi > .card.no-print {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  align-items: center;
+}
+
+#tab-rekap-kuitansi > .card.no-print .card-head {
+  border-bottom: 0;
+}
+
+#tab-rekap-kuitansi > .card.no-print .card-body {
+  padding: 18px 22px;
+}
+
+#tab-rekap-kuitansi > .card.no-print .form-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media screen and (max-width: 768px) {
+  #tab-rekap-kuitansi > .card.no-print {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #tab-rekap-kuitansi > .card.no-print .card-head {
+    border-bottom: 1px solid #edf2f9;
+  }
+
+  #tab-rekap-kuitansi > .card.no-print .card-body {
+    padding: 16px;
+  }
+}
+
