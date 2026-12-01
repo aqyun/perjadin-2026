@@ -108,18 +108,20 @@
             <div id="rc_uhBody" class="rincian-pane-inner">
               <div class="rincian-uh-top-grid">
                 <div class="form-group">
-                  <label for="rc_uhPercent" class="field-label-pro">Persentase Uang Harian</label>
+                  <label for="rc_uhPercent" class="field-label-pro">Skema Uang Harian</label>
                   <select id="rc_uhPercent" class="field-select-pro" onchange="onCockpitUHChange()">
                     <option value="1">Uang Harian Penuh</option>
-                    <option value="0.6">Uang Harian 60% (Sewa Kendaraan / KDO)</option>
-                    <option value="custom">Campuran (Sebagian Hari 60% dan Penuh)</option>
+                    <option value="0.6">Menggunakan Fasilitas Kendaraan</option>
+                    <option value="custom">Campuran (Hari KDO, sewa, dan mandiri)</option>
                   </select>
+                  <small style="display:block; margin-top:4px; color:var(--text-muted, #64748b); font-size:11px;">Aturan KDO/sewa berlaku untuk perjalanan biasa; diklat dan fullboard mengikuti tarif kegiatannya.</small>
                   <div id="rc_uhAlasan60Wrap" style="display:none; margin-top:8px;">
-                    <label for="rc_uhAlasan60" class="field-label-pro" style="font-size:12px; margin-bottom:4px;">Keterangan Fasilitas 60%:</label>
+                    <label for="rc_uhAlasan60" class="field-label-pro" style="font-size:12px; margin-bottom:4px;">Jenis Fasilitas Kendaraan:</label>
                     <select id="rc_uhAlasan60" class="field-select-pro" onchange="onCockpitUHChange()">
-                      <option value="Sewa Kendaraan">Sewa Kendaraan</option>
                       <option value="Menggunakan Kendaraan Dinas Operasional">Menggunakan Kendaraan Dinas Operasional</option>
+                      <option value="Sewa Kendaraan">Sewa Kendaraan</option>
                     </select>
+                    <small style="display:block; margin-top:4px; color:var(--text-muted, #64748b); font-size:11px;">KDO: tarif SBM dikurangi Rp170.000 per hari. Sewa: 60% tarif SBM.</small>
                   </div>
                 </div>
                 <div class="form-group">
@@ -139,21 +141,28 @@
                 </div>
               </div>
 
-              <!-- Pembagian Hari Sewa / KDO (60%) vs Mandiri -->
+              <!-- Pembagian Hari KDO, sewa kendaraan, dan mandiri -->
               <div id="rc_uhMixedWrap" class="rincian-subbox" style="display:none; margin-top:12px; margin-bottom:14px; background: rgba(59, 130, 246, 0.04); border: 1px dashed rgba(59, 130, 246, 0.35); border-radius: 8px; padding: 12px 14px;">
                 <div class="rincian-subbox-head" style="margin-bottom:8px;">
                   <span style="font-weight:600; color:var(--primary, #2563eb); font-size:13px; display:inline-flex; align-items:center; gap:6px;">
                     <svg class="ico" style="width:15px;height:15px;"><use href="#i-sliders"></use></svg>
-                    Pembagian Hari Sewa Kendaraan / KDO (60%) &amp; Mandiri
+                    Pembagian Hari KDO, Sewa Kendaraan, dan Mandiri
                   </span>
                 </div>
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px;">
                   <div class="form-group" style="margin-bottom:0;">
                     <label for="rc_uhDaysKdo" class="field-label-pro" style="font-size:12px; margin-bottom:4px;">
-                      Hari Sewa Mobil / KDO (60%)
+                      Hari KDO
                     </label>
                     <input type="number" id="rc_uhDaysKdo" min="0" max="30" class="field-input-pro" value="1" oninput="onCockpitUHMixedDaysChange('kdo')">
                     <small style="color:var(--text-muted, #64748b); font-size:11px;" id="rc_uhKdoRateSub">@ Rp 0 / hari</small>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label for="rc_uhDaysSewa" class="field-label-pro" style="font-size:12px; margin-bottom:4px;">
+                      Hari Sewa Kendaraan
+                    </label>
+                    <input type="number" id="rc_uhDaysSewa" min="0" max="30" class="field-input-pro" value="0" oninput="onCockpitUHMixedDaysChange('sewa')">
+                    <small style="color:var(--text-muted, #64748b); font-size:11px;" id="rc_uhSewaRateSub">@ Rp 0 / hari</small>
                   </div>
                   <div class="form-group" style="margin-bottom:0;">
                     <label for="rc_uhDaysFull" class="field-label-pro" style="font-size:12px; margin-bottom:4px;">
@@ -164,13 +173,6 @@
                   </div>
                 </div>
                 <div id="rc_uhMixedInfo" style="margin-top:8px; font-size:12px; color:var(--text-2, #475569); line-height:1.4;"></div>
-                <div style="margin-top:10px; padding-top:8px; border-top:1px dashed rgba(59, 130, 246, 0.25); display:flex; align-items:center; gap:8px;">
-                  <label for="rc_uhAlasan60Mixed" class="field-label-pro" style="margin-bottom:0; font-size:12px; white-space:nowrap;">Keterangan Fasilitas 60%:</label>
-                  <select id="rc_uhAlasan60Mixed" class="field-select-pro" style="padding:4px 10px; font-size:12px; width:auto;" onchange="onCockpitAlasanMixedChange(this.value)">
-                    <option value="Sewa Kendaraan">Sewa Kendaraan</option>
-                    <option value="Menggunakan Kendaraan Dinas Operasional">Menggunakan Kendaraan Dinas Operasional</option>
-                  </select>
-                </div>
               </div>
 
               <!-- Konsumsi Pengurang Uang Harian -->

@@ -225,18 +225,23 @@
                       </label>
                       <div class="sim-inline-select" id="simUhPercentWrap">
                         <select id="simUhPercent" onchange="onSimParamChange()">
-                          <option value="1" selected>Uang Harian Penuh</option>
-                          <option value="0.6">60% (Kendaraan Dinas / Sewa)</option>
-                          <option value="custom">Campuran (Sebagian Sewa / KDO)</option>
+                          <option value="1" selected>Uang Harian Penuh (mandiri)</option>
+                          <option value="kdo">KDO (SBM dikurangi Rp170.000/hari)</option>
+                          <option value="0.6">Sewa kendaraan</option>
+                          <option value="custom">Campuran (hari KDO, sewa, dan mandiri)</option>
                         </select>
                       </div>
                     </div>
 
                     <div id="simUhMixedBox" class="sim-subpanel" style="display:none; margin-top:8px; margin-bottom:8px;">
-                      <div class="sim-subgrid-2">
+                      <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;">
                         <div>
-                          <label for="simUhDaysKdo" class="sim-mini-label">Hari Sewa/KDO (60%)</label>
+                          <label for="simUhDaysKdo" class="sim-mini-label">Hari KDO</label>
                           <input type="number" id="simUhDaysKdo" class="sim-mini-input" min="0" max="30" value="1" oninput="onSimMixedDaysChange('kdo')">
+                        </div>
+                        <div>
+                          <label for="simUhDaysSewa" class="sim-mini-label">Hari Sewa</label>
+                          <input type="number" id="simUhDaysSewa" class="sim-mini-input" min="0" max="30" value="0" oninput="onSimMixedDaysChange('sewa')">
                         </div>
                         <div>
                           <label for="simUhDaysFull" class="sim-mini-label">Hari Mandiri</label>
@@ -509,11 +514,11 @@
                     </div>
                   </div>
 
-                  <!-- Section 2: Skema 100% vs 60% KDO / Sewa -->
+                  <!-- Section 2: Ketentuan Uang Harian untuk kendaraan dan perjalanan mandiri -->
                   <div class="sim-info-k-block sim-info-k-block-accent">
                     <div class="sim-info-k-sec-header">
                       <svg class="ico"><use href="#i-sliders"></use></svg>
-                      <strong>Ketentuan Uang Harian 60% vs 100%</strong>
+                      <strong>Ketentuan Uang Harian</strong>
                     </div>
                     <div class="sim-info-k-grid-split">
                       <div class="sim-info-k-pill-box is-100">
@@ -525,10 +530,10 @@
                       </div>
                       <div class="sim-info-k-pill-box is-60">
                         <div class="sim-k-pill-head">
-                          <span class="sim-k-pill-tag">60% Pagu SBM</span>
-                          <strong>KDO / Sewa Kendaraan</strong>
+                          <span class="sim-k-pill-tag">KDO / Sewa</span>
+                          <strong>Ketentuan Fasilitas</strong>
                         </div>
-                        <p>Jika difasilitasi <strong>Kendaraan Dinas Operasional (KDO)</strong> atau <strong>Sewa Kendaraan</strong>, unsur <em>Transport Lokal ditiadakan</em>, sehingga uang harian dibayarkan <strong>60% dari Pagu SBM</strong>.</p>
+                        <p><strong>KDO:</strong> tarif SBM dikurangi Rp170.000 per hari. <strong>Sewa kendaraan:</strong> 60% dari tarif SBM per hari.</p>
                       </div>
                     </div>
                   </div>

@@ -118,6 +118,7 @@
 
 .rincian-tbl tr.rincian-item-main.has-sub td:not(.rincian-no-cell) {
   border-bottom: none !important;
+  vertical-align: top;
 }
 
 .rincian-tbl tr.rincian-item-sub td {

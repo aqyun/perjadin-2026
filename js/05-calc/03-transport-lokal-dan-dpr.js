@@ -1,6 +1,46 @@
 // =====================================================================
 // TRANSPORT LOKAL / DPR PERORANGAN (Rincian per Orang)
 // =====================================================================
+const UH_KDO_DEDUCTION = 170000;
+
+function getUhFacilityRate(baseRate, facility) {
+  const rate = Math.max(0, Math.round(Number(baseRate) || 0));
+  if (facility === 'kdo' || facility === 'Menggunakan Kendaraan Dinas Operasional') {
+    return Math.max(0, rate - UH_KDO_DEDUCTION);
+  }
+  if (facility === 'sewa' || facility === 'Sewa Kendaraan') {
+    return Math.round(rate * 0.6);
+  }
+  return rate;
+}
+
+function getMixedUhDayCounts(cfg, totalDays) {
+  const legacyFacilityDays = Number(cfg.uhDaysKdo);
+  const legacyDays = Number.isFinite(legacyFacilityDays) && legacyFacilityDays >= 0 ? legacyFacilityDays : 1;
+  const hasSeparateRentalDays = cfg.uhDaysSewa !== undefined && cfg.uhDaysSewa !== null
+    && Number.isFinite(Number(cfg.uhDaysSewa)) && Number(cfg.uhDaysSewa) >= 0;
+  const legacyIsKdo = cfg.uhAlasan60 === 'Menggunakan Kendaraan Dinas Operasional';
+  let daysKdo = hasSeparateRentalDays
+    ? Math.max(0, Number(cfg.uhDaysKdo) || 0)
+    : (legacyIsKdo ? legacyDays : 0);
+  let daysSewa = hasSeparateRentalDays
+    ? Number(cfg.uhDaysSewa)
+    : (legacyIsKdo ? 0 : legacyDays);
+  const tripDays = Math.max(0, Number(totalDays) || 0);
+  if (daysKdo + daysSewa > tripDays) {
+    daysSewa = Math.min(daysSewa, tripDays);
+    daysKdo = Math.min(daysKdo, Math.max(0, tripDays - daysSewa));
+  }
+  const configuredFullDays = Number(cfg.uhDaysFull);
+  const hasConfiguredFullDays = cfg.uhDaysFull !== undefined && cfg.uhDaysFull !== null
+    && Number.isFinite(configuredFullDays) && configuredFullDays >= 0;
+  const daysFull = hasConfiguredFullDays && (daysKdo + daysSewa + configuredFullDays === tripDays)
+    ? configuredFullDays
+    : Math.max(0, tripDays - daysKdo - daysSewa);
+
+  return { daysKdo, daysSewa, daysFull };
+}
+
 function isTripToDki() {
   const kotaTujuan = typeof document !== 'undefined' ? (document.getElementById('kotaTujuan')?.value || '') : '';
   const sekitar = typeof getSbmSekitarJakarta === 'function' ? getSbmSekitarJakarta(kotaTujuan) : null;
@@ -505,11 +545,15 @@ function hitungBiaya(emp) {
   let uhTitle = '';
   let effectivePercent = 1;
   let uhDaysKdo = 0;
+  let uhDaysSewa = 0;
   let uhDaysFull = 0;
   let uhRateKdo = 0;
+  let uhRateSewa = 0;
   let uhRateFull = 0;
   let uhGrossKdo = 0;
+  let uhGrossSewa = 0;
   let uhGrossFull = 0;
+  let uhGrossFacility = null;
 
   if (isDkiNoUh) {
     uhBaseRate = 0;
@@ -526,22 +570,32 @@ function hitungBiaya(emp) {
   } else {
     uhBaseRate = isKepSeribu ? 210000 : sbm.uh;
     if (isMixedUh) {
-      uhDaysKdo = (cfg.uhDaysKdo !== undefined && cfg.uhDaysKdo !== null && Number(cfg.uhDaysKdo) >= 0) ? Number(cfg.uhDaysKdo) : 1;
-      uhDaysFull = (cfg.uhDaysFull !== undefined && cfg.uhDaysFull !== null && Number(cfg.uhDaysFull) >= 0)
-        ? Number(cfg.uhDaysFull)
-        : Math.max(0, days - uhDaysKdo);
+      const mixedDays = getMixedUhDayCounts(cfg, days);
+      uhDaysKdo = mixedDays.daysKdo;
+      uhDaysSewa = mixedDays.daysSewa;
+      uhDaysFull = mixedDays.daysFull;
 
-      uhRateKdo = Math.round(uhBaseRate * 0.6);
+      uhRateKdo = getUhFacilityRate(uhBaseRate, 'kdo');
+      uhRateSewa = getUhFacilityRate(uhBaseRate, 'sewa');
       uhRateFull = uhBaseRate;
       uhGrossKdo = Math.round(uhRateKdo * uhDaysKdo);
+      uhGrossSewa = Math.round(uhRateSewa * uhDaysSewa);
       uhGrossFull = Math.round(uhRateFull * uhDaysFull);
 
-      const totalGross = uhGrossKdo + uhGrossFull;
+      const totalGross = uhGrossKdo + uhGrossSewa + uhGrossFull;
       effectivePercent = (days > 0 && uhBaseRate > 0) ? (totalGross / (uhBaseRate * days)) : 0.8;
-      uhTitle = `Uang Harian Campuran (${uhDaysKdo}h Sewa/KDO & ${uhDaysFull}h Mandiri)`;
+      uhTitle = `Uang Harian Campuran (${uhDaysKdo}h KDO, ${uhDaysSewa}h sewa, ${uhDaysFull}h mandiri)`;
+    } else if (Number(uhPercent) === 0.6) {
+      const facility = cfg.uhAlasan60 || 'Sewa Kendaraan';
+      const facilityRate = getUhFacilityRate(uhBaseRate, facility);
+      uhGrossFacility = Math.round(facilityRate * days);
+      effectivePercent = uhBaseRate > 0 ? facilityRate / uhBaseRate : 0;
+      uhTitle = facility === 'Menggunakan Kendaraan Dinas Operasional'
+        ? 'Uang Harian'
+        : 'Uang Harian 60%';
     } else {
-      effectivePercent = Number(uhPercent) || 1;
-      uhTitle = Math.round(effectivePercent * 100) === 100 ? 'Uang Harian' : `Uang Harian ${Math.round(effectivePercent * 100)}%`;
+      effectivePercent = 1;
+      uhTitle = 'Uang Harian';
     }
   }
 
@@ -571,13 +625,39 @@ function hitungBiaya(emp) {
       uhRate1 = isDki1 ? 0 : (sbm1.uh || 0);
       uhRate2 = isDki2 ? 0 : (sbm2.uh || 0);
     }
-    uhGross1 = (cbUH && !isDki1) ? Math.round(uhRate1 * days1 * effectivePercent) : 0;
-    uhGross2 = (cbUH && !isDki2) ? Math.round(uhRate2 * days2 * effectivePercent) : 0;
+    if (cbUH) {
+      const baseGross = Math.round(uhRate1 * days1) + Math.round(uhRate2 * days2);
+      const supportsFacilityRule = jenisKeg !== 'diklat' && jenisKeg !== 'fullboard';
+      if (isMixedUh && supportsFacilityRule) {
+        const totalDays = days1 + days2;
+        const averageRate = totalDays > 0 ? baseGross / totalDays : 0;
+        uhRateKdo = getUhFacilityRate(averageRate, 'kdo');
+        uhRateSewa = getUhFacilityRate(averageRate, 'sewa');
+        uhRateFull = averageRate;
+        uhGrossKdo = Math.round(uhRateKdo * uhDaysKdo);
+        uhGrossSewa = Math.round(uhRateSewa * uhDaysSewa);
+        uhGrossFull = Math.round(uhRateFull * uhDaysFull);
+        const mixedGross = uhGrossKdo + uhGrossSewa + uhGrossFull;
+        effectivePercent = baseGross > 0 ? mixedGross / baseGross : 0;
+        uhGross1 = Math.round(uhRate1 * days1 * effectivePercent);
+        uhGross2 = mixedGross - uhGross1;
+      } else {
+        const facility = supportsFacilityRule && Number(uhPercent) === 0.6 ? (cfg.uhAlasan60 || 'Sewa Kendaraan') : null;
+        const rate1 = facility ? getUhFacilityRate(uhRate1, facility) : uhRate1;
+        const rate2 = facility ? getUhFacilityRate(uhRate2, facility) : uhRate2;
+        uhGross1 = Math.round(rate1 * days1);
+        uhGross2 = Math.round(rate2 * days2);
+        const actualGross = uhGross1 + uhGross2;
+        effectivePercent = baseGross > 0 ? actualGross / baseGross : 0;
+      }
+    }
   }
 
   const uhGross = isMultiProv
     ? (uhGross1 + uhGross2)
-    : (cbUH && !isDkiNoUh ? (isMixedUh && jenisKeg !== 'diklat' && jenisKeg !== 'fullboard' ? (uhGrossKdo + uhGrossFull) : Math.round(uhBaseRate * days * effectivePercent)) : 0);
+    : (cbUH && !isDkiNoUh ? (isMixedUh && jenisKeg !== 'diklat' && jenisKeg !== 'fullboard'
+      ? (uhGrossKdo + uhGrossSewa + uhGrossFull)
+      : (uhGrossFacility !== null ? uhGrossFacility : Math.round(uhBaseRate * days * effectivePercent))) : 0);
 
   const hasKonsumsi = cbUH && cfg.hasKonsumsi;
   const isMealManual = cfg.mealMode === 'manual';
@@ -683,10 +763,13 @@ function hitungBiaya(emp) {
     total: uh + hotel + representatif + dprVal + tiketVal + customTotal,
     isMixedUh: isMixedUh && !isDkiNoUh && jenisKeg !== 'diklat' && jenisKeg !== 'fullboard',
     uhDaysKdo,
+    uhDaysSewa,
     uhDaysFull,
     uhRateKdo,
+    uhRateSewa,
     uhRateFull,
     uhGrossKdo,
+    uhGrossSewa,
     uhGrossFull,
     uhAlasan60: cfg.uhAlasan60 || 'Sewa Kendaraan',
     isMultiProv,
@@ -695,8 +778,8 @@ function hitungBiaya(emp) {
       sbm2,
       days1,
       days2,
-      uhRate1,
-      uhRate2,
+      uhRate1: days1 > 0 ? Math.round(uhGross1 / days1) : uhRate1,
+      uhRate2: days2 > 0 ? Math.round(uhGross2 / days2) : uhRate2,
       uhGross1,
       uhGross2,
       title1: `Uang Harian ${typeof getProvShortName === 'function' ? getProvShortName(sbm1.provinsi) : sbm1.provinsi}`,

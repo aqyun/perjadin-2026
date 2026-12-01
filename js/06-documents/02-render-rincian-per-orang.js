@@ -104,14 +104,22 @@ function buildRincianHtml(emp) {
   const isMealManual = !!b.isMealManual || !!document.getElementById('cbTarifMakanManual')?.checked;
   const mealKet = isMealManual ? 'Biaya makan at-cost' : '';
   const uhAlasan60 = cfg?.uhAlasan60 || b.uhAlasan60 || 'Sewa Kendaraan';
-  const is60 = Math.round((uhPercent ?? 1) * 100) === 60;
-  const switchBtnHtml = `<button type="button" class="no-print ket-switch-btn" onclick="toggleRincianUhAlasan(${emp.id})" title="Klik untuk beralih antara Sewa Kendaraan / Menggunakan Kendaraan Dinas Operasional">⇄ Ganti</button>`;
+  const is60 = Number(uhPercent) === 0.6;
+  const facilityDescription = uhAlasan60 === 'Menggunakan Kendaraan Dinas Operasional'
+    ? 'Menggunakan Kendaraan Dinas Operasional, maka Uang Harian dikurangi transport lokal sebesar Rp170.000'
+    : 'Sewa Kendaraan';
+  const uhAppliedRate = is60 ? getUhFacilityRate(b.uhBaseRate, uhAlasan60) : b.uhBaseRate;
+  const uhCalculationDetail = is60
+    ? `${days} hari &nbsp; X &nbsp; ${rp(uhAppliedRate)} / hari`
+    : `${days} hari &nbsp; X &nbsp; ${rp(b.uhBaseRate)}`;
 
   const uhKeterangan = b.jenisKeg === 'fullboard'
     ? 'Paket Fullboard'
     : b.jenisKeg === 'diklat'
     ? 'Diklat / Pelatihan'
-    : (is60 ? `${uhAlasan60}${switchBtnHtml}` : '');
+    : b.isMixedUh
+    ? 'Menggunakan Kendaraan Dinas Operasional, transport dikurangi transport lokal sebesar Rp170.000; Sewa Kendaraan'
+    : (is60 ? facilityDescription : '');
 
   if (cbUH && (b.uhGross > 0 || b.uh > 0)) {
     if (b.isMultiProv && b.multiProvData) {
@@ -172,7 +180,7 @@ function buildRincianHtml(emp) {
         <tr class="rincian-item-main has-sub">
           <td class="tc rincian-no-cell" rowspan="${totalRows}">${no++}</td>
           <td class="live-editable" contenteditable="true">${b.multiProvData.title1}<br><span style="padding-left:12px">${b.multiProvData.days1} hari &nbsp; X &nbsp; ${rp(b.multiProvData.uhRate1)}</span></td>
-          <td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">${rp(b.multiProvData.uhGross1)}</td>
+          <td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:top;">${rp(b.multiProvData.uhGross1)}</td>
           <td class="live-editable" contenteditable="true">${uhKeterangan}</td>
         </tr>
         <tr class="rincian-item-sub${hasDeductions ? '' : ' rincian-item-last'}">
@@ -185,7 +193,30 @@ function buildRincianHtml(emp) {
       const hasMeal = b.mealDeduction > 0;
       const hasSnack = b.snackDeduction > 0;
       const hasDeductions = hasMeal || hasSnack;
-      const totalRows = 1 + 1 + (hasDeductions ? (1 + (hasMeal ? 1 : 0) + (hasSnack ? 1 : 0)) : 0);
+      const facilityRows = [
+        {
+          days: b.uhDaysKdo,
+          rate: b.uhRateKdo,
+          gross: b.uhGrossKdo,
+          title: 'Uang Harian',
+          detail: 'Menggunakan Kendaraan Dinas Operasional, transport dikurangi transport lokal sebesar Rp170.000'
+        },
+        {
+          days: b.uhDaysSewa,
+          rate: b.uhRateSewa,
+          gross: b.uhGrossSewa,
+          title: 'Uang Harian 60%',
+          detail: 'Sewa Kendaraan'
+        },
+        {
+          days: b.uhDaysFull,
+          rate: b.uhRateFull,
+          gross: b.uhGrossFull,
+          title: 'Uang Harian',
+          detail: ''
+        }
+      ].filter(row => row.days > 0);
+      const totalRows = facilityRows.length + (hasDeductions ? (1 + (hasMeal ? 1 : 0) + (hasSnack ? 1 : 0)) : 0);
 
       let deductionNativeRows = '';
       if (hasDeductions) {
@@ -235,18 +266,16 @@ function buildRincianHtml(emp) {
         }
       }
 
+      const facilityRowsHtml = facilityRows.map((row, index) => `
+        <tr class="rincian-item-${index === 0 ? 'main has-sub' : 'sub'}${index === facilityRows.length - 1 && !hasDeductions ? ' rincian-item-last' : ''}">
+          ${index === 0 ? `<td class="tc rincian-no-cell" rowspan="${totalRows}">${no++}</td>` : ''}
+          <td class="live-editable" contenteditable="true">${row.title}<br><span style="padding-left:12px">${row.days} hari &nbsp; X &nbsp; ${rp(row.rate)}</span></td>
+          <td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:top;">${rp(row.gross)}</td>
+          <td class="rincian-ket-cell live-editable" contenteditable="true">${row.detail}</td>
+        </tr>`).join('');
+
       rincianRows += `
-        <tr class="rincian-item-main has-sub">
-          <td class="tc rincian-no-cell" rowspan="${totalRows}">${no++}</td>
-          <td class="live-editable" contenteditable="true">Uang Harian 60%<br><span style="padding-left:12px">${b.uhDaysKdo} hari &nbsp; X &nbsp; ${rp(b.uhRateKdo)}</span></td>
-          <td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">${rp(b.uhGrossKdo)}</td>
-          <td class="rincian-ket-cell live-editable" contenteditable="true"><span class="ket-text">${uhAlasan60}</span>${switchBtnHtml}</td>
-        </tr>
-        <tr class="rincian-item-sub${hasDeductions ? '' : ' rincian-item-last'}">
-          <td class="live-editable" contenteditable="true">Uang Harian<br><span style="padding-left:12px">${b.uhDaysFull} hari &nbsp; X &nbsp; ${rp(b.uhRateFull)}</span></td>
-          <td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">${rp(b.uhGrossFull)}</td>
-          <td class="rincian-ket-cell live-editable" contenteditable="true">Uang Harian Penuh</td>
-        </tr>
+        ${facilityRowsHtml}
         ${deductionNativeRows}`;
     } else if (b.mealDeduction > 0 || b.snackDeduction > 0) {
       const hasMeal = b.mealDeduction > 0;
@@ -296,9 +325,9 @@ function buildRincianHtml(emp) {
       rincianRows += `
         <tr class="rincian-item-main has-sub">
           <td class="tc rincian-no-cell" rowspan="${totalRows}">${no++}</td>
-          <td class="live-editable" contenteditable="true">${b.uhTitle || (is60 ? 'Uang Harian 60%' : 'Uang Harian')}<br><span style="padding-left:12px">${days} hari &nbsp; X &nbsp; ${rp(b.uhBaseRate)}</span></td>
-          <td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">${rp(b.uhGross)}</td>
-          <td class="live-editable" contenteditable="true">${uhKeterangan}</td>
+          <td class="live-editable" contenteditable="true" style="vertical-align:top;">${b.uhTitle || (is60 ? 'Uang Harian 60%' : 'Uang Harian')}<br><span style="padding-left:12px">${uhCalculationDetail}</span></td>
+          <td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:top;">${rp(b.uhGross)}</td>
+          <td class="live-editable" contenteditable="true" style="vertical-align:top;">${uhKeterangan}</td>
         </tr>
         <tr class="rincian-item-sub">
           <td class="live-editable" contenteditable="true" style="padding-left:12px;">Terpotong konsumsi:</td>
@@ -307,7 +336,7 @@ function buildRincianHtml(emp) {
         </tr>
         ${deductionNativeRows}`;
     } else {
-      rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">${b.uhTitle || (is60 ? 'Uang Harian 60%' : 'Uang Harian')}<br><span style="padding-left:12px">${days} hari &nbsp; X &nbsp; ${rp(b.uhBaseRate)}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(b.uh)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${uhKeterangan}</td></tr>`;
+      rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">${b.uhTitle || (is60 ? 'Uang Harian 60%' : 'Uang Harian')}<br><span style="padding-left:12px">${uhCalculationDetail}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(b.uh)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${uhKeterangan}</td></tr>`;
     }
   }
   if (b.representatif > 0) {
@@ -437,7 +466,7 @@ function buildRincianHtml(emp) {
       </table>
 
       <table class="rincian-tbl">
-        <colgroup><col class="col-rincian-no" style="width:36px"><col class="col-rincian-biaya"><col class="col-rincian-jumlah" style="width:125px"><col class="col-rincian-ket" style="width:250px"></colgroup>
+        <colgroup><col class="col-rincian-no" style="width:36px"><col class="col-rincian-biaya"><col class="col-rincian-jumlah" style="width:125px"><col class="col-rincian-ket" style="width:280px"></colgroup>
         <thead>
           <tr>
             <th>NO</th>
