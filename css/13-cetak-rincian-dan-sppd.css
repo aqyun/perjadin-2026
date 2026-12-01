@@ -461,6 +461,63 @@
   padding-top: 2px;
 }
 
+.sppd-pengikut-no-cell {
+  border: 1px solid #111 !important;
+  border-right: 0 !important;
+}
+
+.sppd-pengikut-cell {
+  border: 1px solid #111 !important;
+  padding: 0 !important;
+}
+
+.sppd-pengikut-no th,
+.sppd-pengikut-no td {
+  border: 0;
+  border-bottom: 1px solid #111;
+  vertical-align: middle;
+}
+
+.sppd-pengikut-no tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.sppd-pengikut th,
+.sppd-pengikut td {
+  border: 0;
+  border-right: 1px solid #111;
+  border-bottom: 1px solid #111;
+  vertical-align: middle;
+}
+
+.sppd-pengikut th:last-child,
+.sppd-pengikut td:last-child {
+  border-right: 0;
+}
+
+.sppd-pengikut tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.sppd-pembebanan td {
+  border-bottom: 1px solid #111;
+}
+
+.sppd-pembebanan tr:last-child td {
+  border-bottom: 0;
+}
+
+@media screen {
+  .sppd-area,
+  .sppd-area :not(.lembar-kendali-secretariat) {
+    font-size: 12px;
+  }
+
+  .sppd-area .lembar-kendali-secretariat {
+    font-size: 16px;
+  }
+}
+
 .ket-switch-btn {
   display: inline-block;
   margin-left: 6px;
@@ -480,6 +537,15 @@
   border-color: #3b82f6 !important;
 }
 @media print {
+  .sppd-area,
+  .sppd-area :not(.lembar-kendali-secretariat) {
+    font-size: 12px !important;
+  }
+
+  .sppd-area .lembar-kendali-secretariat {
+    font-size: 16px !important;
+  }
+
   .ket-switch-btn {
     display: none !important;
   }
