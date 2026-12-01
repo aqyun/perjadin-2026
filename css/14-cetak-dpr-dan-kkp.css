@@ -447,8 +447,8 @@
     max-width: 700px !important;
     margin: 0 auto !important;
     padding: 0 !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
   }
 
   .dpr-area,

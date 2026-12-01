@@ -36,6 +36,7 @@ function renderRekapKuitansi() {
   const kotaAsal = document.getElementById('cfg_kotaAsal')?.value || '';
   const ppkNama = document.getElementById('cfg_ppkNama')?.value || '';
   const ppkNip = document.getElementById('cfg_ppkNip')?.value || '';
+  const ppkJabatan = document.getElementById('cfg_ppkJabatan')?.value || '';
   const bendNama = document.getElementById('cfg_bendNama')?.value || '';
   const bendNip = document.getElementById('cfg_bendNip')?.value || '';
   const monthYear = `${month} ${year}`;
@@ -78,8 +79,7 @@ function renderRekapKuitansi() {
         <div class="kuitansi-approval">
           <div>Setuju dibayar :</div>
           <div>a.n. Kuasa Pengguna Anggaran</div>
-          <div>Pejabat Pembuat Komitmen</div>
-          <div>Sekretariat Jenderal Kementerian PKP</div>
+          <div>${jabatanDuaBaris(ppkJabatan)}</div>
           <div class="kuitansi-signature-space"></div>
           <div>${ppkNama}</div>
           <div>${ppkNip}</div>
@@ -331,8 +331,7 @@ function buildKuitansiHtml(emp) {
         <div>
           <div>Setuju dibebankan pada mata anggaran berkenaan,</div>
           <div>a.n. Kuasa Pengguna Anggaran</div>
-          <div>Pejabat Pembuat Komitmen</div>
-          <div>Sekretariat Jenderal Kementerian PKP</div>
+          <div>${jabatanDuaBaris(ppkJabatan)}</div>
           <div class="kuitansi-perorangan-approval-space"></div>
           <div>${ppkNama}</div>
           <div>${ppkNip}</div>
@@ -629,6 +628,7 @@ function renderLembarKendali() {
   const selectedEmps = [...selectedEmpIds].map(id => employees.find(emp => emp.id === id)).filter(Boolean);
   const total = selectedEmps.reduce((sum, emp) => sum + (hitungBiaya(emp)?.total || 0), 0);
   const satker = document.getElementById('cfg_satker')?.value || '';
+  const ppkJabatan = document.getElementById('cfg_ppkJabatan')?.value || '';
   const alamat = document.getElementById('cfg_alamatSatker')?.value || '';
   const pelaksana = document.getElementById('lk_pelaksana')?.value || '-';
   const tanggalMasuk = document.getElementById('lk_tanggalMasuk')?.value || '';
@@ -754,8 +754,7 @@ function renderLembarKendali() {
         <div class="lk-sig-col">
           <div class="lk-sig-head">
             <strong>Disetujui</strong>
-            <div>Pejabat Pembuat Komitmen</div>
-            <div>Sekretariat Jenderal Kementerian PKP</div>
+            <div>${jabatanDuaBaris(ppkJabatan)}</div>
           </div>
           <div class="lembar-kendali-signature-space"></div>
           <div>${document.getElementById('cfg_ppkNama').value}</div>
@@ -979,15 +978,14 @@ function renderRekapRincian() {
       <div class="rekap-rincian-terbilang"><strong><em>Terbilang</em></strong><span>:</span><strong><em>${terbilang(grandTotal)}</em></strong></div>
       <div class="rekap-rincian-signatures">
         <div>
-          <div>Pejabat Pembuat Komitmen</div>
-          <div>Sekretariat Jenderal Kementerian PKP</div>
+          <div>${jabatanDuaBaris(ppkJabatan)}</div>
           <div class="rekap-rincian-signature-space"></div>
           <div>${ppkNama}</div>
           <div>${ppkNip}</div>
         </div>
         <div>
           <div>Bendahara Pengeluaran</div>
-          <div style="visibility:hidden">Sekretariat Jenderal Kementerian PKP</div>
+          <div style="visibility:hidden">${jabatanDuaBaris(ppkJabatan)}</div>
           <div class="rekap-rincian-signature-space"></div>
           <div>${bendNama}</div>
           <div>${bendNip}</div>
@@ -1173,6 +1171,7 @@ function renderNominatif() {
   const bank = document.getElementById('cfg_bank')?.value || '';
   const ppkNama = document.getElementById('cfg_ppkNama')?.value || '';
   const ppkNip = document.getElementById('cfg_ppkNip')?.value || '';
+  const ppkJabatan = document.getElementById('cfg_ppkJabatan')?.value || '';
   const bendNama = document.getElementById('cfg_bendNama')?.value || '';
   const bendNip = document.getElementById('cfg_bendNip')?.value || '';
 
@@ -1261,8 +1260,7 @@ function renderNominatif() {
 
       <div class="sig-row">
         <div class="sig-box">
-          <div>Pejabat Pembuat Komitmen</div>
-          <div>Sekretariat Jenderal Kementerian PKP</div>
+          <div>${jabatanDuaBaris(ppkJabatan)}</div>
           <div class="sig-space"></div>
           <div>${ppkNama}</div>
           <div class="sig-nip">${ppkNip}</div>
