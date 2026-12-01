@@ -1,0 +1,49 @@
+
+      <section class="card history-page-card no-print">
+        <div class="card-head history-page-head">
+          <span class="card-ico"><svg class="ico"><use href="#i-clipboard"></use></svg></span>
+          <div class="card-heading">
+            <h2 class="card-title">Riwayat Perjalanan Dinas</h2>
+            <p class="card-sub">Daftar berkas &amp; arsip perjalanan dinas. Klik kartu perjalanan untuk membuka &amp; mengunduh dokumen PDF lengkap per orang.</p>
+          </div>
+          <div class="history-head-actions">
+            <button type="button" id="btnCloudSync" class="btn-tool btn-tool-cloud-sync" onclick="syncTripsFromCloud()" title="Tarik arsip terbaru dari Cloud Database Supabase" style="display:none;">
+              <svg class="ico"><use href="#i-refresh"></use></svg>
+              <span>Tarik Cloud</span>
+            </button>
+            <span class="history-autosave-badge" title="Setiap penyimpanan &amp; revisi berkas terintegrasi bersih ke database Supabase tanpa duplikasi">
+              <span class="history-status-dot"></span>
+              <span>Anti-Duplikat &amp; Log Revisi Aktif</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div id="historyRoleNotice" class="history-role-banner banner-guest" style="display:none;"></div>
+          
+          <div class="history-filter-pill-row">
+            <button type="button" class="btn-filter-pill active" id="btnFilterAll" data-filter="all" onclick="setTripStatusFilter('all')">Semua Berkas (<span id="filterCountAll">0</span>)</button>
+            <button type="button" class="btn-filter-pill filter-pill-ls" id="btnFilterLs" data-filter="ls" onclick="setTripStatusFilter('ls')">Berkas LS (<span id="filterCountLs">0</span>)</button>
+            <button type="button" class="btn-filter-pill filter-pill-kkp" id="btnFilterKkp" data-filter="kkp" onclick="setTripStatusFilter('kkp')">Berkas KKP (<span id="filterCountKkp">0</span>)</button>
+            <button type="button" class="btn-filter-pill filter-pill-bbm" id="btnFilterBbm" data-filter="bbm" onclick="setTripStatusFilter('bbm')">Berkas BBM (<span id="filterCountBbm">0</span>)</button>
+            <button type="button" class="btn-filter-pill filter-pill-diproses" id="btnFilterDiproses" data-filter="diproses" onclick="setTripStatusFilter('diproses')">Sedang Diproses (<span id="filterCountDiproses">0</span>)</button>
+            <button type="button" class="btn-filter-pill filter-pill-dicairkan" id="btnFilterDicairkan" data-filter="dicairkan" onclick="setTripStatusFilter('dicairkan')">Selesai / Dicairkan (<span id="filterCountDicairkan">0</span>)</button>
+          </div>
+
+          <div class="history-toolbar">
+            <div class="history-search-wrap">
+              <svg class="ico search-ico"><use href="#i-search"></use></svg>
+              <input type="text" id="historySearchInput" placeholder="Cari nomor ST, nama pegawai, agenda, atau tujuan..." oninput="filterTripHistory()">
+              <button type="button" class="history-search-clear" onclick="clearHistorySearch()" title="Bersihkan pencarian">×</button>
+            </div>
+            <div class="history-stats">
+              <span id="historyCountBadge" class="badge">0 Riwayat Tersimpan</span>
+            </div>
+          </div>
+
+          <div id="historyListContainer" class="history-list-container">
+            <!-- Rendered by renderTripHistory() -->
+          </div>
+        </div>
+      </section>
+    

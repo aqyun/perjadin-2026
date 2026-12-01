@@ -1,0 +1,55 @@
+
+      <div class="btn-row no-print">
+        <div class="btn-row-left">
+          <button class="btn btn-secondary" onclick="showTab('input')"><svg class="ico"><use href="#i-arrow-left"></use></svg>Kembali</button>
+        </div>
+        <div class="btn-row-right">
+          <button class="btn btn-primary" onclick="refreshDocument(this, 'renderLembarKendali')"><svg class="ico"><use href="#i-refresh"></use></svg>Refresh</button>
+          <button class="btn btn-success" onclick="printLembarKendali()"><svg class="ico"><use href="#i-print"></use></svg>Cetak Lembar Kendali</button>
+        </div>
+      </div>
+      <div class="card no-print">
+        <div class="card-head">
+          <span class="card-ico"><svg class="ico"><use href="#i-clipboard"></use></svg></span>
+          <div class="card-heading">
+            <h2 class="card-title">Data Berkas Kendali</h2>
+            <p class="card-sub">Kelengkapan administrasi pertanggungjawaban</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="lk_tanggalMasuk">Tanggal Masuk Berkas</label>
+              <input type="date" id="lk_tanggalMasuk" oninput="renderLembarKendali()">
+            </div>
+            <div class="form-group">
+              <label for="lk_pelaksana">Pelaksana Pertanggungjawaban</label>
+              <input type="text" id="lk_pelaksana" placeholder="Nama pelaksana" oninput="renderLembarKendali()">
+            </div>
+            <div class="form-group">
+              <label for="lk_nomorSPM">Nomor SPM</label>
+              <input type="text" id="lk_nomorSPM" oninput="renderLembarKendali()">
+            </div>
+            <div class="form-group">
+              <label for="lk_nomorSPD">Nomor SPD</label>
+              <input type="text" id="lk_nomorSPD" oninput="renderLembarKendali()">
+            </div>
+            <div class="form-group">
+              <label for="lk_jenisPerjalanan">Jenis Perjalanan Dinas</label>
+              <select id="lk_jenisPerjalanan" onchange="this.dataset.userEdited='1'; renderLembarKendali()">
+                <option value="Luar Kota" selected>Luar Kota</option>
+                <option value="Dalam Kota">Dalam Kota</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="lk_metodePembayaran">Metode Pembayaran</label>
+              <select id="lk_metodePembayaran" onchange="onMetodePembayaranChange(this.value)">
+                <option value="LS">LS (Pembayaran Langsung)</option>
+                <option value="KKP">KKP (Kartu Kredit Pemerintah)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="lembarKendaliOut"></div>
+    

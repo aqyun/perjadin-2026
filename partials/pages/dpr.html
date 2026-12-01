@@ -1,0 +1,38 @@
+
+      <div class="btn-row no-print">
+        <div class="btn-row-left">
+          <button class="btn btn-secondary" onclick="showTab('input')"><svg class="ico"><use href="#i-arrow-left"></use></svg>Kembali</button>
+        </div>
+        <div class="btn-row-right">
+          <button class="btn btn-primary" onclick="refreshDocument(this, 'renderDPR')"><svg class="ico"><use href="#i-refresh"></use></svg>Refresh</button>
+          <button class="btn btn-success" onclick="printDPR()"><svg class="ico"><use href="#i-print"></use></svg><span id="labelPrintDPR">Cetak DPR</span></button>
+        </div>
+      </div>
+      <div class="card no-print">
+        <div class="card-head">
+          <span class="card-ico"><svg class="ico"><use href="#i-wallet"></use></svg></span>
+          <div class="card-heading">
+            <h2 class="card-title" id="dprCardTitle">Pilih Pegawai untuk DPR</h2>
+            <p class="card-sub" id="dprCardSub">Daftar pengeluaran riil per orang</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-grid form-grid-emp-spd">
+            <div class="form-group">
+              <label for="dprPegawai">Pegawai</label>
+              <select id="dprPegawai" onchange="onDPREmployeeChange()">
+                <option value="">-- Pilih Pegawai --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="dprNoSPD">No. SPD Perorangan <span class="req-star" title="Wajib diisi">*</span></label>
+              <div class="spd-prefix-wrap">
+                <input type="text" id="dprNoSPD" class="spd-number-input" placeholder="001" oninput="saveDPRNoSPD()">
+                <span class="spd-suffix-label" id="dprNoSPDSuffix">/SPD/Birkom/10/2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="dprOut"></div>
+    

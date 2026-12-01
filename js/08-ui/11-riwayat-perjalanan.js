@@ -1229,7 +1229,7 @@ function renderTripHistory(filterText = '') {
   const elPillDicairkan = document.getElementById('filterCountDicairkan');
   if (elPillDicairkan) elPillDicairkan.textContent = totalDicairkan;
 
-  // Sinkronkan data ke Dashboard Eksekutif
+  // Sinkronkan data ke Dashboard
   renderDashboardModule(list);
 
   const q = String(filterText || document.getElementById('historySearchInput')?.value || '').trim().toLowerCase();

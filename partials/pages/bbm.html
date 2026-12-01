@@ -1,0 +1,488 @@
+
+      <!-- 1. Hero Card Reimburse BBM -->
+      <div class="bbm-hero-card no-print">
+        <div class="bbm-hero-head">
+          <div class="bbm-hero-title-group">
+            <div class="bbm-hero-icon">
+              <svg class="ico"><use href="#i-fuel"></use></svg>
+            </div>
+            <div>
+              <div class="bbm-hero-title">
+                Reimburse BBM Kendaraan Dinas
+                <span class="bbm-hero-tag">MAK 523121</span>
+              </div>
+              <p class="bbm-hero-sub">
+                Modul resmi pertanggungjawaban pembelian Bahan Bakar Minyak (BBM) operasional mobil dinas Biro Komunikasi Publik TA 2026. Lengkap dengan Lembar Kendali, Kuitansi, dan Daftar Rincian S-46/PB/2013.
+              </p>
+            </div>
+          </div>
+          <div class="bbm-hero-actions">
+            <!-- <button type="button" class="btn btn-secondary btn-sm" onclick="loadBbmSampleData()" title="Muat contoh struk Innova B 2577 KRK Rp 1.000.000">
+              <svg class="ico"><use href="#i-refresh"></use></svg> Muat Contoh
+            </button> -->
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetBbmForm()" title="Bersihkan isian untuk transaksi baru">
+              <svg class="ico"><use href="#i-plus"></use></svg> Buat Baru
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="bbm-kpi-grid">
+          <div class="bbm-kpi-item">
+            <div class="bbm-kpi-top">
+              <span class="bbm-kpi-ic bbm-kpi-ic--ok"><svg class="ico"><use href="#i-wallet"></use></svg></span>
+              <span class="bbm-kpi-label">Total Pengeluaran BBM</span>
+            </div>
+            <div class="bbm-kpi-val text-success" id="bbm_kpi_total">Rp 0</div>
+            <div class="bbm-kpi-sub">Total struk siap dipertanggungjawabkan</div>
+          </div>
+          <div class="bbm-kpi-item">
+            <div class="bbm-kpi-top">
+              <span class="bbm-kpi-ic"><svg class="ico"><use href="#i-sliders"></use></svg></span>
+              <span class="bbm-kpi-label">Klasifikasi MAK (Akun)</span>
+            </div>
+            <div class="bbm-kpi-val bbm-kpi-val-sm">523121</div>
+            <div class="bbm-kpi-sub">Belanja Pemeliharaan Peralatan &amp; Mesin</div>
+          </div>
+          <div class="bbm-kpi-item">
+            <div class="bbm-kpi-top">
+              <span class="bbm-kpi-ic bbm-kpi-ic--gold"><svg class="ico"><use href="#i-chart"></use></svg></span>
+              <span class="bbm-kpi-label">Output Kegiatan</span>
+            </div>
+            <div class="bbm-kpi-val bbm-kpi-val-sm">Perawatan Kendaraan</div>
+            <div class="bbm-kpi-sub">Kendaraan Dinas Operasional Kantor</div>
+          </div>
+          <div class="bbm-kpi-item">
+            <div class="bbm-kpi-top">
+              <span class="bbm-kpi-ic"><svg class="ico"><use href="#i-clipboard"></use></svg></span>
+              <span class="bbm-kpi-label">Berkas Tersimpan</span>
+            </div>
+            <div class="bbm-kpi-val" id="bbm_kpi_count">0</div>
+            <div class="bbm-kpi-sub">Terintegrasi Database Cloud &amp; Pencairan</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Sub-View Switcher Tabs Modern (Full width sejajar card di bawahnya) -->
+      <div class="bbm-sub-nav no-print">
+        <button type="button" class="bbm-sub-nav-btn active" id="btn_bbm_sub_form" onclick="switchBbmTabSubView('form')">
+          <svg class="ico"><use href="#i-edit"></use></svg> 1. Input Struk BBM
+        </button>
+        <button type="button" class="bbm-sub-nav-btn" id="btn_bbm_sub_docs" onclick="switchBbmTabSubView('docs')">
+          <svg class="ico"><use href="#i-file-lines"></use></svg> 2. Pratinjau &amp; Cetak Dokumen
+        </button>
+        <button type="button" class="bbm-sub-nav-btn" id="btn_bbm_sub_history" onclick="switchBbmTabSubView('history')">
+          <svg class="ico"><use href="#i-clipboard"></use></svg> 3. Arsip Riwayat BBM
+        </button>
+      </div>
+
+      <!-- SUB-VIEW 1: FORMULIR INPUT STRUK BBM -->
+      <div id="bbm_sub_form" class="bbm-sub-view-pane">
+        <!-- Live Connected SPT Banner (100% Read-Only & Terkunci Mengikuti SPT Induk Perdin Non-DKI) -->
+        <div class="bbm-spt-live-card">
+          <div class="bbm-spt-live-head">
+            <div class="bbm-spt-live-title-wrap">
+              <span class="bbm-spt-status-pill" id="bbm_spt_perdin_badge">
+                <span class="bbm-live-dot"></span> Terkunci Mengikuti SPT Induk Perdin
+              </span>
+              <span class="bbm-spt-no-title" id="bbm_spt_no_lbl">— Belum Ada SPT Induk Aktif —</span>
+            </div>
+            <div class="bbm-spt-head-actions">
+              <button type="button" id="btnBbmOpenLinkedPerdin" class="btn btn-outline btn-xs" style="display:none;" onclick="openLinkedPerdinFromBbm(event)" title="Buka berkas Perjalanan Dinas induk yang tersinkron dengan Nomor SPT ini">
+                <svg class="ico"><use href="#i-file-lines"></use></svg> Lihat Perdin Induk
+              </button>
+              <button type="button" class="btn btn-secondary btn-xs" onclick="syncBbmFromActiveSpt(true)" title="Tarik SPT Induk langsung dari formulir Input Perjadin yang sedang aktif (Non-DKI)">
+                <svg class="ico"><use href="#i-refresh"></use></svg> Tarik dari Input Perdin
+              </button>
+            </div>
+          </div>
+
+          <div id="bbm_no_spt_lock_warning" class="bbm-spt-lock-warning" style="display: none;">
+            <div class="bbm-spt-lock-warning-body">
+              <strong>SPT Induk Perjalanan Dinas (Non-DKI) Belum Aktif:</strong>
+              <span>Nomor SPT Berkas BBM tidak dapat dipilih atau diubah manual karena mengikuti bundel SPT Induk Perjadin (bukan DKI Jakarta 524113). Buka atau isi Perjalanan Dinas di <em>Input Perjalanan</em>, atau klik tombol <strong>+ Berkas BBM</strong> dari <em>Riwayat Perjalanan</em>.</span>
+            </div>
+            <div class="bbm-spt-lock-actions">
+              <button type="button" class="btn btn-primary btn-xs" onclick="showTab('input')">
+                <svg class="ico"><use href="#i-edit"></use></svg> Buka Input Perjalanan
+              </button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="showTab('riwayat')">
+                <svg class="ico"><use href="#i-clipboard"></use></svg> Buka Riwayat Perjalanan
+              </button>
+            </div>
+          </div>
+
+          <div class="bbm-spt-agenda-text" id="bbm_spt_agenda_box">
+            <strong>Maksud Penugasan:</strong> <span id="bbm_spt_agenda_lbl">—</span>
+          </div>
+
+          <div class="bbm-spt-meta-pills">
+            <div class="bbm-spt-meta-item">
+              <svg class="ico" style="width:13px;height:13px;"><use href="#i-calendar"></use></svg>
+              <span id="bbm_spt_tanggal_lbl">-</span>
+            </div>
+            <div class="bbm-spt-meta-item">
+              <svg class="ico" style="width:13px;height:13px;"><use href="#i-map-pin"></use></svg>
+              <span id="bbm_spt_tujuan_lbl">-</span>
+            </div>
+            <div class="bbm-spt-meta-item">
+              <svg class="ico" style="width:13px;height:13px;"><use href="#i-user"></use></svg>
+              <span>Pelaksana Berkas: <strong id="bbm_spt_pelaksana_lbl">-</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Form Input BBM -->
+        <div class="card bbm-form-card">
+          <div class="card-head">
+            <h3 class="card-title">
+              <svg class="ico"><use href="#i-edit"></use></svg>
+              <span>Identitas Kendaraan, Pelaksana &amp; Klasifikasi Anggaran</span>
+            </h3>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="bbm_kategori_badge" class="badge badge-success">Mobil Dinas / KDO (Masuk Pencairan)</span>
+              <span class="badge badge-success">Akun 523121</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="bbm-category-toggle" role="radiogroup" aria-label="Kategori kendaraan">
+              <button type="button" class="bbm-category-card active" id="bbm_cat_card_dinas" role="radio" aria-checked="true" onclick="setBbmKategori('dinas')">
+                <span class="bbm-category-icon"><svg class="ico"><use href="#i-briefcase"></use></svg></span>
+                <span class="bbm-category-info">
+                  <h5>Mobil Dinas Operasional</h5>
+                  <p>Pilih dari plat armada resmi biro (Masuk Pencairan)</p>
+                </span>
+              </button>
+              <button type="button" class="bbm-category-card" id="bbm_cat_card_pribadi" role="radio" aria-checked="false" onclick="setBbmKategori('pribadi')">
+                <span class="bbm-category-icon"><svg class="ico"><use href="#i-user"></use></svg></span>
+                <span class="bbm-category-info">
+                  <h5>Mobil Pribadi Penugasan (Perorangan)</h5>
+                  <p>Masuk pencairan hanya s.d. sebelum 1 Des 2026</p>
+                </span>
+              </button>
+            </div>
+            <div id="bbm_rule_december_banner" class="bbm-december-banner" style="display: none;">
+              <strong>Perhatian Ketentuan Kemenkeu / Setjen (Batas 1 Desember 2026):</strong>
+              <span>Terhitung mulai tanggal <strong>1 Desember 2026</strong>, penggantian biaya (reimburse/pencairan) pembelian BBM khusus <strong>Perorangan / Kendaraan Pribadi</strong> tidak lagi diperkenankan. Berkas ini tidak dapat dimasukkan ke daftar pencairan (hanya dapat disimpan sebagai arsip non-pencairan).</span>
+            </div>
+            <input type="hidden" id="bbm_kategoriKendaraan" value="dinas">
+
+                        <!-- Row 2: Pelaksana Pertanggungjawaban (Otomatis dari Lembar Kendali Perjadin) -->
+            <div class="bbm-auto-panel">
+              <div class="bbm-auto-panel-head">
+                <span class="bbm-auto-panel-ic"><svg class="ico"><use href="#i-user"></use></svg></span>
+                <div class="bbm-auto-panel-text">
+                  <div class="bbm-auto-panel-title">Pelaksana Pertanggungjawaban</div>
+                  <div class="bbm-auto-panel-sub">Otomatis dari Penanggungjawab Lembar Kendali Perjadin &amp; data pegawai</div>
+                </div>
+                <span class="bbm-auto-panel-badge">Otomatis</span>
+              </div>
+              <div class="bbm-auto-panel-grid">
+                <div class="form-group">
+                  <label class="form-label" for="bbm_pelaksanaNama">Nama Lengkap</label>
+                  <input type="text" id="bbm_pelaksanaNama" class="form-control font-bold" value="" placeholder="Otomatis mengikuti SPT Induk..." readonly>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="bbm_pelaksanaNip">NIP</label>
+                  <input type="text" id="bbm_pelaksanaNip" class="form-control font-mono" value="" placeholder="-" readonly>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid form-grid-3">
+              <div class="form-group">
+                <label class="form-label" for="bbm_namaPenyedia">Nama Penyedia / Pengaju</label>
+                <input type="text" id="bbm_namaPenyedia" class="form-control" value="" placeholder="Otomatis terisi saat SPT Induk aktif" oninput="onBbmRowFieldChange()">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bbm_jenisPengadaan">Jenis Pengadaan</label>
+                <input type="text" id="bbm_jenisPengadaan" class="form-control" value="" placeholder="Otomatis terisi saat SPT Induk aktif" oninput="onBbmRowFieldChange()">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bbm_bulanPengerjaan">Bulan Pengerjaan Berkas (Kuitansi)</label>
+                <select id="bbm_bulanPengerjaan" class="form-control font-bold" onchange="onBbmBulanPengerjaanChange(this.value, 'bbm_bulanPengerjaan')">
+                  <option value="1">Januari (1)</option>
+                  <option value="2">Februari (2)</option>
+                  <option value="3">Maret (3)</option>
+                  <option value="4">April (4)</option>
+                  <option value="5">Mei (5)</option>
+                  <option value="6">Juni (6)</option>
+                  <option value="7">Juli (7)</option>
+                  <option value="8">Agustus (8)</option>
+                  <option value="9">September (9)</option>
+                  <option value="10">Oktober (10)</option>
+                  <option value="11">November (11)</option>
+                  <option value="12">Desember (12)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Row 4: Kode Anggaran & Uraian Pekerjaan -->
+            <div class="bbm-section-header">
+              <svg class="ico"><use href="#i-wallet"></use></svg>
+              <span>Klasifikasi Pembebanan Anggaran (MAK)</span>
+            </div>
+            <div class="form-grid form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="bbm_akun">Kode Akun / MAK Lengkap</label>
+                <input type="text" id="bbm_akun" class="form-control font-mono font-bold" value="" placeholder="146.01.WA.7665.EBA.994.002.0D.523121" oninput="onBbmRowFieldChange()">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bbm_namaAkun">Uraian Nama Akun</label>
+                <input type="text" id="bbm_namaAkun" class="form-control" value="" placeholder="Belanja Pemeliharaan Peralatan dan Mesin" oninput="onBbmRowFieldChange()">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="bbm_pekerjaan">Uraian Pekerjaan (Checklist &amp; Rincian S-46)</label>
+              <input type="text" id="bbm_pekerjaan" class="form-control" value="" placeholder="Otomatis mengikuti SPT Induk..." oninput="onBbmRowFieldChange()">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="bbm_pekerjaanKuitansi">Uraian Pembayaran Pada Kuitansi (Untuk Pembayaran)</label>
+              <input type="text" id="bbm_pekerjaanKuitansi" class="form-control" value="" placeholder="Otomatis mengikuti SPT Induk..." oninput="onBbmRowFieldChange()">
+            </div>
+
+            <!-- Row 5: Tabel Rincian Struk Pembelian BBM Modern -->
+            <div class="bbm-section-header">
+              <svg class="ico"><use href="#i-fuel"></use></svg>
+              <span>Rincian Pembelian BBM (Struk SPBU)</span>
+            </div>
+
+            <div class="bbm-table-card">
+              <div class="table-responsive">
+                <table class="bbm-items-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 44px;" class="tc">No</th>
+                      <th style="width: 190px;">Pelaku BBM (Pegawai)</th>
+                      <th style="width: 110px;">Jenis Kendaraan</th>
+                      <th style="width: 150px;">Nopol</th>
+                      <th style="width: 130px;">Tanggal Struk</th>
+                      <th style="width: 140px;">Jenis BBM</th>
+                      <th style="width: 80px;" class="tr">Liter</th>
+                      <th style="width: 150px;" class="tr">Jumlah (Rp)</th>
+                      <th style="width: 48px;" class="tc">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bbm_items_body">
+                    <!-- Populated by JS -->
+                  </tbody>
+                </table>
+              </div>
+              <div class="bbm-table-footer">
+                <button type="button" id="btnBbmAddItemRow" class="btn btn-secondary btn-sm" onclick="addBbmItemRow()">
+                  <svg class="ico"><use href="#i-plus"></use></svg> Tambah Struk BBM
+                </button>
+              </div>
+            </div>
+
+            <!-- Summary Total Widget Modern -->
+            <div class="bbm-total-widget">
+              <div>
+                <div class="bbm-total-info-label">TOTAL BIAYA REIMBURSE BBM</div>
+                <div class="bbm-total-info-terbilang" id="bbm_grand_terbilang">"Nol Rupiah"</div>
+              </div>
+              <div class="bbm-total-info-amount font-mono" id="bbm_grand_total">
+                Rp 0
+              </div>
+            </div>
+
+            <!-- Pejabat Penandatangan Dokumen BBM: Diselaraskan dari Pengaturan (PPK, PPSPM, Bendahara, KTU) -->
+            <div class="bbm-pejabat-panel">
+              <div class="bbm-pejabat-head">
+                <div class="bbm-pejabat-head-left">
+                  <svg class="ico"><use href="#i-user"></use></svg>
+                  <strong class="bbm-pejabat-head-title">Pejabat Penandatangan Dokumen BBM</strong>
+                  <span class="badge badge-success">Otomatis dari Pengaturan</span>
+                </div>
+                <button type="button" class="btn btn-outline btn-xs" onclick="showTab('pengaturan')" title="Buka Tab Pengaturan untuk mengubah nama / NIP pejabat">
+                  <svg class="ico"><use href="#i-settings"></use></svg> Ubah di Pengaturan
+                </button>
+              </div>
+
+              <div class="bbm-pejabat-grid">
+                <div class="bbm-pejabat-card-item">
+                  <div class="bbm-pejabat-card-role">Pejabat Pembuat Komitmen (PPK)</div>
+                  <div class="bbm-pejabat-card-name" id="bbm_sync_ppk">Emanuel Pati Libak, S.Pd., M.T.</div>
+                  <div class="bbm-pejabat-card-nip" id="bbm_sync_ppk_nip">NIP. 197512072010121001</div>
+                </div>
+                <div class="bbm-pejabat-card-item">
+                  <div class="bbm-pejabat-card-role">Penguji SPP / PPSPM</div>
+                  <div class="bbm-pejabat-card-name" id="bbm_sync_ppspm">Mala Hayati Rahayu, S.E</div>
+                  <div class="bbm-pejabat-card-nip" id="bbm_sync_ppspm_nip">NIP. 198408012009122003</div>
+                </div>
+                <div class="bbm-pejabat-card-item">
+                  <div class="bbm-pejabat-card-role">Bendahara Pengeluaran</div>
+                  <div class="bbm-pejabat-card-name" id="bbm_sync_bendahara">Rahmat H</div>
+                  <div class="bbm-pejabat-card-nip" id="bbm_sync_bendahara_nip">NIP. 198004022014081001</div>
+                </div>
+                <div class="bbm-pejabat-card-item">
+                  <div class="bbm-pejabat-card-role">Kasubbag Tata Usaha (KTU)</div>
+                  <div class="bbm-pejabat-card-name" id="bbm_sync_ktu">Ahmad Jayadi, S.Hum., MT.</div>
+                  <div class="bbm-pejabat-card-nip" id="bbm_sync_ktu_nip">NIP. 198702182010121003</div>
+                </div>
+              </div>
+
+              <!-- Input tersembunyi untuk kompatibilitas sistem -->
+              <input type="hidden" id="bbm_ppkNama" value="Emanuel Pati Libak, S.Pd., M.T.">
+              <input type="hidden" id="bbm_ppkNip" value="197512072010121001">
+              <input type="hidden" id="bbm_ppspmNama" value="Mala Hayati Rahayu, S.E">
+              <input type="hidden" id="bbm_ppspmNip" value="198408012009122003">
+              <input type="hidden" id="bbm_bendaharaNama" value="Rahmat H">
+              <input type="hidden" id="bbm_bendaharaNip" value="198004022014081001">
+              <input type="hidden" id="bbm_kasubbagTuNama" value="Ahmad Jayadi, S.Hum., MT.">
+              <input type="hidden" id="bbm_kasubbagTuNip" value="198702182010121003">
+            </div>
+
+            <!-- Tombol Aksi Bawah Form -->
+            <div class="bbm-form-actions">
+              <button type="button" class="btn btn-secondary" onclick="loadBbmSampleData()">
+                <svg class="ico"><use href="#i-refresh"></use></svg> Muat Contoh Struk
+              </button>
+              <button type="button" class="btn btn-outline" onclick="resetBbmForm()">
+                <svg class="ico"><use href="#i-plus"></use></svg> Reset Form
+              </button>
+              <button type="button" class="btn btn-success" onclick="saveCurrentBbmRecord()">
+                <svg class="ico"><use href="#i-check"></use></svg> Simpan Pengajuan
+              </button>
+              <button type="button" class="btn btn-primary" onclick="switchBbmTabSubView('docs')">
+                <svg class="ico"><use href="#i-file-lines"></use></svg> Pratinjau Dokumen
+              </button>            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 3: ARSIP RIWAYAT BBM -->
+      <div id="bbm_sub_history" class="bbm-sub-view-pane" style="display: none;">
+        <div class="card">
+          <div class="card-head history-card-head bbm-history-head">
+            <div class="history-head-info">
+              <h2 class="card-title">
+                <svg class="ico"><use href="#i-clipboard"></use></svg>
+                <span>Arsip Riwayat, Pencairan &amp; Track Record BBM</span>
+              </h2>
+              <p class="card-sub">Berkas BBM terpisah (MAK 523121), tersinkronisasi dengan Berkas Perdin per Nomor SPT, terintegrasi Database Cloud &amp; Pencairan.</p>
+            </div>
+            <div class="history-head-actions bbm-history-head-actions">
+              <button type="button" id="btnBbmCloudSync" class="btn-tool btn-tool-cloud-sync" onclick="syncBbmFromCloud(false)" title="Tarik &amp; sinkronkan berkas BBM dengan Database Cloud PocketBase">
+                <svg class="ico"><use href="#i-refresh"></use></svg>
+                <span>Tarik / Sync Database</span>
+              </button>
+              <span class="history-autosave-badge" title="Setiap penyimpanan berkas BBM terintegrasi ke Database Cloud riwayat_bbm &amp; Daftar Pencairan">
+                <span class="history-status-dot"></span>
+                <span>Database &amp; Track Record Aktif</span>
+              </span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="bbmHistoryRoleNotice" class="history-role-banner banner-guest" style="display:none; margin-bottom: 14px;"></div>
+
+            <!-- Alert apabila ada data berkas bensin lokal yang belum masuk ke Database Cloud -->
+            <div id="bbmUnsyncedDbBanner" class="bbm-unsynced-banner" style="display: none;">
+              <div class="bbm-unsynced-msg">
+                <svg class="ico"><use href="#i-info"></use></svg>
+                <span id="bbmUnsyncedDbText">Terdapat berkas BBM lokal yang belum masuk ke Database Cloud.</span>
+              </div>
+              <button type="button" class="btn btn-primary btn-xs" onclick="pushUnsyncedBbmRecordsToCloud(true)">
+                <svg class="ico"><use href="#i-refresh"></use></svg>
+                <span>Kirim ke Database Cloud</span>
+              </button>
+            </div>
+
+            <!-- Ringkasan Nominal Pencairan BBM -->
+            <div class="bbm-hist-summary-grid">
+              <div class="bbm-hist-sum-card">
+                <span class="bbm-hist-sum-lbl">Total Berkas BBM Masuk Pencairan</span>
+                <strong class="bbm-hist-sum-val" id="bbmHistSummaryMasuk">Rp 0</strong>
+              </div>
+              <div class="bbm-hist-sum-card is-diproses">
+                <span class="bbm-hist-sum-lbl">Sedang Diproses ke Satker</span>
+                <strong class="bbm-hist-sum-val" id="bbmHistSummaryDiproses">Rp 0</strong>
+              </div>
+              <div class="bbm-hist-sum-card is-dicairkan">
+                <span class="bbm-hist-sum-lbl">Sudah Dicairkan (SP2D)</span>
+                <strong class="bbm-hist-sum-val" id="bbmHistSummaryDicairkan">Rp 0</strong>
+              </div>
+            </div>
+
+            <!-- Filter Pill Pencairan BBM -->
+            <div class="bbm-hist-filter-row">
+              <button type="button" class="btn-filter-pill bbm-hist-filter-pill active" data-filter="all" onclick="setBbmHistoryFilter('all')">Semua (<span id="bbmFilterCountAll">0</span>)</button>
+              <button type="button" class="btn-filter-pill bbm-hist-filter-pill filter-pill-bbm" data-filter="pencairan" onclick="setBbmHistoryFilter('pencairan')">Masuk Pencairan (<span id="bbmFilterCountPencairan">0</span>)</button>
+              <button type="button" class="btn-filter-pill bbm-hist-filter-pill" data-filter="dinas" onclick="setBbmHistoryFilter('dinas')">KDO Dinas (<span id="bbmFilterCountDinas">0</span>)</button>
+              <button type="button" class="btn-filter-pill bbm-hist-filter-pill" data-filter="perorangan" onclick="setBbmHistoryFilter('perorangan')">Perorangan ≤ 30 Nov (<span id="bbmFilterCountPerorangan">0</span>)</button>
+              <button type="button" class="btn-filter-pill bbm-hist-filter-pill filter-pill-diproses" data-filter="diproses" onclick="setBbmHistoryFilter('diproses')">Diproses Satker (<span id="bbmFilterCountDiproses">0</span>)</button>
+              <button type="button" class="btn-filter-pill bbm-hist-filter-pill filter-pill-dicairkan" data-filter="dicairkan" onclick="setBbmHistoryFilter('dicairkan')">Sudah Dicairkan (<span id="bbmFilterCountDicairkan">0</span>)</button>
+              <button type="button" class="btn-filter-pill bbm-hist-filter-pill" data-filter="non_pencairan" onclick="setBbmHistoryFilter('non_pencairan')">Non-Pencairan ≥ 1 Des (<span id="bbmFilterCountNonPencairan">0</span>)</button>
+            </div>
+            
+            <div class="history-toolbar bbm-history-toolbar">
+              <div class="history-search-wrap" id="bbmSearchWrap">
+                <svg class="ico search-ico"><use href="#i-search"></use></svg>
+                <input type="text" id="bbmHistorySearch" placeholder="Cari nomor SPT, nama pelaksana bukti BBM, atau agenda..." oninput="onBbmSearchInput(this.value)">
+                <button type="button" class="history-search-clear" onclick="clearBbmHistorySearch()" title="Bersihkan pencarian">×</button>
+              </div>
+              <div class="history-stats">
+                <span id="bbmHistoryTotalCount" class="badge">0 Berkas BBM</span>
+              </div>
+            </div>
+
+            <div id="bbm_history_tbody" class="history-list-container bbm-history-card-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 2: PRATINJAU & CETAK DOKUMEN -->
+      <div id="bbm_sub_docs" class="bbm-sub-view-pane" style="display: none;">
+        <!-- Top Toolbar Cetak & Filter Dokumen -->
+        <div class="bbm-preview-toolbar bbm-doc-toolbar no-print">
+          <div class="bbm-doc-nav-pills">
+            <button type="button" class="bbm-doc-nav-pill active" data-filter="all" onclick="setBbmDocFilter('all')">
+              Semua Dokumen (3 Lembar)
+            </button>
+            <button type="button" class="bbm-doc-nav-pill" data-filter="checklist" onclick="setBbmDocFilter('checklist')">
+              1. Lembar Kendali
+            </button>
+            <button type="button" class="bbm-doc-nav-pill" data-filter="kuitansi" onclick="setBbmDocFilter('kuitansi')">
+              2. Kuitansi BBM
+            </button>
+            <button type="button" class="bbm-doc-nav-pill" data-filter="rincian" onclick="setBbmDocFilter('rincian')">
+              3. Rincian
+            </button>
+          </div>
+          <div class="bbm-doc-actions">
+            <div class="bbm-doc-month-control">
+              <label class="bbm-doc-month-label" for="bbm_bulanPengerjaanDoc">Bulan Berkas</label>
+              <select id="bbm_bulanPengerjaanDoc" class="form-control bbm-doc-month-select" onchange="onBbmBulanPengerjaanChange(this.value, 'bbm_bulanPengerjaanDoc')">
+                <option value="1">Januari</option>
+                <option value="2">Februari</option>
+                <option value="3">Maret</option>
+                <option value="4">April</option>
+                <option value="5">Mei</option>
+                <option value="6">Juni</option>
+                <option value="7">Juli</option>
+                <option value="8">Agustus</option>
+                <option value="9">September</option>
+                <option value="10">Oktober</option>
+                <option value="11">November</option>
+                <option value="12">Desember</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-outline" onclick="downloadBbmExcelCurrent()" title="Ekspor 4 Sheet Excel (.xlsx) plek ketiplek template">
+              <svg class="ico"><use href="#i-file"></use></svg> Unduh Excel (.xlsx)
+            </button>
+            <button type="button" class="btn btn-success" onclick="printBbmActiveDocument()">
+              <svg class="ico"><use href="#i-print"></use></svg> Cetak Dokumen (PDF)
+            </button>
+          </div>
+        </div>
+
+        <!-- Render Target untuk 3 Dokumen Cetak -->
+        <div id="bbm_document_render_target" class="bbm-doc-render-area">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    

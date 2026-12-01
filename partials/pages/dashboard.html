@@ -1,0 +1,390 @@
+
+
+      <!-- 1. DASHBOARD HERO BANNER (GREETING & QUICK ACTIONS) -->
+      <div class="dash-hero-card no-print">
+        <div class="dash-hero-left">
+          <div class="dash-hero-badge">
+            <span class="dash-pulse-dot"></span>
+            <span>PORTAL RESMI &bull; BIRO KOMUNIKASI PUBLIK TA 2026</span>
+          </div>
+          <div class="dash-greeting-row">
+            <h2 class="dash-greeting-title">
+              <span id="dashGreetingTime">Selamat Datang</span>, 
+              <span id="dashUserName" class="dash-user-highlight">Pengguna</span>
+            </h2>
+            <span class="dash-role-pill role-badge-default" id="dashUserRolePill">
+              <svg class="ico"><use href="#i-check"></use></svg>
+              <span id="dashUserRoleText">Belum Masuk</span>
+            </span>
+          </div>
+          <p class="dash-hero-subtitle">
+            Pusat kendali terpadu penyusunan Surat Tugas, perhitungan otomatis SBM 2026, pertanggungjawaban BBM Kendaraan Dinas, serta penerbitan berkas resmi perjalanan dinas Kementerian PKP RI.
+          </p>
+          <div class="dash-hero-actions">
+            <button type="button" class="btn-dash-action btn-dash-primary" onclick="showTab('input')" title="Mulai buat berkas perjalanan dinas baru">
+              <svg class="ico"><use href="#i-plus"></use></svg>
+              <span>+ Buat Perjalanan Baru</span>
+            </button>
+            <button type="button" class="btn-dash-action btn-dash-bbm" onclick="showTab('bbm')" title="Kelola struk &amp; berkas reimburse BBM dinas">
+              <svg class="ico"><use href="#i-fuel"></use></svg>
+              <span>+ Reimburse BBM Struk</span>
+            </button>
+            <button type="button" class="btn-dash-action btn-dash-secondary" onclick="showTab('riwayat')" title="Buka arsip dan riwayat berkas">
+              <svg class="ico"><use href="#i-clipboard"></use></svg>
+              <span>Riwayat &amp; Arsip</span>
+            </button>
+            <button type="button" class="btn-dash-action btn-dash-outline" onclick="showTab('sbm')" title="Cek standar biaya masukan PMK 2026">
+              <svg class="ico"><use href="#i-wallet"></use></svg>
+              <span>Kamus SBM 2026</span>
+            </button>
+            <button type="button" class="btn-dash-action btn-dash-secondary btn-hero-simulasi" onclick="showTab('simulasi')" style="display:none;" title="Simulasi perhitungan biaya">
+              <svg class="ico"><use href="#i-sliders"></use></svg>
+              <span>Simulasi Biaya</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive 3D Vector & Ambient Illustration -->
+        <div class="dash-hero-visual no-print" aria-hidden="true">
+          <!-- Floating Glass Chip Top -->
+          <div class="hero-glass-chip chip-top">
+            <span class="chip-icon">⚡</span>
+            <div class="chip-text">
+              <strong>Otomasi SBM 2026</strong>
+              <small>38 Provinsi Terintegrasi</small>
+            </div>
+          </div>
+
+          <!-- Central Animated Vector SVG -->
+          <div class="hero-vector-art">
+            <svg class="hero-svg-main" viewBox="0 0 320 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="orbitGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85"/>
+                  <stop offset="100%" stop-color="#2563eb" stop-opacity="0.1"/>
+                </linearGradient>
+                <linearGradient id="orbitGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#34d399" stop-opacity="0.85"/>
+                  <stop offset="100%" stop-color="#0284c7" stop-opacity="0.1"/>
+                </linearGradient>
+                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fde047"/>
+                  <stop offset="50%" stop-color="#eab308"/>
+                  <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+                <linearGradient id="docGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05"/>
+                </linearGradient>
+                <linearGradient id="docGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.3"/>
+                  <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.15"/>
+                </linearGradient>
+                <filter id="glowEffect" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="6" result="blur"/>
+                  <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                </filter>
+                <filter id="glowAmbient" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="16" result="blurAmb"/>
+                  <feComposite in="SourceGraphic" in2="blurAmb" operator="over"/>
+                </filter>
+              </defs>
+
+              <!-- Ambient Glow Spheres in Background -->
+              <circle cx="160" cy="130" r="70" fill="#2563eb" opacity="0.3" filter="url(#glowAmbient)"/>
+              <circle cx="195" cy="105" r="45" fill="#38bdf8" opacity="0.25" filter="url(#glowAmbient)"/>
+
+              <!-- Outer Rotating Orbit Ring -->
+              <g class="anim-spin-slow">
+                <ellipse cx="160" cy="130" rx="128" ry="58" stroke="url(#orbitGrad1)" stroke-width="2" stroke-dasharray="14 10" fill="none" opacity="0.7"/>
+                <circle cx="288" cy="130" r="5" fill="#38bdf8" filter="url(#glowEffect)"/>
+                <circle cx="32" cy="130" r="3.5" fill="#6ee7b7"/>
+              </g>
+
+              <!-- Inner Counter-Rotating Orbit Ring -->
+              <g class="anim-spin-reverse">
+                <ellipse cx="160" cy="130" rx="98" ry="92" stroke="url(#orbitGrad2)" stroke-width="1.8" stroke-dasharray="8 6" fill="none" opacity="0.65" transform="rotate(-28 160 130)"/>
+                <circle cx="160" cy="38" r="4.5" fill="#facc15" filter="url(#glowEffect)"/>
+                <circle cx="160" cy="222" r="4" fill="#38bdf8"/>
+              </g>
+
+              <!-- Central Document & Seal Group with Subtle Float -->
+              <g class="anim-float-center">
+                <!-- Back Document Slate (Tilted) -->
+                <rect x="106" y="62" width="108" height="138" rx="18" transform="rotate(-8 160 131)" fill="url(#docGrad2)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+                
+                <!-- Front Glass Document Slate -->
+                <rect x="110" y="58" width="108" height="138" rx="18" fill="url(#docGrad1)" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+                
+                <!-- Header Lines inside Document -->
+                <rect x="126" y="78" width="48" height="6" rx="3" fill="#38bdf8" opacity="0.95"/>
+                <rect x="126" y="92" width="76" height="4" rx="2" fill="#e2e8f0" opacity="0.6"/>
+                <rect x="126" y="102" width="62" height="4" rx="2" fill="#e2e8f0" opacity="0.45"/>
+                <rect x="126" y="112" width="70" height="4" rx="2" fill="#e2e8f0" opacity="0.45"/>
+
+                <!-- Golden Official Seal Medallion -->
+                <circle cx="164" cy="150" r="23" fill="url(#goldGrad)" filter="url(#glowEffect)" opacity="0.95"/>
+                <circle cx="164" cy="150" r="19" stroke="#78350f" stroke-width="1" stroke-dasharray="3 2" fill="none"/>
+                
+                <!-- Star in Seal -->
+                <polygon points="164,138 167.6,146.5 176.5,147 169.8,152.5 172,161 164,156.5 156,161 158.2,152.5 151.5,147 160.4,146.5" fill="#ffffff"/>
+
+                <!-- Perjadin Jet Plane Flying Upward Vector -->
+                <g class="anim-jet-fly">
+                  <path d="M220 86 L250 64 L245 78 L263 83 L258 89 L243 88 L233 101 L227 99 L232 90 Z" fill="#ffffff" filter="url(#glowEffect)"/>
+                  <path d="M217 90 C205 98 193 104 180 108" stroke="url(#orbitGrad1)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 3" opacity="0.85"/>
+                </g>
+              </g>
+
+              <!-- Sparkle Star Particle Accents -->
+              <circle cx="68" cy="88" r="2" fill="#38bdf8" class="anim-sparkle-1"/>
+              <circle cx="264" cy="178" r="2.5" fill="#facc15" class="anim-sparkle-2"/>
+              <circle cx="98" cy="198" r="1.5" fill="#34d399" class="anim-sparkle-3"/>
+              <circle cx="248" cy="46" r="2" fill="#ffffff" class="anim-sparkle-1"/>
+            </svg>
+          </div>
+
+          <!-- Floating Glass Chip Bottom -->
+          <div class="hero-glass-chip chip-bottom">
+            <span class="chip-icon">🛡️</span>
+            <div class="chip-text">
+              <strong>Terverifikasi Satker</strong>
+              <small>Monitoring Berkas Biro Komunikasi Publik</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. MONITORING REALISASI & STATUS BERKAS SATKER -->
+      <section class="dash-monitoring-section no-print" style="margin-bottom: 28px;">
+        <div class="dash-section-head">
+          <div>
+            <h3 class="dash-section-title">Monitoring Realisasi &amp; Status Berkas Satker</h3>
+            <p class="dash-section-sub">Pemantauan status pengujian berkas dan realisasi pencairan anggaran secara real-time.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="showTab('riwayat')" title="Buka riwayat arsip lengkap">
+            <svg class="ico"><use href="#i-clipboard"></use></svg>
+            <span>Riwayat Berkas &rarr;</span>
+          </button>
+        </div>
+
+        <!-- ROW 1: 3 KARTU METRIK -->
+        <div class="dashboard-kpi-grid dashboard-kpi-grid-3" id="viewerKpiSection">
+          <!-- Card 1: Berkas Diproses -->
+          <div class="kpi-card kpi-card-processing" onclick="showTab('riwayat'); setTripStatusFilter('diproses');" style="cursor:pointer;" title="Klik untuk melihat berkas yang sedang diproses">
+            <div class="kpi-icon-wrap">
+              <svg class="ico"><use href="#i-clipboard"></use></svg>
+            </div>
+            <div class="kpi-content">
+              <span class="kpi-label">Berkas Diproses ke Satker</span>
+              <div class="kpi-value-row">
+                <strong class="kpi-number" id="kpiCountDiproses">0</strong>
+                <span class="kpi-unit">Berkas</span>
+              </div>
+              <p class="kpi-hint">Sedang verifikasi administrasi &amp; pengujian Satker</p>
+            </div>
+          </div>
+
+          <!-- Card 2: Berkas Dicairkan -->
+          <div class="kpi-card kpi-card-disbursed" onclick="showTab('riwayat'); setTripStatusFilter('dicairkan');" style="cursor:pointer;" title="Klik untuk melihat berkas yang sudah dicairkan">
+            <div class="kpi-icon-wrap">
+              <svg class="ico"><use href="#i-wallet"></use></svg>
+            </div>
+            <div class="kpi-content">
+              <span class="kpi-label">Berkas Selesai / Dicairkan</span>
+              <div class="kpi-value-row">
+                <strong class="kpi-number" id="kpiCountDicairkan">0</strong>
+                <span class="kpi-unit">Berkas</span>
+              </div>
+              <p class="kpi-hint" id="kpiNominalDicairkan">Dana LS &amp; BBM Dibayarkan: Rp 0</p>
+            </div>
+          </div>
+
+          <!-- Card 3: Total Berkas -->
+          <div class="kpi-card kpi-card-total" onclick="showTab('riwayat'); setTripStatusFilter('all');" style="cursor:pointer;" title="Klik untuk melihat seluruh riwayat berkas Perdin &amp; BBM">
+            <div class="kpi-icon-wrap">
+              <svg class="ico"><use href="#i-file-lines"></use></svg>
+            </div>
+            <div class="kpi-content">
+              <span class="kpi-label">Total Berkas Pencairan</span>
+              <div class="kpi-value-row">
+                <strong class="kpi-number" id="kpiCountTotal">0</strong>
+                <span class="kpi-unit">Tercatat</span>
+              </div>
+              <p class="kpi-hint">Berkas Perdin &amp; BBM (Cloud Real-Time)</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ROW 2: PROGRESS REALISASI DANA -->
+        <div class="dash-progress-grid">
+          <!-- Card Progres Realisasi Satker -->
+          <div class="card dashboard-progress-card">
+            <div class="card-head">
+              <span class="card-ico"><svg class="ico"><use href="#i-chart"></use></svg></span>
+              <div class="card-heading">
+                <h3 class="card-title">Realisasi &amp; Status Progres Berkas Satker</h3>
+                <p class="card-sub">Persentase berkas yang telah tuntas dicairkan bendahara dibandingkan berkas dalam proses.</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="dashboard-progress-stats">
+                <div class="progress-bar-wrap">
+                  <div class="dashboard-progress-fill" id="dashboardProgressFill" style="width: 0%;"></div>
+                </div>
+                <div class="progress-labels-row">
+                  <span class="progress-detail-text" id="dashboardProgressText">0 dari 0 Berkas Dicairkan</span>
+                  <strong class="dashboard-progress-pct" id="dashboardProgressPct">0% Tuntas</strong>
+                </div>
+                <div class="progress-breakdown-row">
+                  <span class="breakdown-pill pill-ls"><span class="dot dot-ls"></span> <span id="dashPillLS">LS: Berkas Diproses</span></span>
+                  <span class="breakdown-pill pill-bbm"><span class="dot dot-bbm"></span> <span id="dashPillBBM">BBM: Struk SPBU</span></span>
+                  <span class="breakdown-pill pill-kkp"><span class="dot dot-kkp"></span> <span id="dashPillKKP">KKP: Non-Tunai</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 4. EKSPLORASI FITUR UTAMA PERDINKU (FEATURE HUB CARDS) -->
+      <section class="dash-features-section no-print">
+        <div class="dash-section-head">
+          <div>
+            <h3 class="dash-section-title">Modul &amp; Fitur Unggulan PerdinKu</h3>
+            <p class="dash-section-sub">Akses cepat seluruh modul operasional administrasi perjalanan dinas &amp; pencairan anggaran.</p>
+          </div>
+        </div>
+
+        <div class="dash-features-grid">
+          <!-- Card 1: Input Perjalanan -->
+          <div class="dash-feat-card" onclick="showTab('input')" title="Buka Formulir Input Perjalanan Dinas">
+            <div class="dash-feat-top">
+              <div class="dash-feat-icon icon-blue">
+                <svg class="ico"><use href="#i-edit"></use></svg>
+              </div>
+              <span class="dash-feat-tag">Formulir Utama</span>
+            </div>
+            <div class="dash-feat-body">
+              <h4>Input Usulan Perjadin</h4>
+              <p>Penyusunan Surat Tugas, Uang Harian SBM 2026 otomatis (Full / 60% / Riil), fasilitas hotel bintang/non-bintang, tiket pesawat, dan DPR.</p>
+            </div>
+            <div class="dash-feat-bottom">
+              <span>Buka Formulir Input</span>
+              <svg class="ico" style="width:14px;height:14px;"><use href="#i-arrow-right"></use></svg>
+            </div>
+          </div>
+
+          <!-- Card 2: Reimburse BBM -->
+          <div class="dash-feat-card" onclick="showTab('bbm')" title="Buka Modul Reimburse BBM Kendaraan Dinas">
+            <div class="dash-feat-top">
+              <div class="dash-feat-icon icon-amber">
+                <svg class="ico"><use href="#i-fuel"></use></svg>
+              </div>
+              <span class="dash-feat-tag">MAK 523121</span>
+            </div>
+            <div class="dash-feat-body">
+              <h4>Reimburse BBM Struk SPBU</h4>
+              <p>Pertanggungjawaban BBM resmi KDO dinas dan penugasan perorangan sebelum 1 Des 2026. Cetak Lembar Kendali, Kuitansi, &amp; Rincian S-46.</p>
+            </div>
+            <div class="dash-feat-bottom">
+              <span>Kelola Berkas BBM</span>
+              <svg class="ico" style="width:14px;height:14px;"><use href="#i-arrow-right"></use></svg>
+            </div>
+          </div>
+
+          <!-- Card 3: Riwayat Berkas -->
+          <div class="dash-feat-card" onclick="showTab('riwayat')" title="Buka Arsip &amp; Riwayat Perjalanan">
+            <div class="dash-feat-top">
+              <div class="dash-feat-icon icon-emerald">
+                <svg class="ico"><use href="#i-clipboard"></use></svg>
+              </div>
+              <span class="dash-feat-tag">Monitoring Satker</span>
+            </div>
+            <div class="dash-feat-body">
+              <h4>Riwayat &amp; Status Satker</h4>
+              <p>Pantau progres pengajuan berkas ke Satker, verifikasi administrasi hingga pencairan dana bendahara, riwayat revisi, dan restore draft.</p>
+            </div>
+            <div class="dash-feat-bottom">
+              <span>Pantau Berkas</span>
+              <svg class="ico" style="width:14px;height:14px;"><use href="#i-arrow-right"></use></svg>
+            </div>
+          </div>
+
+          <!-- Card 4: Kamus SBM -->
+          <div class="dash-feat-card" onclick="showTab('sbm')" title="Buka Kamus Standar Biaya Masukan PMK 2026">
+            <div class="dash-feat-top">
+              <div class="dash-feat-icon icon-violet">
+                <svg class="ico"><use href="#i-wallet"></use></svg>
+              </div>
+              <span class="dash-feat-tag">PMK SBM 2026</span>
+            </div>
+            <div class="dash-feat-body">
+              <h4>Kamus Tarif SBM 2026</h4>
+              <p>Standar Biaya Masukan PMK 2026: tarif Uang Harian biasa/diklat, batas atas penginapan pejabat &amp; staf, serta taksi di 38 provinsi seluruh Indonesia.</p>
+            </div>
+            <div class="dash-feat-bottom">
+              <span>Cek Tarif SBM</span>
+              <svg class="ico" style="width:14px;height:14px;"><use href="#i-arrow-right"></use></svg>
+            </div>
+          </div>
+
+          <!-- Card 5: Dokumen Cetak -->
+          <div class="dash-feat-card" onclick="showTab('nominatif')" title="Buka Pratinjau &amp; Pencetakan Dokumen Resmi">
+            <div class="dash-feat-top">
+              <div class="dash-feat-icon icon-rose">
+                <svg class="ico"><use href="#i-print"></use></svg>
+              </div>
+              <span class="dash-feat-tag">Format Kemenkeu</span>
+            </div>
+            <div class="dash-feat-body">
+              <h4>Cetak 6 Format Dokumen</h4>
+              <p>Cetak siap ttd: Daftar Nominatif, Kuitansi Perorangan, SPPD Depan &amp; Belakang, Lembar Kendali Perjadin, dan Daftar Pengeluaran Riil (DPR).</p>
+            </div>
+            <div class="dash-feat-bottom">
+              <span>Buka Menu Dokumen</span>
+              <svg class="ico" style="width:14px;height:14px;"><use href="#i-arrow-right"></use></svg>
+            </div>
+          </div>
+
+          <!-- Card 6: Ekspor Excel -->
+          <div class="dash-feat-card" onclick="showTab('riwayat');" title="Ekspor rekapitulasi data perjalanan dinas">
+            <div class="dash-feat-top">
+              <div class="dash-feat-icon icon-cyan">
+                <svg class="ico"><use href="#i-cloud"></use></svg>
+              </div>
+              <span class="dash-feat-tag">Database &amp; Backup</span>
+            </div>
+            <div class="dash-feat-body">
+              <h4>Ekspor Excel &amp; Cloud Sync</h4>
+              <p>Unduh rekapitulasi lengkap dalam format spreadsheet Excel resmi (.xlsx) siap arsip atau sinkronisasi dengan Cloud Database Supabase.</p>
+            </div>
+            <div class="dash-feat-bottom">
+              <span>Buka Ekspor Data</span>
+              <svg class="ico" style="width:14px;height:14px;"><use href="#i-arrow-right"></use></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. DAFTAR USULAN TERKINI (5 BERKAS TERAKHIR) -->
+      <section class="card dashboard-recent-card no-print">
+        <div class="card-head">
+          <span class="card-ico"><svg class="ico"><use href="#i-history"></use></svg></span>
+          <div class="card-heading">
+            <h3 class="card-title">Daftar Pengajuan Terkini</h3>
+            <p class="card-sub">5 usulan perjalanan dinas terakhir yang tercatat dalam sistem.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="showTab('riwayat')">
+            <span>Buka Riwayat Lengkap &rarr;</span>
+          </button>
+        </div>
+        <div class="card-body">
+          <div id="dashboardRecentList" class="dashboard-recent-table-wrap">
+            <!-- Rendered by renderTripHistory() -->
+          </div>
+        </div>
+      </section>
+    

@@ -18,6 +18,7 @@ let currentAuthUser = null; // { id, email, nama, role: 'admin' | 'viewer' }
 function setCurrentAuthUser(user) {
   currentAuthUser = user;
   window.currentAuthUser = user;
+  window.dispatchEvent(new Event('perdinku:auth-user-changed'));
 }
 
 function getCurrentAuthUser() {

@@ -1,0 +1,38 @@
+
+      <div class="btn-row no-print">
+        <div class="btn-row-left">
+          <button class="btn btn-secondary" onclick="showTab('input')"><svg class="ico"><use href="#i-arrow-left"></use></svg>Kembali</button>
+        </div>
+        <div class="btn-row-right">
+          <button class="btn btn-primary" onclick="refreshDocument(this, 'renderSPPDPerorangan')"><svg class="ico"><use href="#i-refresh"></use></svg>Refresh</button>
+          <button class="btn btn-success" onclick="printSPPDPerorangan()"><svg class="ico"><use href="#i-print"></use></svg>Cetak SPPD</button>
+        </div>
+      </div>
+      <div class="card no-print">
+        <div class="card-head">
+          <span class="card-ico"><svg class="ico"><use href="#i-file"></use></svg></span>
+          <div class="card-heading">
+            <h2 class="card-title">Pilih Pegawai untuk SPPD</h2>
+            <p class="card-sub">Dokumen SPPD dicetak per pegawai</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-grid form-grid-emp-spd">
+            <div class="form-group">
+              <label for="sppdPegawai">Pegawai</label>
+              <select id="sppdPegawai" onchange="onSPPDEmployeeChange()">
+                <option value="">-- Pilih Pegawai --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sppdNoSPD">No. SPD Perorangan <span class="req-star" title="Wajib diisi">*</span></label>
+              <div class="spd-prefix-wrap">
+                <input type="text" id="sppdNoSPD" class="spd-number-input" placeholder="001" oninput="saveSPPDNo()">
+                <span class="spd-suffix-label" id="sppdNoSPDSuffix">/SPD/Birkom/10/2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="sppdOut"></div>
+    

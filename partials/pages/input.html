@@ -1,0 +1,388 @@
+
+
+      <section class="flow-hero">
+        <div class="flow-hero-text">
+          <span class="flow-kicker">Formulir perjalanan dinas</span>
+          <h2>Susun data perjalanan, lalu cetak dokumen.</h2>
+          <p>Perhitungan mengikuti tarif SBM dan seluruh keluaran otomatis siap cetak.</p>
+        </div>
+        <ol class="flow-steps">
+          <li class="on"><span>1</span>Data</li>
+          <li class="on"><span>2</span>Pegawai</li>
+          <li class="on"><span>3</span>Dokumen</li>
+        </ol>
+      </section>
+
+      <div id="activeRevisionBanner" class="active-revision-banner no-print" style="display:none;"></div>
+
+      <!-- Info Perjalanan -->
+      <section class="card">
+        <div class="card-head">
+          <span class="card-ico"><svg class="ico"><use href="#i-edit"></use></svg></span>
+          <div class="card-heading">
+            <h2 class="card-title">Informasi Perjalanan Dinas</h2>
+            <p class="card-sub">Nomor surat tugas, SPD, rute, dan agenda kegiatan</p>
+          </div>
+          <span class="card-badge">Langkah 1</span>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="form-group" data-field="noST">
+              <label for="noSTNum">Nomor Surat Tugas (ST) <span class="req-star">*</span></label>
+              <div class="field-control st-prefix-wrap">
+                <input type="text" id="noSTNum" class="st-number-input" placeholder="375" oninput="syncNoSTFromInputs()" autocomplete="off">
+                <div class="st-suffix-dropdown-wrap">
+                  <select id="noSTSuffix" class="st-suffix-select" onchange="onStSuffixSelectChange()" title="Pilih format akhiran Nomor Surat Tugas">
+                    <option value="/ST/Sj.07/2026">/ST/Sj.07/2026</option>
+                    <option value="/ST/Sj/2026">/ST/Sj/2026</option>
+                  </select>
+                </div>
+                <input type="hidden" id="noST" value="">
+              </div>
+              <span class="field-error-msg">Nomor Surat Tugas wajib diisi</span>
+            </div>
+            <div class="form-group" data-field="tglST">
+              <label for="tglST">Tanggal Surat Tugas <span class="req-star">*</span></label>
+              <div class="field-control is-date">
+                <input type="date" id="tglST" onchange="syncTglSPD(); if (typeof updateStSuffixOptions === 'function') { updateStSuffixOptions(); syncNoSTFromInputs(); }">
+                <span class="field-inner-icon" title="Wajib diisi">!</span>
+              </div>
+              <span class="field-error-msg">Tanggal Surat Tugas wajib diisi</span>
+            </div>
+            <div class="form-group" data-field="tglSPD">
+              <label for="tglSPD">Tanggal SPD <span class="req-star" title="Wajib diisi">*</span></label>
+              <div class="field-control is-date">
+                <input type="date" id="tglSPD">
+                <span class="field-inner-icon" title="Wajib diisi">!</span>
+              </div>
+              <span class="field-error-msg">Tanggal SPD wajib diisi</span>
+            </div>
+            <div class="form-group" data-field="tglBerangkat">
+              <label for="tglBerangkat">Tanggal Berangkat <span class="req-star" title="Wajib diisi">*</span></label>
+              <div class="field-control is-date">
+                <input type="date" id="tglBerangkat" onchange="hitungLama()">
+                <span class="field-inner-icon" title="Wajib diisi">!</span>
+              </div>
+              <span class="field-error-msg">Tanggal Berangkat wajib diisi</span>
+            </div>
+            <div class="form-group" data-field="tglKembali">
+              <label for="tglKembali">Tanggal Kembali <span class="req-star" title="Wajib diisi">*</span></label>
+              <div class="field-control is-date">
+                <input type="date" id="tglKembali" onchange="hitungLama()">
+                <span class="field-inner-icon" title="Wajib diisi">!</span>
+              </div>
+              <span class="field-error-msg">Tanggal Kembali wajib diisi</span>
+            </div>
+            <div class="form-group">
+              <label for="lamaTugas">Lama Tugas</label>
+              <input type="text" id="lamaTugas" class="is-readonly" readonly placeholder="Otomatis dihitung">
+            </div>
+            <div class="form-group" data-field="provinsiTujuan" id="mainProvinsiGroup">
+              <label for="provinsiTujuan">Provinsi Tujuan <span class="req-star" title="Wajib diisi">*</span></label>
+              <div class="field-control is-select">
+                <select id="provinsiTujuan" onchange="changeProvince()">
+                  <option value="">-- Pilih Provinsi --</option>
+                </select>
+                <span class="field-inner-icon" title="Wajib diisi">!</span>
+              </div>
+              <span class="field-error-msg">Provinsi Tujuan wajib dipilih</span>
+            </div>
+            <div class="form-group" data-field="kotaTujuan">
+              <label for="kotaTujuan">Kota / Kabupaten Tujuan Spesifik <span class="req-star" title="Wajib diisi">*</span></label>
+              <div class="field-control">
+                <input type="text" id="kotaTujuan" placeholder="Contoh: Kab. Subang, Jawa Barat" oninput="onKotaTujuanChange()" onchange="onKotaTujuanChange()" list="listKotaTujuan">
+                <span class="field-inner-icon" title="Wajib diisi">!</span>
+              </div>
+              <span class="field-error-msg">Kota/Kabupaten tujuan wajib diisi</span>
+              <datalist id="listKotaTujuan">
+                <option value="Kota Bekasi, Jawa Barat">Kota Bekasi (Rp 256.000 x 2 = Rp 512.000 PP)</option>
+                <option value="Kab. Bekasi, Jawa Barat">Kab. Bekasi (Rp 256.000 x 2 = Rp 512.000 PP)</option>
+                <option value="Kota Bogor, Jawa Barat">Kota Bogor (Rp 270.000 x 2 = Rp 540.000 PP)</option>
+                <option value="Kab. Bogor, Jawa Barat">Kab. Bogor (Rp 270.000 x 2 = Rp 540.000 PP)</option>
+                <option value="Kota Depok, Jawa Barat">Kota Depok (Rp 248.000 x 2 = Rp 496.000 PP)</option>
+                <option value="Kota Tangerang, Banten">Kota Tangerang (Rp 258.000 x 2 = Rp 516.000 PP)</option>
+                <option value="Kota Tangerang Selatan, Banten">Kota Tangerang Selatan (Rp 258.000 x 2 = Rp 516.000 PP)</option>
+                <option value="Kab. Tangerang, Banten">Kab. Tangerang (Rp 279.000 x 2 = Rp 558.000 PP)</option>
+                <option value="Kab. Kepulauan Seribu">Kab. Kepulauan Seribu (UH Rp 210.000 &amp; Transport Rp 772.000 PP)</option>
+                <option value="Kepulauan Seribu, DKI Jakarta">Kepulauan Seribu (UH Rp 210.000 &amp; Transport Rp 772.000 PP)</option>
+              </datalist>
+            </div>
+            <div class="form-group full" style="margin-top:-4px; margin-bottom:4px;">
+              <label class="opt-check-inline opt-check-multiprov">
+                <input type="checkbox" id="cbMultiProvinsi" onchange="toggleMultiProvinsi()">
+                <span>Perjalanan ke 2 Provinsi Berbeda (Multi-Provinsi dalam satu ST)</span>
+              </label>
+            </div>
+
+            <div id="multiProvSection" class="multi-prov-card form-group full" style="display:none;">
+              <div class="multi-prov-header">
+                <strong>Pengaturan 2 Provinsi Tujuan</strong>
+                <span class="multi-prov-desc">Tentukan provinsi dan pembagian hari masing-masing (Total hari perjalanan: <span id="multiProvTotalLama" style="font-weight:700;">1 Hari</span>)</span>
+              </div>
+              <div class="multi-prov-grid">
+                <div class="multi-prov-col">
+                  <div class="form-group" data-field="provinsiTujuan1">
+                    <label for="provinsiTujuan1">Provinsi Tujuan 1 <span class="req-star">*</span></label>
+                    <div class="field-control is-select">
+                      <select id="provinsiTujuan1" onchange="onMultiProvChange(1)">
+                        <option value="">-- Pilih Provinsi 1 --</option>
+                      </select>
+                      <span class="field-inner-icon" title="Wajib diisi">!</span>
+                    </div>
+                    <span class="field-error-msg">Provinsi Tujuan 1 wajib dipilih</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="hariProvinsi1">Lama Hari di Provinsi 1</label>
+                    <input type="number" id="hariProvinsi1" min="1" step="1" value="1" oninput="onMultiProvDaysChange(1)">
+                  </div>
+                </div>
+
+                <div class="multi-prov-col">
+                  <div class="form-group" data-field="provinsiTujuan2">
+                    <label for="provinsiTujuan2">Provinsi Tujuan 2 <span class="req-star">*</span></label>
+                    <div class="field-control is-select">
+                      <select id="provinsiTujuan2" onchange="onMultiProvChange(2)">
+                        <option value="">-- Pilih Provinsi 2 --</option>
+                      </select>
+                      <span class="field-inner-icon" title="Wajib diisi">!</span>
+                    </div>
+                    <span class="field-error-msg">Provinsi Tujuan 2 wajib dipilih</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="hariProvinsi2">Lama Hari di Provinsi 2</label>
+                    <input type="number" id="hariProvinsi2" min="1" step="1" value="1" oninput="onMultiProvDaysChange(2)">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-group full" data-field="agenda">
+              <label for="agenda">Agenda / Maksud Perjalanan Dinas <span class="req-star" title="Wajib diisi">*</span></label>
+              <div class="field-control is-textarea">
+                <textarea id="agenda" placeholder="Contoh: Dalam rangka dokumentasi dan publikasi kegiatan Menteri PKP menghadiri Sosialisasi KUR Bank BRI..."></textarea>
+                <span class="field-inner-icon" title="Wajib diisi">!</span>
+              </div>
+              <span class="field-error-msg">Agenda perjalanan dinas wajib diisi</span>
+            </div>
+            <div class="form-group" data-field="kodeKegiatan">
+              <label for="kodeKegiatan">Kode Kegiatan <span class="req-star">*</span></label>
+              <div class="field-control">
+                <input type="text" id="kodeKegiatan" value="146.01.WA">
+                <span class="field-inner-icon" title="Wajib diisi">!</span>
+              </div>
+              <span class="field-error-msg">Kode kegiatan wajib diisi</span>
+            </div>
+            <div class="form-group" data-field="kodeSubKegiatan">
+              <label for="kodeSubKegiatan">Kode Sub Kegiatan <span class="req-star">*</span></label>
+              <div class="field-control">
+                <input type="text" id="kodeSubKegiatan" value="7665.EBA.959.100.A">
+                <span class="field-inner-icon" title="Wajib diisi">!</span>
+              </div>
+              <span class="field-error-msg">Kode sub kegiatan wajib diisi</span>
+            </div>
+            <div class="form-group" data-field="mak">
+              <label for="mak">MAK <span class="req-star">*</span></label>
+              <div class="field-control">
+                <input type="text" id="mak" value="524111" list="makList" oninput="if(document.getElementById('lk_jenisPerjalanan')) document.getElementById('lk_jenisPerjalanan').dataset.userEdited=''; syncJenisPerjalananFromMak(); if(typeof renderLembarKendali==='function')renderLembarKendali();">
+                <span class="field-inner-icon" title="Wajib diisi">!</span>
+              </div>
+              <datalist id="makList">
+                <option value="524111">524111 (Dinas Luar Kota)</option>
+                <option value="524113">524113 (Dinas Dalam Kota)</option>
+                <option value="524114">524114 (Rapat Dalam Kota)</option>
+                <option value="524119">524119 (Rapat Luar Kota)</option>
+              </datalist>
+              <span class="field-error-msg">MAK wajib diisi</span>
+              <!-- <small class="field-tip" id="makDescHint">Akun: Kegiatan di luar kota &rarr; Lembar Kendali: Luar Kota</small> -->
+            </div>
+            <div class="form-group" data-field="metodePembayaran">
+              <label for="metodePembayaran">Jenis Berkas / Pembayaran <span class="req-star">*</span></label>
+              <div class="field-control is-select">
+                <select id="metodePembayaran" onchange="onMetodePembayaranChange(this.value)">
+                  <option value="LS">LS (Pembayaran Langsung)</option>
+                  <option value="KKP">KKP (Kartu Kredit Pemerintah)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group full" data-field="cfg_kegiatan">
+              <label for="cfg_kegiatan">Output</label>
+              <div class="field-control">
+                <input type="text" id="cfg_kegiatan" value="Penyelenggaraan Kegiatan Protokoler Kementerian" placeholder="Contoh: Penyelenggaraan Kegiatan Protokoler Kementerian">
+              </div>
+            </div>
+          </div>
+
+          <!-- SBM Preview -->
+          <div id="sbmPreview" style="display:none">
+            <div class="sbm-head">
+              <span class="sbm-title"><svg class="ico"><use href="#i-chart"></use></svg>Tarif SBM Provinsi Terpilih</span>
+              <button type="button" class="btn-sbm-pmk" onclick="openPmkModal()" title="Cek Dokumen Resmi PMK SBM 2026">
+                <svg class="ico"><use href="#i-file-lines"></use></svg>
+                <span>Cek Dasar PMK</span>
+              </button>
+            </div>
+            <div class="sbm-preview">
+              <div class="sbm-row is-clickable" onclick="openPmkModal(15)" title="Klik untuk cek dasar tarif di PMK Hal 15 (Uang Harian)"><span class="sbm-label">Uang Harian↗</span><span class="sbm-val" id="sbm_uh">-</span></div>
+              <div class="sbm-row is-clickable" onclick="openPmkModal(15)" title="Klik untuk cek dasar tarif di PMK Hal 15 (Uang Harian Diklat)"><span class="sbm-label">Uang Harian Diklat ↗</span><span class="sbm-val" id="sbm_diklat">-</span></div>
+              <div class="sbm-row is-clickable" onclick="openPmkModal(20)" title="Klik untuk cek dasar tarif di PMK Hal 20 (Rapat Fullboard)"><span class="sbm-label">Uang Harian Fullboard ↗</span><span class="sbm-val" id="sbm_fullboard">-</span></div>
+              <div class="sbm-row is-clickable" onclick="openPmkModal(37)" title="Klik untuk cek dasar tarif di PMK Hal 37 (Makan Rapat)"><span class="sbm-label">Makan Rapat SBM ↗</span><span class="sbm-val" id="sbm_makan">-</span></div>
+              <div class="sbm-row is-clickable" onclick="openPmkModal(37)" title="Klik untuk cek dasar tarif di PMK Hal 37 (Snack Rapat)"><span class="sbm-label">Snack Rapat SBM ↗</span><span class="sbm-val" id="sbm_snack">-</span></div>
+              <div class="sbm-row is-clickable" onclick="openPmkModal(19)" title="Klik untuk cek dasar tarif di PMK Hal 19 (Penginapan Gol IV)"><span class="sbm-label">Penginapan Gol IV ↗</span><span class="sbm-val" id="sbm_h4">-</span></div>
+              <div class="sbm-row is-clickable" onclick="openPmkModal(19)" title="Klik untuk cek dasar tarif di PMK Hal 19 (Penginapan Gol III)"><span class="sbm-label">Penginapan Gol III ↗</span><span class="sbm-val" id="sbm_h3">-</span></div>
+              <div class="sbm-row is-clickable" onclick="openPmkModal(68)" title="Klik untuk cek dasar tarif di PMK Hal 68 (Transport Jakarta-Sekitar)"><span class="sbm-label">DPR Jakarta PP ↗</span><span class="sbm-val" id="sbm_jkt">-</span></div>
+              <div class="sbm-row is-clickable" onclick="openPmkModal(68)" title="Klik untuk cek dasar tarif di PMK Hal 68 (Sewa Kendaraan & Transport)"><span class="sbm-label">Taxi Lokal ↗</span><span class="sbm-val" id="sbm_taxi">-</span></div>
+              <div class="sbm-row is-clickable" onclick="openPmkModal(69)" title="Klik untuk cek dasar tarif di PMK Hal 69 (DPR Dalam Kota Rp 170.000)"><span class="sbm-label">DPR dibayarkan ↗</span><span class="sbm-val" id="sbm_dpr">-</span></div>
+              <div class="sbm-row is-clickable" onclick="openPmkModal(86)" title="Klik untuk cek dasar tarif di PMK Hal 86 (Tiket Pesawat PP)"><span class="sbm-label">Tiket Pesawat PP ↗</span><span class="sbm-val" id="sbm_tiket">-</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pilih Pegawai -->
+      <section class="card">
+        <div class="card-head">
+          <span class="card-ico"><svg class="ico"><use href="#i-user"></use></svg></span>
+          <div class="card-heading">
+            <h2 class="card-title">Pegawai yang Ditugaskan</h2>
+            <p class="card-sub">Cari nama, lalu klik untuk memilih atau melepas</p>
+          </div>
+          <span class="card-badge">Langkah 2</span>
+        </div>
+        <div class="card-body">
+          <div class="search-wrap">
+            <svg class="ico"><use href="#i-search"></use></svg>
+            <input type="text" class="emp-search-input" id="empSearch" placeholder="Cari nama atau jabatan pegawai..." oninput="filterEmployees()">
+          </div>
+          <div class="emp-list-box" id="empListBox"></div>
+
+          <div class="selected-head">
+            <span class="selected-label">Pegawai Terpilih <span class="req-star" title="Wajib pilih minimal 1 pegawai">*</span></span>
+            <span class="count-chip"><span id="countSelected">0</span></span>
+          </div>
+          <div class="selected-box" id="selectedBox">
+            <span class="empty-note">Belum ada pegawai dipilih</span>
+          </div>
+          <span class="field-error-msg emp-error-msg" id="empErrorMsg">Minimal pilih 1 pegawai yang ditugaskan</span>
+
+          <div class="trip-dates-block" id="tripDatesBlock" style="display:none">
+            <div class="selected-head">
+              <span class="selected-label">Tanggal Perjalanan per Pegawai</span>
+              <span class="trip-dates-hint-inline">Kosong = ikut tanggal global di atas</span>
+            </div>
+            <div class="trip-dates-list" id="tripDatesList"></div>
+            <div class="trip-dates-hint">Tanggal bisa berbeda antar pegawai dan bisa terputus (mis. 10–11 dst. lalu 16). Klik + Tanggal untuk menambah rentang.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Komponen Biaya (Disimpan di latar belakang untuk kompatibilitas sistem & perhitungan otomatis) -->
+      <div style="display:none !important;" aria-hidden="true">
+        <input type="checkbox" id="cbUH" checked onchange="toggleUHFields()">
+        <input type="checkbox" id="cbHotel" onchange="toggleHotelFields()">
+        <small id="noteJakartaDPR" style="display:none;"></small>
+        <input type="checkbox" id="cbDPR" style="display:none">
+        <input type="checkbox" id="cbTiket" style="display:none">
+        <input type="hidden" id="dprManual" value="0">
+        <div id="dprManualField" style="display:none"></div>
+        <div id="sbmWarnings" class="sbm-warnings" style="display:none"></div>
+        <div id="uhFields" class="uh-fields">
+          <select id="uhPersentase"><option value="1">100%</option><option value="0.6">60%</option></select>
+          <select id="jenisKegiatan" onchange="toggleKonsumsiFields()">
+            <option value="biasa">Perjalanan Dinas Biasa</option>
+            <option value="rapat">Rapat / Bimbingan Teknis</option>
+            <option value="fullboard">Paket Meeting Fullboard</option>
+            <option value="diklat">Diklat (Pendidikan &amp; Pelatihan)</option>
+          </select>
+          <input type="checkbox" id="cbKonsumsiBiasa" onchange="toggleKonsumsiFields()">
+          <div id="konsumsiFields">
+            <input type="hidden" id="manualMakanMode" value="flat">
+            <input type="checkbox" id="cbTarifMakanManual" onchange="toggleTarifMakanManual()">
+            <input type="text" id="tarifMakan" value="0">
+            <input type="number" id="hariMakan" value="">
+            <input type="number" id="jumlahMakan" value="1">
+            <div id="manualMealDetailWrap">
+              <tbody id="manualMealTableBody"></tbody>
+              <div id="manualMealSummary"></div>
+            </div>
+            <input type="text" id="tarifSnack" value="0">
+            <input type="number" id="hariSnack" value="">
+            <input type="number" id="jumlahSnack" value="0">
+          </div>
+        </div>
+        <div id="hotelFields"><div id="hotelList"></div></div>
+        <div id="customCostList" class="custom-cost-list"></div>
+      </div>
+
+      <!-- Buat Dokumen (Langkah 3) -->
+      <section class="card">
+        <div class="card-head">
+          <span class="card-ico"><svg class="ico"><use href="#i-print"></use></svg></span>
+          <div class="card-heading">
+            <h2 class="card-title">Buat Dokumen</h2>
+            <p class="card-sub">Pilih format keluaran — semua berkas siap cetak &amp; otomatis tersinkron</p>
+          </div>
+          <span class="card-badge">Langkah 3</span>
+        </div>
+        <div class="card-body">
+          <div class="action-panel" style="margin-top:0; padding-top:0; border-top:none;">
+            <input type="file" id="excelFileInput" accept=".xlsx,.xls" style="display:none" onchange="importPerjadinExcel(this)">
+            <div class="action-grid">
+              <button type="button" class="action-card" onclick="showTab('kuitansi-perorangan')">
+                <span class="action-ico"><svg class="ico"><use href="#i-user"></use></svg></span>
+                <span class="action-body"><strong>Kuitansi Perorangan</strong><small>Satu kuitansi per pegawai</small></span>
+                <span class="action-arrow"><svg class="ico"><use href="#i-arrow-right"></use></svg></span>
+              </button>
+              <button type="button" class="action-card" onclick="showTab('rincian')">
+                <span class="action-ico"><svg class="ico"><use href="#i-list"></use></svg></span>
+                <span class="action-body"><strong>Rincian per Orang</strong><small>Rincian biaya tiap pegawai</small></span>
+                <span class="action-arrow"><svg class="ico"><use href="#i-arrow-right"></use></svg></span>
+              </button>
+              <button type="button" class="action-card" onclick="showTab('dpr')">
+                <span class="action-ico"><svg class="ico"><use href="#i-wallet"></use></svg></span>
+                <span class="action-body"><strong>DPR Perorangan</strong><small>Daftar pengeluaran riil</small></span>
+                <span class="action-arrow"><svg class="ico"><use href="#i-arrow-right"></use></svg></span>
+              </button>
+              <button type="button" class="action-card" onclick="showTab('sppd-perorangan')">
+                <span class="action-ico"><svg class="ico"><use href="#i-file"></use></svg></span>
+                <span class="action-body"><strong>SPPD Perorangan</strong><small>Surat perjalanan dinas</small></span>
+                <span class="action-arrow"><svg class="ico"><use href="#i-arrow-right"></use></svg></span>
+              </button>
+              <button type="button" class="action-card" onclick="showTab('lembar-kendali')">
+                <span class="action-ico"><svg class="ico"><use href="#i-clipboard"></use></svg></span>
+                <span class="action-body"><strong>Lembar Kendali</strong><small>Checklist kelengkapan berkas</small></span>
+                <span class="action-arrow"><svg class="ico"><use href="#i-arrow-right"></use></svg></span>
+              </button>
+              <button type="button" class="action-card" onclick="showTab('rekap-kuitansi')">
+                <span class="action-ico"><svg class="ico"><use href="#i-receipt"></use></svg></span>
+                <span class="action-body"><strong>Rekap Kuitansi</strong><small>Kuitansi kolektif</small></span>
+                <span class="action-arrow"><svg class="ico"><use href="#i-arrow-right"></use></svg></span>
+              </button>
+              <button type="button" class="action-card" onclick="showTab('nominatif')">
+                <span class="action-ico"><svg class="ico"><use href="#i-file-lines"></use></svg></span>
+                <span class="action-body"><strong>Daftar Nominatif</strong><small>Rekap peserta dan biaya</small></span>
+                <span class="action-arrow"><svg class="ico"><use href="#i-arrow-right"></use></svg></span>
+              </button>
+              <button type="button" class="action-card" onclick="showTab('rekap-rincian')">
+                <span class="action-ico"><svg class="ico"><use href="#i-chart"></use></svg></span>
+                <span class="action-body"><strong>Rekap Rincian</strong><small>Rincian biaya seluruh peserta</small></span>
+                <span class="action-arrow"><svg class="ico"><use href="#i-arrow-right"></use></svg></span>
+              </button>
+              <button type="button" class="action-card" onclick="showTab('rekap-spt')">
+                <span class="action-ico"><svg class="ico"><use href="#i-files"></use></svg></span>
+                <span class="action-body"><strong>Rekap Surat Tugas</strong><small>Daftar SPT dan SPD</small></span>
+                <span class="action-arrow"><svg class="ico"><use href="#i-arrow-right"></use></svg></span>
+              </button>
+              <button type="button" class="action-card action-card-zip" onclick="exportPerjadinExcel('zip')" title="Unduh seluruh dokumen &amp; Excel dalam satu file ZIP">
+                <span class="action-ico"><svg class="ico"><use href="#i-package"></use></svg></span>
+                <span class="action-body"><strong>Unduh Paket ZIP (Semua Dokumen)</strong><small>Kompilasi Excel + semua PDF kuitansi &amp; rekap</small></span>
+                <span class="action-arrow"><svg class="ico"><use href="#i-arrow-right"></use></svg></span>
+              </button>
+              <!-- <button type="button" class="action-card action-danger" onclick="confirmResetPerjadinDraft()">
+                <span class="action-ico"><svg class="ico"><use href="#i-trash"></use></svg></span>
+                <span class="action-body"><strong>Mulai Baru / Reset Form</strong><small>Kosongkan seluruh isian formulir</small></span>
+                <span class="action-arrow"><svg class="ico"><use href="#i-arrow-right"></use></svg></span>
+              </button> -->
+            </div>
+          </div>
+        </div>
+      </section>
+    

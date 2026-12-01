@@ -1,0 +1,477 @@
+
+      <div class="btn-row no-print">
+        <div class="btn-row-left">
+          <button class="btn btn-secondary" onclick="showTab('input')"><svg class="ico"><use href="#i-arrow-left"></use></svg>Kembali</button>
+        </div>
+        <div class="btn-row-right">
+          <button class="btn btn-primary" onclick="refreshDocument(this, 'renderRincian')"><svg class="ico"><use href="#i-refresh"></use></svg>Refresh</button>
+          <button class="btn btn-success" onclick="printRincian()"><svg class="ico"><use href="#i-print"></use></svg>Cetak Rincian</button>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <div class="card-head">
+          <span class="card-ico"><svg class="ico"><use href="#i-user"></use></svg></span>
+          <div class="card-heading">
+            <h2 class="card-title">Pilih Pegawai untuk Rincian</h2>
+            <p class="card-sub">Satu rincian untuk satu pegawai</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-grid form-grid-emp-spd">
+            <div class="form-group">
+              <label for="rincianPegawai">Pegawai</label>
+              <select id="rincianPegawai" onchange="onRincianEmployeeChange()">
+                <option value="">-- Pilih Pegawai --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="rincianNoSPD">No. SPD Perorangan <span class="req-star" title="Wajib diisi">*</span></label>
+              <div class="spd-prefix-wrap">
+                <input type="text" id="rincianNoSPD" class="spd-number-input" placeholder="001" oninput="saveRincianSPD()">
+                <span class="spd-suffix-label" id="rincianNoSPDSuffix">/SPD/Birkom/10/2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cockpit Card Pengaturan Biaya Perorangan -->
+      <div class="card no-print rincian-cockpit-card">
+
+        <!-- 2. Live KPI Overview Card -->
+        <div class="rincian-kpi-banner">
+          <div class="rincian-kpi-main">
+            <span class="rincian-kpi-label">TOTAL BIAYA PERJALANAN DINAS</span>
+            <div class="rincian-kpi-value" id="rincianKpiTotal">Rp 0</div>
+            <div class="rincian-kpi-sub" id="rincianKpiSub">Pegawai &bull; Perjalanan Dinas</div>
+          </div>
+          <div class="rincian-kpi-grid">
+            <div class="rincian-kpi-chip">
+              <span class="kpi-chip-label">💰 Uang Harian</span>
+              <strong id="kpiUhVal">Rp 0</strong>
+            </div>
+            <div class="rincian-kpi-chip">
+              <span class="kpi-chip-label">🏨 Penginapan</span>
+              <strong id="kpiHotelVal">Rp 0</strong>
+            </div>
+            <div class="rincian-kpi-chip">
+              <span class="kpi-chip-label">✈️ Tiket (PP)</span>
+              <strong id="kpiTiketVal">Rp 0</strong>
+            </div>
+            <div class="rincian-kpi-chip">
+              <span class="kpi-chip-label">🚗 Transport / DPR</span>
+              <strong id="kpiTransportVal">Rp 0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Navigation Tabs within Cockpit -->
+        <div class="rincian-cockpit-tabs" role="tablist">
+          <button type="button" class="rincian-cockpit-tab active" data-tab="uh" onclick="switchCockpitTab('uh')">
+            <span class="cockpit-tab-ico">💰</span>
+            <span>Uang Harian</span>
+          </button>
+          <button type="button" class="rincian-cockpit-tab" data-tab="hotel" onclick="switchCockpitTab('hotel')">
+            <span class="cockpit-tab-ico">🏨</span>
+            <span>Penginapan</span>
+          </button>
+          <button type="button" class="rincian-cockpit-tab" data-tab="tiket" onclick="switchCockpitTab('tiket')">
+            <span class="cockpit-tab-ico">✈️</span>
+            <span>Tiket Perjalanan</span>
+          </button>
+          <button type="button" class="rincian-cockpit-tab" data-tab="transport" onclick="switchCockpitTab('transport')">
+            <span class="cockpit-tab-ico">🚗</span>
+            <span>Transport Lokal / DPR</span>
+          </button>
+        </div>
+
+        <!-- 4. Tab Content Panes -->
+        <div class="rincian-cockpit-panes">
+
+          <!-- Pane 1: Uang Harian -->
+          <div id="pane_uh" class="rincian-cockpit-pane active">
+            <div class="rincian-toggle-bar">
+              <label class="rincian-switch-label">
+                <input type="checkbox" id="rc_uhActive" class="rincian-switch-input" checked onchange="onCockpitUHChange()">
+                <span class="rincian-slider"></span>
+                <span class="rincian-switch-text">
+                  <strong>Berikan Uang Harian untuk Pegawai Ini</strong>
+                  <small>Uang harian penuh atau sesuai persentase/kegiatan</small>
+                </span>
+              </label>
+              <div class="rincian-badge-highlight" id="rc_uhRateHighlight">
+                Tarif SBM: <strong id="rc_uhSbmRate">Rp 0</strong> / hari
+              </div>
+            </div>
+
+            <div id="rc_uhBody" class="rincian-pane-inner">
+              <div class="rincian-uh-top-grid">
+                <div class="form-group">
+                  <label for="rc_uhPercent" class="field-label-pro">Persentase Uang Harian</label>
+                  <select id="rc_uhPercent" class="field-select-pro" onchange="onCockpitUHChange()">
+                    <option value="1">Uang Harian Penuh</option>
+                    <option value="0.6">Uang Harian 60% (Sewa Kendaraan / KDO)</option>
+                    <option value="custom">Campuran (Sebagian Hari 60% dan Penuh)</option>
+                  </select>
+                  <div id="rc_uhAlasan60Wrap" style="display:none; margin-top:8px;">
+                    <label for="rc_uhAlasan60" class="field-label-pro" style="font-size:12px; margin-bottom:4px;">Keterangan Fasilitas 60%:</label>
+                    <select id="rc_uhAlasan60" class="field-select-pro" onchange="onCockpitUHChange()">
+                      <option value="Sewa Kendaraan">Sewa Kendaraan</option>
+                      <option value="Menggunakan Kendaraan Dinas Operasional">Menggunakan Kendaraan Dinas Operasional</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="rc_jenisKeg" class="field-label-pro">Jenis Kegiatan</label>
+                  <select id="rc_jenisKeg" class="field-select-pro" onchange="onCockpitUHChange()">
+                    <option value="biasa">Perjalanan Dinas Biasa</option>
+                    <option value="fullboard">Fullboard</option>
+                    <option value="fullday">Fullday</option>
+                    <option value="residence">Rapat Biasa</option>
+                    <option value="diklat">Pendidikan &amp; Pelatihan (Diklat)</option>
+                  </select>
+                </div>
+                <div class="uh-quick-summary-card">
+                  <div class="uh-quick-title">Tarif Harian Efektif</div>
+                  <div class="uh-quick-val" id="rc_uhEffectiveRate">Rp 0</div>
+                  <div class="uh-quick-sub" id="rc_uhEffectiveSub">Tarif per hari sesuai kegiatan</div>
+                </div>
+              </div>
+
+              <!-- Pembagian Hari Sewa / KDO (60%) vs Mandiri -->
+              <div id="rc_uhMixedWrap" class="rincian-subbox" style="display:none; margin-top:12px; margin-bottom:14px; background: rgba(59, 130, 246, 0.04); border: 1px dashed rgba(59, 130, 246, 0.35); border-radius: 8px; padding: 12px 14px;">
+                <div class="rincian-subbox-head" style="margin-bottom:8px;">
+                  <span style="font-weight:600; color:var(--primary, #2563eb); font-size:13px; display:inline-flex; align-items:center; gap:6px;">
+                    <svg class="ico" style="width:15px;height:15px;"><use href="#i-sliders"></use></svg>
+                    Pembagian Hari Sewa Kendaraan / KDO (60%) &amp; Mandiri
+                  </span>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label for="rc_uhDaysKdo" class="field-label-pro" style="font-size:12px; margin-bottom:4px;">
+                      Hari Sewa Mobil / KDO (60%)
+                    </label>
+                    <input type="number" id="rc_uhDaysKdo" min="0" max="30" class="field-input-pro" value="1" oninput="onCockpitUHMixedDaysChange('kdo')">
+                    <small style="color:var(--text-muted, #64748b); font-size:11px;" id="rc_uhKdoRateSub">@ Rp 0 / hari</small>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label for="rc_uhDaysFull" class="field-label-pro" style="font-size:12px; margin-bottom:4px;">
+                      Hari Dinas Mandiri
+                    </label>
+                    <input type="number" id="rc_uhDaysFull" min="0" max="30" class="field-input-pro" value="1" oninput="onCockpitUHMixedDaysChange('full')">
+                    <small style="color:var(--text-muted, #64748b); font-size:11px;" id="rc_uhFullRateSub">@ Rp 0 / hari</small>
+                  </div>
+                </div>
+                <div id="rc_uhMixedInfo" style="margin-top:8px; font-size:12px; color:var(--text-2, #475569); line-height:1.4;"></div>
+                <div style="margin-top:10px; padding-top:8px; border-top:1px dashed rgba(59, 130, 246, 0.25); display:flex; align-items:center; gap:8px;">
+                  <label for="rc_uhAlasan60Mixed" class="field-label-pro" style="margin-bottom:0; font-size:12px; white-space:nowrap;">Keterangan Fasilitas 60%:</label>
+                  <select id="rc_uhAlasan60Mixed" class="field-select-pro" style="padding:4px 10px; font-size:12px; width:auto;" onchange="onCockpitAlasanMixedChange(this.value)">
+                    <option value="Sewa Kendaraan">Sewa Kendaraan</option>
+                    <option value="Menggunakan Kendaraan Dinas Operasional">Menggunakan Kendaraan Dinas Operasional</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Konsumsi Pengurang Uang Harian -->
+              <div class="rincian-subbox">
+                <div class="rincian-subbox-head">
+                  <label class="rincian-subbox-label">
+                    <input type="checkbox" id="rc_hasKonsumsi" onchange="onCockpitKonsumsiToggle()">
+                    <span>Ada Pengurangan Konsumsi / Jamuan Panitia</span>
+                  </label>
+                </div>
+
+                <div id="rc_konsumsiBody" style="display:none;" class="rincian-subbox-body">
+                  <div class="rincian-meal-mode-toggle">
+                    <button type="button" class="btn-submode active" id="rc_btnMealSbm" onclick="setCockpitMealMode('sbm')">
+                      Tarif SBM Standar
+                    </button>
+                    <button type="button" class="btn-submode" id="rc_btnMealManual" onclick="setCockpitMealMode('manual')">
+                      Input Manual Sesi Makan (At-Cost / Riil)
+                    </button>
+                  </div>
+
+                  <div id="rc_mealSbmWrap" class="rincian-meal-grid-pro">
+                    <div class="meal-input-col">
+                      <label for="rc_mealDays" class="meal-col-label">Jumlah Hari Konsumsi</label>
+                      <input type="number" id="rc_mealDays" class="field-input-pro" min="1" placeholder="Ikut hari perjadin" oninput="onCockpitUHChange(false)" onblur="onCockpitUHChange(true)">
+                      <span class="meal-col-hint">Default sama dengan durasi dinas</span>
+                    </div>
+                    <div class="meal-input-col">
+                      <label for="rc_mealCount" class="meal-col-label">
+                        <span>Frekuensi Makan Siang/Malam</span>
+                        <span class="rate-pill-mini" id="rc_mealRateBadge">@ SBM</span>
+                      </label>
+                      <input type="number" id="rc_mealCount" class="field-input-pro" min="0" max="3" value="1" oninput="onCockpitUHChange(false)" onblur="onCockpitUHChange(true)">
+                      <span class="meal-col-hint">Kali makan per hari</span>
+                    </div>
+                    <div class="meal-input-col">
+                      <label for="rc_snackCount" class="meal-col-label">
+                        <span>Frekuensi Snack</span>
+                        <span class="rate-pill-mini" id="rc_snackRateBadge">@ SBM</span>
+                      </label>
+                      <input type="number" id="rc_snackCount" class="field-input-pro" min="0" max="2" value="0" oninput="onCockpitUHChange(false)" onblur="onCockpitUHChange(true)">
+                      <span class="meal-col-hint">Kali snack per hari</span>
+                    </div>
+                  </div>
+
+                  <div id="rc_mealManualWrap" style="display:none;">
+                    <div class="manual-meal-table-container">
+                      <table class="manual-meal-table" id="rc_manualMealTable">
+                        <thead>
+                          <tr>
+                            <th style="width: 8%; text-align: center;">No.</th>
+                            <th style="width: 22%;">Hari Ke-</th>
+                            <th style="width: 32%;">Waktu Makan</th>
+                            <th style="width: 26%;">Tarif Riil per Orang (Rp)</th>
+                            <th style="width: 12%; text-align: center;">Aksi</th>
+                          </tr>
+                        </thead>
+                        <tbody id="rc_manualMealList"></tbody>
+                      </table>
+                    </div>
+                    <div class="manual-meal-actions">
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="addCockpitManualMealRow()">
+                        <svg class="ico"><use href="#i-plus"></use></svg> Tambah Sesi Makan
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="rincian-deduction-summary-pro" id="rc_deductionSummary">
+                    <div class="deduction-tag-neg">
+                      <span>Total Potongan Konsumsi:</span>
+                      <strong id="rc_deductionAmount">Rp 0</strong>
+                    </div>
+                    <div class="deduction-tag-net">
+                      <span>Sisa Uang Harian:</span>
+                      <strong id="rc_netUhAmount">Rp 0</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pane 2: Penginapan -->
+          <div id="pane_hotel" class="rincian-cockpit-pane">
+            <div class="rincian-toggle-bar">
+              <label class="rincian-switch-label">
+                <input type="checkbox" id="rc_hotelActive" class="rincian-switch-input" onchange="onCockpitHotelChange()">
+                <span class="rincian-slider"></span>
+                <span class="rincian-switch-text">
+                  <strong>Berikan Biaya Penginapan (Hotel)</strong>
+                  <small>Aktifkan jika pegawai berhak atas biaya penginapan dinas</small>
+                </span>
+              </label>
+              <div class="rincian-badge-highlight" id="rc_hotelRateHighlight">
+                Plafon SBM: <strong id="rc_hotelSbmRate">Rp 0</strong> / malam
+              </div>
+            </div>
+
+            <div id="rc_hotelBody" class="rincian-pane-inner">
+              <div class="rincian-segmented-opts">
+                <button type="button" class="rincian-seg-btn active" id="rc_btnHotelSbm" onclick="setCockpitHotelMode('sbm')">
+                  Ikut Standar Plafon SBM
+                </button>
+                <button type="button" class="rincian-seg-btn" id="rc_btnHotelManual" onclick="setCockpitHotelMode('manual')">
+                  Tarif Riil / Multi-Hotel Manual
+                </button>
+              </div>
+
+              <!-- SBM Hotel Card: 2-Column Split Layout -->
+              <div id="rc_hotelSbmCard" class="rincian-hotel-sbm-box">
+                <div class="hotel-sbm-grid">
+                  <!-- Col 1: Form Inputs -->
+                  <div class="hotel-inputs-card">
+                    <div class="hotel-form-group">
+                      <label class="hotel-form-label" for="rc_hotelName">
+                        <span class="label-text">Nama Penginapan / Hotel</span>
+                        <span class="label-badge-opt">Opsional</span>
+                      </label>
+                      <div class="hotel-input-icon-wrap">
+                        <span class="hotel-input-icon">🏨</span>
+                        <input type="text" id="rc_hotelName" class="hotel-field-input" placeholder="Contoh: Hotel Santika Premiere, Aston, dsb." oninput="onCockpitHotelChange(false, this)" onblur="onCockpitHotelChange(true, this)">
+                      </div>
+                      <span class="hotel-input-hint">Ketik nama hotel untuk dicantumkan pada kuitansi &amp; rincian biaya.</span>
+                    </div>
+
+                    <div class="hotel-form-group">
+                      <label class="hotel-form-label" for="rc_hotelSbmNights">
+                        <span class="label-text">Jumlah Malam Menginap</span>
+                      </label>
+                      <div class="hotel-stepper-control">
+                        <div class="hotel-stepper-wrap">
+                          <button type="button" class="stepper-btn" onclick="stepHotelSbmNights(-1)" title="Kurangi 1 malam">−</button>
+                          <input type="number" id="rc_hotelSbmNights" min="1" max="60" value="1" class="stepper-input" oninput="onCockpitHotelChange(false, this)" onblur="onCockpitHotelChange(true, this)">
+                          <button type="button" class="stepper-btn" onclick="stepHotelSbmNights(1)" title="Tambah 1 malam">+</button>
+                        </div>
+                        <span class="stepper-unit-badge">Malam Dinas</span>
+                      </div>
+                      <span class="hotel-input-hint">Disesuaikan otomatis dengan durasi dinas (dapat disesuaikan jika diperlukan).</span>
+                    </div>
+                  </div>
+
+                  <!-- Col 2: Plafon SBM Summary Card -->
+                  <div class="hotel-summary-card">
+                    <div class="summary-card-header">
+                      <div class="summary-badge-title">Standar Plafon SBM Hotel</div>
+                      <span class="summary-gol-pill" id="rc_hotelGolLabel">Gol. -</span>
+                    </div>
+
+                    <div class="summary-card-content">
+                      <div class="summary-stat-line">
+                        <span class="stat-name">Tarif SBM / Malam</span>
+                        <strong class="stat-value" id="rc_hotelRatePerNight">Rp 0</strong>
+                      </div>
+                      <div class="summary-stat-line">
+                        <span class="stat-name">Wilayah Standar</span>
+                        <strong class="stat-value" id="rc_hotelProvName">PMK SBM 2026</strong>
+                      </div>
+                      <div class="summary-divider"></div>
+                      <div class="summary-total-line">
+                        <div>
+                          <div class="total-label-sm">Total Plafon SBM</div>
+                          <div class="total-badge-sub">Maksimal pagu penginapan</div>
+                        </div>
+                        <strong class="total-value-lg" id="rc_hotelSbmTotal">Rp 0</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Manual / At-Cost Hotel Card -->
+              <div id="rc_hotelManualCard" style="display:none;" class="rincian-hotel-manual-box">
+                <div class="hotel-manual-grid">
+                  <div class="hotel-form-group full">
+                    <label class="hotel-form-label" for="rc_hotelNameManual">
+                      <span class="label-text">Nama Penginapan / Hotel</span>
+                    </label>
+                    <div class="hotel-input-icon-wrap">
+                      <span class="hotel-input-icon">🏨</span>
+                      <input type="text" id="rc_hotelNameManual" class="hotel-field-input" placeholder="Contoh: Hotel Aston Bandung" oninput="onCockpitHotelChange(false, this)" onblur="onCockpitHotelChange(true, this)">
+                    </div>
+                  </div>
+                  <div class="hotel-form-group">
+                    <label class="hotel-form-label" for="rc_hotelNights">
+                      <span class="label-text">Jumlah Malam</span>
+                    </label>
+                    <div class="hotel-stepper-control">
+                      <div class="hotel-stepper-wrap">
+                        <button type="button" class="stepper-btn" onclick="stepHotelManualNights(-1)" title="Kurangi 1 malam">−</button>
+                        <input type="number" id="rc_hotelNights" min="1" max="60" value="1" class="stepper-input" oninput="onCockpitHotelChange(false, this)" onblur="onCockpitHotelChange(true, this)">
+                        <button type="button" class="stepper-btn" onclick="stepHotelManualNights(1)" title="Tambah 1 malam">+</button>
+                      </div>
+                      <span class="stepper-unit-badge">Malam Dinas</span>
+                    </div>
+                  </div>
+                  <div class="hotel-form-group">
+                    <label class="hotel-form-label" for="rc_hotelPrice">
+                      <span class="label-text">Tarif Riil per Malam (Rp)</span>
+                    </label>
+                    <input type="text" id="rc_hotelPrice" class="hotel-field-input" placeholder="Rp 0" onfocus="this.select()" oninput="onCockpitHotelChange(false, this)" onblur="onCockpitHotelChange(true, this)">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pane 3: Tiket Perjalanan -->
+          <div id="pane_tiket" class="rincian-cockpit-pane">
+            <div class="rincian-pane-head-flex">
+              <div>
+                <h4 class="pane-title">Tiket Perjalanan (Pesawat / Kereta / dsb.)</h4>
+                <p class="pane-sub">Atur tiket Pulang-Pergi (PP) atau tiket Berangkat dan Pulang terpisah dengan harga masing-masing</p>
+              </div>
+              <div class="rincian-quick-buttons">
+                <span class="quick-btn-label">Tambah cepat:</span>
+                <button type="button" class="btn-quick-transport" onclick="addCockpitTicketPreset('Tiket Kereta Api')">+ Kereta Api (PP)</button>
+                <button type="button" class="btn-quick-transport" onclick="addCockpitTicketPreset('Tiket Pesawat Udara')">+ Pesawat (PP)</button>
+                <button type="button" class="btn-quick-transport" onclick="addCockpitTicketPreset('Tiket Whoosh')">+ Whoosh (PP)</button>
+                <button type="button" class="btn-quick-transport" onclick="addCockpitSeparateTicketsPreset('Tiket Kereta Api')" title="Tambah 2 baris tiket: 1 Berangkat dan 1 Pulang">+ Kereta Api (Pergi &amp; Pulang Terpisah)</button>
+                <button type="button" class="btn-quick-transport" onclick="addCockpitSeparateTicketsPreset('Tiket Pesawat')" title="Tambah 2 baris tiket: 1 Berangkat dan 1 Pulang">+ Pesawat (Pergi &amp; Pulang Terpisah)</button>
+              </div>
+            </div>
+
+            <div id="rc_ticketList" class="rincian-tickets-list"></div>
+
+            <div class="rincian-pane-foot">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="addCockpitTicketPreset('Tiket')">
+                <svg class="ico"><use href="#i-plus"></use></svg> Tambah Tiket (1 Baris)
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="addCockpitSeparateTicketsPreset('Tiket')">
+                <svg class="ico"><use href="#i-plus"></use></svg> + 2 Tiket (Pergi &amp; Pulang Terpisah)
+              </button>
+              <div id="rc_ticketTotalBadge" class="rincian-foot-badge">
+                Total Tiket: <strong>Rp 0</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pane 4: Transport Lokal & DPR -->
+          <div id="pane_transport" class="rincian-cockpit-pane">
+            <div id="rincianTransportCard">
+              <span id="rincianTransportEmpName" style="display:none;"></span>
+              <div class="rincian-pane-head-flex">
+                <div>
+                  <h4 class="pane-title">Transport (PP)</h4>
+                  <p class="pane-sub">Rute dan tarif riil taksi, ojol, tol, bensin, MRT, KRL, LRT untuk pegawai ini</p>
+                </div>
+                <div class="rincian-quick-buttons">
+                  <span class="quick-btn-label">Tambah cepat:</span>
+                  <button type="button" class="btn-quick-transport" onclick="addEmployeeTransportPreset('Sewa Kendaraan')">+ Sewa Kendaraan</button>
+                  <button type="button" class="btn-quick-transport" onclick="addEmployeeTransportPreset('Grab')">+ Grab</button>
+                  <button type="button" class="btn-quick-transport" onclick="addEmployeeTransportPreset('Gojek')">+ Gojek</button>
+                  <button type="button" class="btn-quick-transport" onclick="addEmployeeTransportPreset('Taksi')">+ Taksi</button>
+                  <button type="button" class="btn-quick-transport" onclick="addEmployeeTransportPreset('MRT')">+ MRT</button>
+                  <button type="button" class="btn-quick-transport" onclick="addEmployeeTransportPreset('KRL')">+ KRL</button>
+                  <button type="button" class="btn-quick-transport" onclick="addEmployeeTransportPreset('LRT')">+ LRT</button>
+                  <button type="button" class="btn-quick-transport" onclick="addEmployeeTransportPreset('Tol')">+ Tol</button>
+                  <button type="button" class="btn-quick-transport" onclick="addEmployeeTransportPreset('Bensin')">+ Bensin</button>
+                </div>
+              </div>
+
+              <div id="rincianTransportRows" class="rincian-transport-rows"></div>
+
+              <div class="rincian-pane-foot">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="addEmployeeTransportRow('')">
+                  <svg class="ico"><use href="#i-plus"></use></svg> Tambah Baris Transport
+                </button>
+                <div id="rincianTransportSummary" class="rincian-foot-badge">
+                  Total Transport: <strong>Rp 0</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div> <!-- closes .rincian-cockpit-panes -->
+
+        <!-- Action Bar: Terapkan Biaya ke Semua -->
+        <div class="cockpit-footer-bar">
+          <div class="cockpit-footer-hint">
+            <span>💡 Ingin menyamakan komponen biaya untuk semua pegawai?</span>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm btn-copy-all" onclick="copyCurrentRincianConfigToAll()" title="Salin pengaturan komponen biaya pegawai ini ke seluruh pegawai lainnya">
+            ✨ Terapkan Biaya ke Semua Pegawai
+          </button>
+        </div>
+        <datalist id="listTransportPresets">
+          <option value="Sewa Mobil"></option>
+          <option value="Sewa Kendaraan"></option>
+          <option value="Grab"></option>
+          <option value="Gojek"></option>
+          <option value="Taksi"></option>
+          <option value="MRT"></option>
+          <option value="KRL"></option>
+          <option value="LRT"></option>
+          <option value="Tol"></option>
+          <option value="Bensin"></option>
+          <option value="TransJakarta"></option>
+          <option value="Parkir"></option>
+          <option value="Angkot"></option>
+        </datalist>
+      </div> <!-- closes .rincian-cockpit-card -->
+
+      <!-- 5. Dokumen Cetak Rincian Perorangan -->
+      <div id="rincianOut"></div>
+    

@@ -60,9 +60,5 @@ function bootPerdinKu() {
   }
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', bootPerdinKu);
-} else {
-  bootPerdinKu();
-}
+document.addEventListener('perdinku:modules-ready', bootPerdinKu, { once: true });
 

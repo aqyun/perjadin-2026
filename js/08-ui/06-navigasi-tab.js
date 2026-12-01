@@ -4,7 +4,7 @@
 const tabMeta = {
   input: ['Input Perjalanan', 'Formulir'],
   bbm: ['Reimburse BBM Kendaraan Dinas', 'Pengadaan Barang & Jasa (MAK 523121)'],
-  dashboard: ['Dashboard Eksekutif', 'Portal Pemantau'],
+  dashboard: ['Dashboard', 'Portal Pemantau'],
   riwayat: ['Riwayat Perjalanan Dinas', 'Arsip & Berkas'],
   sbm: ['Kamus & Cek Tarif SBM 2026', 'Standar Biaya Masukan'],
   simulasi: ['Simulasi Perhitungan Perdin', 'Kalkulator Estimasi SBM 2026'],
