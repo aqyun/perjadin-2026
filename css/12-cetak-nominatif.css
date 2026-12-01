@@ -228,6 +228,11 @@
   margin: 0 0 14px;
 }
 
+.kuitansi-area .kuitansi-ls-title {
+  margin-top: 8px;
+  font-size: 18px;
+}
+
 .kuitansi-frame {
   min-height: 700px;
   border: 1px solid #111;
