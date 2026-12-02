@@ -541,27 +541,6 @@
 }
 
 @media screen {
-  html[data-theme="dark"] .sppd-area {
-    background: #ffffff !important;
-    color: #111111 !important;
-  }
-
-  html[data-theme="dark"] .sppd-area * {
-    color: #111111 !important;
-  }
-
-  html[data-theme="dark"] .sppd-area .kuitansi-perorangan-ministry {
-    color: #0e5b73 !important;
-  }
-
-  html[data-theme="dark"] .sppd-area .kuitansi-perorangan-ministry span {
-    color: #d5c58a !important;
-  }
-
-  html[data-theme="dark"] .sppd-area .spd-missing-badge {
-    color: #b91c1c !important;
-  }
-
   html[data-theme="dark"] .sppd-area .sppd-tbl > tbody > tr > td,
   html[data-theme="dark"] .sppd-area .sppd-pengikut-no-cell,
   html[data-theme="dark"] .sppd-area .sppd-pengikut-cell,
