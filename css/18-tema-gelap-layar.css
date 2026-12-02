@@ -877,7 +877,8 @@ MODE GELAP — layar saja; kertas dokumen & cetak tetap putih
   html[data-theme="dark"] .lembar-kendali-area,
   html[data-theme="dark"] .rincian-doc,
   html[data-theme="dark"] .dpr-area,
-  html[data-theme="dark"] .dpr-kkp-area {
+  html[data-theme="dark"] .dpr-kkp-area,
+  html[data-theme="dark"] .bbm-paper {
     background: #ffffff !important;
     color: #111111 !important;
   }
@@ -887,7 +888,9 @@ MODE GELAP — layar saja; kertas dokumen & cetak tetap putih
   html[data-theme="dark"] .lembar-kendali-area *,
   html[data-theme="dark"] .rincian-doc *,
   html[data-theme="dark"] .dpr-area *,
-  html[data-theme="dark"] .dpr-kkp-area * {
+  html[data-theme="dark"] .dpr-kkp-area *,
+  html[data-theme="dark"] .bbm-paper *,
+  html[data-theme="dark"] [id$="Out"] * {
     color: #111111 !important;
   }
 
