@@ -15,7 +15,7 @@
     "js/02-supabase/04-sinkron-riwayat-cloud.js?v=20261127_36",
     "js/02-supabase/05-modal-auth-dan-konfigurasi.js?v=20261126_13",
     "js/02-supabase/06-kelola-pengguna.js?v=20261201_02",
-    "js/03-data/01-data-pegawai.js?v=20261126_13",
+    "js/03-data/01-data-pegawai.js?v=20261202_01",
     "js/03-data/02-data-sbm.js?v=20261126_13",
     "js/03-data/03-transport-sekitar-jakarta.js?v=20261126_13",
     "js/03-data/04-master-kota.js?v=20261126_13",
