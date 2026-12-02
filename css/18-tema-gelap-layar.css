@@ -872,6 +872,37 @@ MODE GELAP — layar saja; kertas dokumen & cetak tetap putih
     color: #8fb8ff;
   }
 
+  html[data-theme="dark"] .kuitansi-perorangan-area,
+  html[data-theme="dark"] .sppd-area,
+  html[data-theme="dark"] .lembar-kendali-area,
+  html[data-theme="dark"] .rincian-doc,
+  html[data-theme="dark"] .dpr-area,
+  html[data-theme="dark"] .dpr-kkp-area {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  html[data-theme="dark"] .kuitansi-perorangan-area *,
+  html[data-theme="dark"] .sppd-area *,
+  html[data-theme="dark"] .lembar-kendali-area *,
+  html[data-theme="dark"] .rincian-doc *,
+  html[data-theme="dark"] .dpr-area *,
+  html[data-theme="dark"] .dpr-kkp-area * {
+    color: #111111 !important;
+  }
+
+  html[data-theme="dark"] .lembar-kendali-ministry {
+    color: #0e5b73 !important;
+  }
+
+  html[data-theme="dark"] .lembar-kendali-ministry span {
+    color: #d5c58a !important;
+  }
+
+  html[data-theme="dark"] .spd-missing-badge {
+    color: #b91c1c !important;
+  }
+
 }
 
 

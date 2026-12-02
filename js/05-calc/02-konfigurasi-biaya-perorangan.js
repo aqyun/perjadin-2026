@@ -29,6 +29,7 @@ function getDefaultCostConfig(empId) {
     mealMode: isMealManual ? 'manual' : 'sbm',
     mealDays: (!isNaN(rawMealDays) && rawMealDays > 0) ? rawMealDays : null,
     mealCount: (!isNaN(rawMealCount) && rawMealCount > 0) ? rawMealCount : (isMealManual ? 1 : 0),
+    snackDays: null,
     snackCount: (!isNaN(rawSnackCount) && rawSnackCount > 0) ? rawSnackCount : 0,
     manualMeals: (typeof getManualMealEntries === 'function') ? getManualMealEntries() : [],
     hotelActive: document.getElementById('cbHotel') ? document.getElementById('cbHotel').checked : false,
@@ -310,9 +311,11 @@ function renderRincianCockpit(targetEmpId) {
 
   const mealDaysEl = document.getElementById('rc_mealDays') || document.getElementById('rc_hariMakan');
   const mealCountEl = document.getElementById('rc_mealCount') || document.getElementById('rc_makanCount');
+  const snackDaysEl = document.getElementById('rc_snackDays');
   const snackCountEl = document.getElementById('rc_snackCount');
   if (mealDaysEl) mealDaysEl.value = cfg.mealDays ?? days;
   if (mealCountEl) mealCountEl.value = cfg.mealCount ?? (isManualMeal ? 1 : 0);
+  if (snackDaysEl) snackDaysEl.value = cfg.snackDays ?? cfg.mealDays ?? days;
   if (snackCountEl) snackCountEl.value = cfg.snackCount ?? 0;
 
   renderCockpitManualMeals(empId);
@@ -451,10 +454,13 @@ function onCockpitUHChange(isBlur = false) {
 
   const mealDaysEl = document.getElementById('rc_mealDays') || document.getElementById('rc_hariMakan');
   const mealCountEl = document.getElementById('rc_mealCount') || document.getElementById('rc_makanCount');
+  const snackDaysEl = document.getElementById('rc_snackDays');
   const snackCountEl = document.getElementById('rc_snackCount');
 
   cfg.mealDays = Number(mealDaysEl?.value) || null;
   cfg.mealCount = Number(mealCountEl?.value) || 0;
+  const rawSnackDays = Number(snackDaysEl?.value);
+  cfg.snackDays = Number.isFinite(rawSnackDays) && snackDaysEl?.value !== '' ? Math.max(0, rawSnackDays) : null;
   cfg.snackCount = Number(snackCountEl?.value) || 0;
 
   renderRincianCockpit(empId);

@@ -504,7 +504,7 @@ function renderBbmChecklistHtml(d) {
 
         <div>
           <div>Jakarta,</div>
-          <div style="font-weight: bold;">Verifikator Pejabat Pembuat Komitmen</div>
+          <div class="bbm-signature-verifier-title" style="font-weight: bold;">Verifikator Pejabat Pembuat Komitmen</div>
           <div style="height: 60px;"></div>
           <div>${(() => {
             const raw = (typeof document !== 'undefined' && document.getElementById('cfg_verifikatorNama')?.value) || data.pejabat?.verifikatorNama || '';

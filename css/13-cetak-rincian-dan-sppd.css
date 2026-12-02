@@ -346,11 +346,6 @@
   line-height: 1.35;
 }
 
-.sppd-pengikut-cell {
-  border: none!important;
-  padding: 0!important;
-}
-
 .sppd-pengikut {
   width: 100%;
   border-collapse: collapse;
@@ -359,7 +354,6 @@
 }
 
 .sppd-pengikut th, .sppd-pengikut td {
-  border: 1px solid #111;
   padding: 2px 4px;
   height: 22px;
   line-height: 1.25;
@@ -461,11 +455,6 @@
   padding-top: 2px;
 }
 
-.sppd-pengikut-no-cell {
-  border: 1px solid #111 !important;
-  border-right: 0 !important;
-}
-
 .sppd-pengikut-cell {
   border: 1px solid #111 !important;
   padding: 0 !important;
@@ -548,6 +537,19 @@
 
   .ket-switch-btn {
     display: none !important;
+  }
+}
+
+@media screen {
+  html[data-theme="dark"] .sppd-area .sppd-tbl > tbody > tr > td,
+  html[data-theme="dark"] .sppd-area .sppd-pengikut-no-cell,
+  html[data-theme="dark"] .sppd-area .sppd-pengikut-cell,
+  html[data-theme="dark"] .sppd-area .sppd-pengikut-no th,
+  html[data-theme="dark"] .sppd-area .sppd-pengikut-no td,
+  html[data-theme="dark"] .sppd-area .sppd-pengikut th,
+  html[data-theme="dark"] .sppd-area .sppd-pengikut td,
+  html[data-theme="dark"] .sppd-area .sppd-pembebanan td {
+    border-color: #111111 !important;
   }
 }
 
