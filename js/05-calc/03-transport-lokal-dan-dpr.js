@@ -686,7 +686,7 @@ function hitungBiaya(emp) {
 
   const snackRate = sbm?.snack || (isMultiProv ? sbm1?.snack : 0) || 0;
   const snackCount = cfg.snackCount || 0;
-  const snackDays = days;
+  const snackDays = cfg.snackDays ?? cfg.mealDays ?? days;
   const snackRequested = (hasKonsumsi && snackCount > 0) ? snackRate * snackCount * snackDays : 0;
 
   const mealDeduction = Math.min(uhGross, mealRequested);
