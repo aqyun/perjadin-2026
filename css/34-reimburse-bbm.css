@@ -2048,6 +2048,11 @@ html[data-theme="dark"] #tab-bbm .bbm-items-table tbody tr:hover td {
   font-size: 16px !important;
 }
 
+.bbm-paper .bbm-signature-verifier-title {
+  font-size: 10px !important;
+  white-space: nowrap;
+}
+
 .bbm-paper.bbm-paper-checklist {
   padding-top: 18px;
 }
