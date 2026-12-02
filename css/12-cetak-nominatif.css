@@ -1196,3 +1196,26 @@
   }
 }
 
+@media screen {
+  html[data-theme="dark"] .kuitansi-perorangan-area {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  html[data-theme="dark"] .kuitansi-perorangan-area * {
+    color: #111111 !important;
+  }
+
+  html[data-theme="dark"] .kuitansi-perorangan-area .kuitansi-perorangan-ministry {
+    color: #0e5b73 !important;
+  }
+
+  html[data-theme="dark"] .kuitansi-perorangan-area .kuitansi-perorangan-ministry span {
+    color: #d5c58a !important;
+  }
+
+  html[data-theme="dark"] .kuitansi-perorangan-area .spd-missing-badge {
+    color: #b91c1c !important;
+  }
+}
+
