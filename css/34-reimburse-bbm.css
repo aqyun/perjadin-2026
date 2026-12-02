@@ -2032,6 +2032,22 @@ html[data-theme="dark"] #tab-bbm .bbm-items-table tbody tr:hover td {
   box-sizing: border-box;
 }
 
+.bbm-paper,
+.bbm-paper * {
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif !important;
+  font-size: 12px !important;
+}
+
+.bbm-paper .lembar-kendali-header .lembar-kendali-ministry {
+  font-size: 14px !important;
+}
+
+.bbm-paper .lembar-kendali-header .lembar-kendali-secretariat,
+.bbm-paper .bbm-checklist-title,
+.bbm-paper h2 {
+  font-size: 16px !important;
+}
+
 .bbm-paper.bbm-paper-checklist {
   padding-top: 18px;
 }
