@@ -109,6 +109,8 @@ const employees = [
   {id:65,nama:'Zahra Puspa Noviandini, S.Ars.',nip:'199711012025062009',pangkat:'Penata Muda',gol:'III/a',jabatan:'Penata Kelola Perumahan Ahli Pertama'},
   {id:66,nama:'Zhafira Alya Miftach, S.I.Kom',nip:'199910012025062019',pangkat:'Penata Muda',gol:'III/a',jabatan:'Pranata Hubungan Masyarakat Ahli Pertama'},
   {id:67,nama:'Adolfus Manuel, S.Ak.',nip:'-',pangkat:'-',gol:'-',jabatan:'Staf Biro Umum'},
+  {id:68,nama:'Muhammad Akib',nip:'-',pangkat:'-',gol:'-',jabatan:'Tenaga Ahli Bidang Pengelola Media Komunikasi Publik'},
+  {id:69,nama:'Rizky Budiarto',nip:'-',pangkat:'-',gol:'-',jabatan:'Staf Tenaga Ahli Bidang Pengelola Media Komunikasi Publik'},
 ];
 
 // =====================================================================
