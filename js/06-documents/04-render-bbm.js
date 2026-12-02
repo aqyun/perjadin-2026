@@ -485,7 +485,7 @@ function renderBbmChecklistHtml(d) {
       </div>
 
       <!-- TANDA TANGAN 3 KOLOM RESMI (POLOS TANPA UNDERLINE / GARIS BAWAH) -->
-      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 24px; text-align: center; font-size: 12px; line-height: 1.35; font-family: Arial, sans-serif;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 12px; margin-top: 24px; text-align: center; font-size: 12px; line-height: 1.35; font-family: Arial, sans-serif;">
         <div>
           <div>Disetujui</div>
           <div style="font-weight: bold;">Pejabat Pembuat Komitmen</div>
