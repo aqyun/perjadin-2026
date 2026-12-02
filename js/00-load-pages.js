@@ -65,7 +65,7 @@
       }
       element.innerHTML = template;
     } else {
-      const response = await fetch(path);
+      const response = await fetch(path, { cache: 'no-cache' });
       if (!response.ok) throw new Error(`Gagal memuat ${path} (HTTP ${response.status})`);
       element.innerHTML = await response.text();
     }
