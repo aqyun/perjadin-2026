@@ -256,7 +256,7 @@ async function initBbmModule() {
         ? ((typeof normalizeSptMatchKey === 'function') ? normalizeSptMatchKey(window.currentBbmRecord.noST) : window.currentBbmRecord.noST.toLowerCase())
         : '';
       if (!window.currentBbmRecord || curKey !== tab1Key) {
-        syncBbmFromActiveSpt(false);
+        syncBbmFromActiveSpt(false, false);
       } else {
         refreshBbmSptLiveBanner(window.currentBbmRecord);
       }
@@ -641,7 +641,7 @@ function resolveActiveBbmTrip(preferredRecord = null) {
 /**
  * Sinkronisasi data BBM langsung mengikuti SPT Induk pada form Input Perjadin aktif (Non-DKI)
  */
-function syncBbmFromActiveSpt(showToast = true) {
+function syncBbmFromActiveSpt(showToast = true, allowCreateDraft = true) {
   const getV = id => (document.getElementById(id)?.value || '').trim();
 
   // Khusus penugasan DKI Jakarta (MAK 524113) bukan berkas BBM
@@ -697,6 +697,11 @@ function syncBbmFromActiveSpt(showToast = true) {
   ) || null;
   if (!existingBbm && activeTrip) {
     existingBbm = activeTrip.bbmData || (activeTrip.draft && activeTrip.draft.bbmData) || getCachedBbmRecord(activeTrip) || null;
+  }
+
+  if (!existingBbm && !allowCreateDraft) {
+    resetBbmForm(null);
+    return;
   }
 
   populateBbmSptDropdown();

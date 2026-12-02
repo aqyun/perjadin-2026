@@ -347,7 +347,7 @@ function renderBbmChecklistHtml(d) {
         </div>
 
         <!-- BARIS 2: CHECKLIST PENGENDALIAN PENGADAAN BARANG / JASA -->
-        <div style="border-bottom: 1px solid #000; padding: 6px 8px; text-align: center; font-size: 16px; font-weight: bold; letter-spacing: 0.3px;">
+        <div class="bbm-checklist-title" style="border-bottom: 1px solid #000; padding: 6px 8px; text-align: center; font-size: 16px; font-weight: bold; letter-spacing: 0.3px;">
           CHECKLIST PENGENDALIAN PENGADAAN BARANG / JASA
         </div>
 
