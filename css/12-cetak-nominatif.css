@@ -471,10 +471,6 @@
   display: none;
 }
 
-#tab-lembar-kendali {
-  page: lembar-kendali;
-}
-
 .lembar-kendali-area {
   max-width: 1000px;
   margin: 0 auto;
@@ -705,11 +701,6 @@
 
 .lembar-kendali-signature-space {
   height: 80px;
-}
-
-@page lembar-kendali {
-  size: portrait;
-  margin: 10mm 8mm 8mm 8mm;
 }
 
 .doc-title {
