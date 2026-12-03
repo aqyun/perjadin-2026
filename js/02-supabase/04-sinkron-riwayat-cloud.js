@@ -10,6 +10,19 @@ function normalizeStKey(noST) {
   return low;
 }
 
+function getBbmRecordNominal(record) {
+  const declaredTotal = Number(record && record.nilaiTotal);
+  if (Number.isFinite(declaredTotal) && declaredTotal > 0) return declaredTotal;
+  return Array.isArray(record && record.items)
+    ? record.items.reduce((total, item) => total + (Number(item && item.jumlah) || 0), 0)
+    : 0;
+}
+
+function hasBbmNominal(record) {
+  return getBbmRecordNominal(record) > 0;
+}
+window.hasBbmNominal = hasBbmNominal;
+
 // Composite Key Anti-Duplikat: Nomor ST boleh sama asalkan beda metode (LS/KKP) atau beda MAK
 function getTripCompositeDedupeKey(itemOrNoST, makParam, metodeParam) {
   if (itemOrNoST && typeof itemOrNoST === 'object' && itemOrNoST.recordType === 'bbm') {
@@ -343,10 +356,7 @@ function normalizeBbmRecordState(rawRecord) {
     rec.pelaksanaBukti = [...set].join(', ');
   }
 
-  if (Array.isArray(rec.items) && rec.items.length > 0 && (rec.nilaiTotal == null || Number.isNaN(Number(rec.nilaiTotal)))) {
-    rec.nilaiTotal = rec.items.reduce((acc, it) => acc + (Number(it?.jumlah) || 0), 0);
-  }
-  rec.nilaiTotal = Number(rec.nilaiTotal) || 0;
+  rec.nilaiTotal = getBbmRecordNominal(rec);
   rec.mak = rec.mak || '523121';
   if (!rec.tanggalBukti && policy.latestDate) rec.tanggalBukti = policy.latestDate;
 
@@ -577,7 +587,7 @@ async function syncTripsFromCloud(silent = false) {
         if (!item) return;
         const isFallbackBbm = isNonPerdinBbmEntry(item);
         if (isFallbackBbm) {
-          if (item.bbmData) {
+          if (item.bbmData && hasBbmNominal(item.bbmData)) {
             const bbmRec = normalizeBbmRecordState({
               ...item.bbmData,
               fallbackTripCloudId: item.cloudId || item.bbmData.fallbackTripCloudId || null,
@@ -598,7 +608,7 @@ async function syncTripsFromCloud(silent = false) {
           if (typeof clearCachedBbmRecord === 'function') clearCachedBbmRecord(item);
         } else {
           const attachedBbm = item.bbmData || item.draft?.bbmData;
-          if (attachedBbm && attachedBbm.id && !isBbmLinkedToDkiOnlyTrip(attachedBbm)) {
+          if (attachedBbm && attachedBbm.id && hasBbmNominal(attachedBbm) && !isBbmLinkedToDkiOnlyTrip(attachedBbm)) {
             const bbmRec = normalizeBbmRecordState({
               ...attachedBbm,
               noST: attachedBbm.noST || item.noST || '',
@@ -699,12 +709,17 @@ async function hydrateTripBbmFromCloud(tripItem) {
     if (typeof clearCachedBbmRecord === 'function') clearCachedBbmRecord(tripItem);
     return;
   }
-  if (tripItem.bbmData || tripItem.draft?.bbmData) {
+  const attachedBbm = tripItem.bbmData || tripItem.draft?.bbmData;
+  if (attachedBbm && hasBbmNominal(attachedBbm)) {
     cacheBbmRecord(tripItem);
     return;
   }
+  if (attachedBbm) {
+    delete tripItem.bbmData;
+    if (tripItem.draft) delete tripItem.draft.bbmData;
+  }
   const cached = getCachedBbmRecord(tripItem);
-  if (cached) {
+  if (cached && hasBbmNominal(cached)) {
     tripItem.bbmData = cached;
     if (tripItem.draft) tripItem.draft.bbmData = cached;
     return;
@@ -730,7 +745,7 @@ async function hydrateTripBbmFromCloud(tripItem) {
         return key && targetKey && key === targetKey;
       });
     const bbm = matched?.payload_json?.bbmData || matched?.payload_json?.draft?.bbmData;
-    if (!bbm) return;
+    if (!bbm || !hasBbmNominal(bbm)) return;
     tripItem.bbmData = bbm;
     if (tripItem.draft) tripItem.draft.bbmData = bbm;
     cacheBbmRecord(tripItem, bbm);
@@ -964,7 +979,7 @@ function buildFallbackTripFromBbmRecord(rec) {
 async function uploadBbmRecordToCloud(bbmRecord) {
   const client = getSupabaseClient();
   const norm = normalizeBbmRecordState(bbmRecord);
-  if (!client || !norm || !norm.id) return null;
+  if (!client || !norm || !norm.id || !hasBbmNominal(norm)) return null;
 
   const canEdit = (typeof canCurrentUserEdit === 'function')
     ? canCurrentUserEdit()
@@ -1128,7 +1143,7 @@ async function syncBbmRecordsFromCloud(silent = true) {
             createdAt: payload.createdAt || row.created_at || payload.savedAt,
             revision_log: mergeRevisionLogs(payload.revision_log, [])
           });
-          if (merged) {
+          if (merged && hasBbmNominal(merged)) {
             bbmMap.set(merged.id, mergeBbmRecordsCleanly(bbmMap.get(merged.id), merged));
           }
         });
@@ -1137,7 +1152,7 @@ async function syncBbmRecordsFromCloud(silent = true) {
       // Gabungkan pula data BBM dari fallback riwayat_perjadin / lampiran SPT non-DKI bila ada
       if (window._fallbackBbmFromTrips instanceof Map) {
         for (const [uid, fbRec] of window._fallbackBbmFromTrips.entries()) {
-          if (!uid || !fbRec) continue;
+          if (!uid || !fbRec || !hasBbmNominal(fbRec)) continue;
           if (isBbmLinkedToDkiOnlyTrip(fbRec)) continue;
           const existing = bbmMap.get(uid);
           const merged = mergeBbmRecordsCleanly(existing, fbRec);
@@ -1154,7 +1169,7 @@ async function syncBbmRecordsFromCloud(silent = true) {
       // Gabungkan dengan localStorage browser (data berkas bensin lokal)
       const localArr = readRawLocalBbmList();
       localArr.forEach(locRec => {
-        if (!locRec || !locRec.id) return;
+        if (!locRec || !locRec.id || !hasBbmNominal(locRec)) return;
         if (locRec.id === 'bbm_sample' && !locRec.cloudId && (Number(locRec.nilaiTotal) || 0) <= 0) return;
         const prev = bbmMap.get(locRec.id);
         bbmMap.set(locRec.id, mergeBbmRecordsCleanly(prev, locRec));
@@ -1171,6 +1186,7 @@ async function syncBbmRecordsFromCloud(silent = true) {
         : (typeof isCurrentUserAdmin === 'function' && isCurrentUserAdmin());
       const needPushToDb = mergedList.filter(r => {
         if (!r || !r.id) return false;
+        if (!hasBbmNominal(r)) return false;
         if (isBbmLinkedToDkiOnlyTrip(r)) return false;
         if (hasBbmCollection) return !r.cloudId;
         return !r.cloudId && !r.fallbackTripCloudId;
@@ -1230,7 +1246,7 @@ async function pushUnsyncedBbmRecordsToCloud(showToast = true) {
   }
 
   const list = readRawLocalBbmList();
-  const targets = list.filter(r => r && !r.cloudId && !isBbmLinkedToDkiOnlyTrip(r));
+  const targets = list.filter(r => r && hasBbmNominal(r) && !r.cloudId && !isBbmLinkedToDkiOnlyTrip(r));
   let pushed = 0;
   for (const item of targets) {
     const id = await uploadBbmRecordToCloud(item);

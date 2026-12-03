@@ -12,7 +12,7 @@
     "js/02-supabase/01-klien-dan-konfigurasi.js?v=20261126_14",
     "js/02-supabase/02-gerbang-login.js?v=20261127_02",
     "js/02-supabase/03-proses-autentikasi.js?v=20261126_13",
-    "js/02-supabase/04-sinkron-riwayat-cloud.js?v=20261127_36",
+    "js/02-supabase/04-sinkron-riwayat-cloud.js?v=20261203_01",
     "js/02-supabase/05-modal-auth-dan-konfigurasi.js?v=20261126_13",
     "js/02-supabase/06-kelola-pengguna.js?v=20261201_02",
     "js/03-data/01-data-pegawai.js?v=20261202_01",
@@ -42,10 +42,10 @@
     "js/08-ui/07-modal-selamat-datang.js?v=20261126_13",
     "js/08-ui/08-modal-pmk.js?v=20261126_13",
     "js/08-ui/09-daftar-pegawai.js?v=20261126_13",
-    "js/08-ui/10-autosave-draft.js?v=20261130_06",
-    "js/08-ui/11-riwayat-perjalanan.js?v=20261130_08",
+    "js/08-ui/10-autosave-draft.js?v=20261203_01",
+    "js/08-ui/11-riwayat-perjalanan.js?v=20261203_01",
     "js/08-ui/12-modal-dokumen-pdf.js?v=20261126_13",
-    "js/08-ui/13-reimburse-bbm-ui.js?v=20261130_05",
+    "js/08-ui/13-reimburse-bbm-ui.js?v=20261203_01",
     "js/08-ui/14-dashboard-eksekutif.js?v=20261201_07"
 ];
   const documentReady = new Promise(resolve => {

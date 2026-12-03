@@ -20,6 +20,9 @@ function getBbmStorageList(options = {}) {
   const normHelper = (typeof normalizeBbmRecordState === 'function')
     ? normalizeBbmRecordState
     : (r => r);
+  const hasNominal = (typeof window.hasBbmNominal === 'function')
+    ? window.hasBbmNominal
+    : (r => Number(r && r.nilaiTotal) > 0);
   const mergeHelper = (typeof mergeBbmRecordsCleanly === 'function')
     ? mergeBbmRecordsCleanly
     : ((a, b) => ({ ...(a || {}), ...(b || {}) }));
@@ -34,7 +37,7 @@ function getBbmStorageList(options = {}) {
       const localArr = JSON.parse(raw);
       if (Array.isArray(localArr)) {
         localArr.forEach(item => {
-          if (!item || !item.id) return;
+          if (!item || !item.id || !hasNominal(item)) return;
           if (item.id === 'bbm_sample' && !item.cloudId && (Number(item.nilaiTotal) || 0) <= 0) return;
           const norm = normHelper(item);
           if (norm) byId.set(norm.id, mergeHelper(byId.get(norm.id), norm));
@@ -48,7 +51,7 @@ function getBbmStorageList(options = {}) {
   // 2. Tarik dari cache fallback riwayat_perjadin bila ada yang belum masuk BBM_STORAGE_KEY
   if (window._fallbackBbmFromTrips instanceof Map) {
     for (const [uid, fb] of window._fallbackBbmFromTrips.entries()) {
-      if (!uid || !fb || isDkiConflict(fb)) continue;
+      if (!uid || !fb || !hasNominal(fb) || isDkiConflict(fb)) continue;
       const norm = normHelper(fb);
       if (norm) byId.set(uid, mergeHelper(byId.get(uid), norm));
     }
@@ -61,7 +64,7 @@ function getBbmStorageList(options = {}) {
       trips.forEach(trip => {
         if (!trip || (typeof isDkiJakartaTrip === 'function' && isDkiJakartaTrip(trip))) return;
         const bbm = trip.bbmData || (trip.draft && trip.draft.bbmData) || (typeof getCachedBbmRecord === 'function' ? getCachedBbmRecord(trip) : null);
-        if (bbm && bbm.id && !isDkiConflict(bbm)) {
+        if (bbm && bbm.id && hasNominal(bbm) && !isDkiConflict(bbm)) {
           const cloned = { ...bbm };
           if (!cloned.noST && trip.noST) cloned.noST = trip.noST;
           if (!cloned.agenda && trip.agenda) cloned.agenda = trip.agenda;
@@ -1455,6 +1458,15 @@ function collectBbmFormData() {
 async function saveCurrentBbmRecord() {
   if (window._isSavingBbm) return false;
   const record = collectBbmFormData();
+  const hasNominal = typeof window.hasBbmNominal === 'function'
+    ? window.hasBbmNominal(record)
+    : Number(record.nilaiTotal) > 0;
+  if (!hasNominal) {
+    if (typeof showRefreshToast === 'function') {
+      showRefreshToast('Nominal BBM Belum Diisi', 'Berkas BBM tidak dibuat atau disimpan. Isi nominal struk terlebih dahulu jika memang ada pengeluaran BBM.');
+    }
+    return false;
+  }
 
   // Wajib terhubung ke SPT Induk Perjalanan Dinas (Non-DKI): tidak boleh disimpan tanpa SPT Induk
   const parentCheck = validateBbmParentSpt(record);
