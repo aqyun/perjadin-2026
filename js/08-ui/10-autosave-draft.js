@@ -114,6 +114,11 @@ function collectPerjadinDraftData() {
     });
   }
 
+  const bbmData = typeof collectBbmFormData === 'function' ? collectBbmFormData() : null;
+  const hasBbmNominal = typeof window.hasBbmNominal === 'function'
+    ? window.hasBbmNominal(bbmData)
+    : Number(bbmData?.nilaiTotal) > 0;
+
   return {
     version: 1,
     savedAt: Date.now(),
@@ -126,7 +131,7 @@ function collectPerjadinDraftData() {
     hotels,
     customCosts,
     manualMeals,
-    bbmData: (typeof collectBbmFormData === 'function' ? collectBbmFormData() : null)
+    bbmData: hasBbmNominal ? bbmData : null
   };
 }
 

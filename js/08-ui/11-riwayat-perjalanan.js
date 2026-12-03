@@ -85,7 +85,7 @@ window.isTripBbmRecord = isTripBbmRecord;
 function cacheBbmRecord(trip, record = null) {
   if (isDkiJakartaTrip(trip)) return null;
   const bbm = record || trip?.bbmData || trip?.draft?.bbmData;
-  if (!bbm) return null;
+  if (!bbm || (typeof window.hasBbmNominal === 'function' && !window.hasBbmNominal(bbm))) return null;
   window._bbmCloudRecords = window._bbmCloudRecords || new Map();
   window._bbmCloudTripIndex = window._bbmCloudTripIndex || new Map();
   const recordId = String(bbm.id || (trip?.id ? `bbm_trip_${trip.id}` : ''));

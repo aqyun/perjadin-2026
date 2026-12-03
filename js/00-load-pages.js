@@ -12,7 +12,7 @@
     "js/02-supabase/01-klien-dan-konfigurasi.js?v=20261126_14",
     "js/02-supabase/02-gerbang-login.js?v=20261127_02",
     "js/02-supabase/03-proses-autentikasi.js?v=20261126_13",
-    "js/02-supabase/04-sinkron-riwayat-cloud.js?v=20261127_36",
+    "js/02-supabase/04-sinkron-riwayat-cloud.js?v=20261203_01",
     "js/02-supabase/05-modal-auth-dan-konfigurasi.js?v=20261126_13",
     "js/02-supabase/06-kelola-pengguna.js?v=20261201_02",
     "js/03-data/01-data-pegawai.js?v=20261202_01",
@@ -30,7 +30,7 @@
     "js/06-documents/01-render-nominatif-dan-rekap.js?v=20261201_04",
     "js/06-documents/02-render-rincian-per-orang.js?v=20261201_27",
     "js/06-documents/03-render-dpr-per-orang.js?v=20261130_09",
-    "js/06-documents/04-render-bbm.js?v=20261202_02",
+    "js/06-documents/04-render-bbm.js?v=20261202_03",
     "js/07-excel/01-ekspor-impor-excel.js?v=20261201_07",
     "js/07-excel/02-ekspor-bbm-excel.js?v=20261130_31",
     "js/08-ui/01-mode-tampilan.js?v=20261126_13",
@@ -42,10 +42,10 @@
     "js/08-ui/07-modal-selamat-datang.js?v=20261126_13",
     "js/08-ui/08-modal-pmk.js?v=20261126_13",
     "js/08-ui/09-daftar-pegawai.js?v=20261126_13",
-    "js/08-ui/10-autosave-draft.js?v=20261130_06",
-    "js/08-ui/11-riwayat-perjalanan.js?v=20261130_08",
+    "js/08-ui/10-autosave-draft.js?v=20261203_01",
+    "js/08-ui/11-riwayat-perjalanan.js?v=20261203_01",
     "js/08-ui/12-modal-dokumen-pdf.js?v=20261126_13",
-    "js/08-ui/13-reimburse-bbm-ui.js?v=20261130_05",
+    "js/08-ui/13-reimburse-bbm-ui.js?v=20261203_01",
     "js/08-ui/14-dashboard-eksekutif.js?v=20261201_07"
 ];
   const documentReady = new Promise(resolve => {
@@ -65,7 +65,7 @@
       }
       element.innerHTML = template;
     } else {
-      const response = await fetch(path);
+      const response = await fetch(path, { cache: 'no-cache' });
       if (!response.ok) throw new Error(`Gagal memuat ${path} (HTTP ${response.status})`);
       element.innerHTML = await response.text();
     }
