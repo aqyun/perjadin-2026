@@ -24,7 +24,7 @@ async function handleAuthLogin(e) {
 
   const client = getSupabaseClient();
   if (!client) {
-    showAuthAlert(alertEl, 'error', 'Supabase belum terhubung. Periksa konfigurasi API Key.');
+    showAuthAlert(alertEl, 'error', 'Server database PerdinKu belum terhubung. Muat ulang halaman dan coba lagi.');
     return;
   }
 
@@ -166,7 +166,7 @@ async function handleAuthSignUp(e) {
 
   const client = getSupabaseClient();
   if (!client) {
-    showAuthAlert(alertEl, 'error', 'Supabase belum terhubung. Periksa konfigurasi API Key.');
+    showAuthAlert(alertEl, 'error', 'Server database PerdinKu belum terhubung. Muat ulang halaman dan coba lagi.');
     return;
   }
 
@@ -314,7 +314,7 @@ async function handleGateLogin(e) {
 
   const client = getSupabaseClient();
   if (!client) {
-    showAuthAlert(alertEl, 'error', 'Supabase belum terhubung. Silakan klik tombol "Set Supabase API" di bawah.');
+    showAuthAlert(alertEl, 'error', 'Server database PerdinKu belum terhubung. Muat ulang halaman dan coba lagi.');
     return;
   }
 
@@ -401,7 +401,7 @@ async function handleGateSignUp(e) {
 
   const client = getSupabaseClient();
   if (!client) {
-    showAuthAlert(alertEl, 'error', 'Supabase belum terhubung. Periksa konfigurasi API Key.');
+    showAuthAlert(alertEl, 'error', 'Server database PerdinKu belum terhubung. Muat ulang halaman dan coba lagi.');
     return;
   }
 
@@ -487,7 +487,7 @@ async function handleGateForgotPassword(e) {
 
   const client = getSupabaseClient();
   if (!client) {
-    showAuthAlert(alertEl, 'error', 'Supabase belum terhubung. Periksa konfigurasi API Key.');
+    showAuthAlert(alertEl, 'error', 'Server database PerdinKu belum terhubung. Muat ulang halaman dan coba lagi.');
     return;
   }
 

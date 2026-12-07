@@ -271,49 +271,6 @@
   </div>
 </div>
 
-<!-- ============================================================ MODAL KONFIGURASI SUPABASE -->
-<div class="welcome-overlay no-print" id="sbConfigOverlay" role="dialog" aria-modal="true" aria-labelledby="sbConfigTitle" onclick="handleSbConfigBackdrop(event)">
-  <div class="welcome-modal auth-modal-card">
-    <button type="button" class="icon-btn welcome-close" onclick="closeSbConfigModal()" aria-label="Tutup jendela">
-      <svg class="ico"><use href="#i-close"></use></svg>
-    </button>
-    <div class="auth-modal-header">
-      <div class="auth-logo-badge">
-        <svg class="ico" style="width:18px;height:18px;fill:none;stroke:#3ecf8e;stroke-width:2;"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        <span>Supabase Connection</span>
-      </div>
-      <h3 class="auth-modal-title" id="sbConfigTitle">Koneksi Database Cloud</h3>
-      <p class="auth-modal-sub">Hubungkan PerdinKu dengan project Supabase Anda untuk berbagi riwayat perjalanan dinas secara aman.</p>
-    </div>
-
-    <form onsubmit="saveSbConfig(event)" class="auth-form" style="padding: 0 4px;">
-      <div class="auth-field">
-        <label for="sbCfgUrl">Project URL Supabase</label>
-        <input type="text" id="sbCfgUrl" value="https://nrwnovsmbbacngmktrhz.supabase.co" required>
-        <small class="auth-field-hint">Dapat dilihat di Project Settings ➔ API ➔ Project URL.</small>
-      </div>
-      <div class="auth-field">
-        <label for="sbCfgAnon">Project API Key (Anon / Public Key)</label>
-        <textarea id="sbCfgAnon" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." required style="width:100%;font-family:monospace;font-size:11px;padding:8px;border-radius:6px;border:1px solid #cbd5e1;resize:vertical;"></textarea>
-        <small class="auth-field-hint" style="line-height:1.4;display:block;margin-top:4px;">
-          Gunakan <strong>Anon Public Key</strong> (diawali <code>eyJhbGci...</code> atau <code>sb_publishable_...</code>).<br>
-          <span style="color:#e11d48;font-weight:600;">⚠️ Jangan gunakan Secret Key (sb_secret_...) di browser!</span>
-        </small>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button type="submit" class="btn btn-primary btn-auth-submit" style="flex:1;">
-          <svg class="ico"><use href="#i-save"></use></svg>
-          <span>Simpan &amp; Hubungkan</span>
-        </button>
-        <button type="button" class="btn btn-outline" onclick="resetSbConfigToDefault()" title="Kembalikan URL &amp; API Key bawaan proyek" style="white-space:nowrap;font-size:12px;padding:10px 14px;">
-          <svg class="ico"><use href="#i-refresh"></use></svg>
-          <span>Reset Default</span>
-        </button>
-      </div>
-    </form>
-  </div>
-</div>
-
 <!-- ============================================================ PMK VIEWER MODAL -->
 <div class="pmk-overlay no-print" id="pmkOverlay" role="dialog" aria-modal="true" aria-labelledby="pmkTitle" onclick="handlePmkBackdrop(event)">
   <div class="pmk-modal" id="pmkModal">

@@ -64,7 +64,7 @@ async function handleAuthForgotPassword(e) {
 
   const client = getSupabaseClient();
   if (!client) {
-    showAuthAlert(alertEl, 'error', 'Supabase belum terhubung. Periksa konfigurasi API Key.');
+    showAuthAlert(alertEl, 'error', 'Server database PerdinKu belum terhubung. Muat ulang halaman dan coba lagi.');
     return;
   }
 
@@ -128,7 +128,7 @@ async function handleAuthUpdatePassword(e) {
 
   const client = getSupabaseClient();
   if (!client) {
-    showAuthAlert(alertEl, 'error', 'Supabase belum terhubung.');
+    showAuthAlert(alertEl, 'error', 'Server database PerdinKu belum terhubung.');
     return;
   }
 
