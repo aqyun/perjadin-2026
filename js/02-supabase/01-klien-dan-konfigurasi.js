@@ -25,21 +25,15 @@ function getCurrentAuthUser() {
   return currentAuthUser;
 }
 
-// Ambil konfigurasi URL dan Anon Key dari localStorage atau default tertanam
+// Ambil konfigurasi URL server PocketBase (selalu memakai server PerdinKu)
 function getSupabaseConfig() {
-  let storedUrl = (localStorage.getItem(STORAGE_KEY_SB_URL) || '').trim();
-  if (storedUrl.includes('supabase.co')) {
+  try {
     localStorage.removeItem(STORAGE_KEY_SB_URL);
-    storedUrl = '';
-  }
-  let storedAnon = (localStorage.getItem(STORAGE_KEY_SB_ANON) || '').trim();
-  if (storedAnon && (storedAnon.includes('postgres') || storedAnon.includes('secret') || storedAnon.startsWith('eyJhbGci'))) {
     localStorage.removeItem(STORAGE_KEY_SB_ANON);
-    storedAnon = '';
-  }
+  } catch (e) {}
   return {
-    url: storedUrl || DEFAULT_SUPABASE_URL,
-    anonKey: storedAnon || DEFAULT_SUPABASE_ANON_KEY
+    url: DEFAULT_SUPABASE_URL,
+    anonKey: DEFAULT_SUPABASE_ANON_KEY
   };
 }
 

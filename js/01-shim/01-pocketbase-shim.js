@@ -82,6 +82,11 @@
       const first = Object.values(data)[0];
       if (first && first.message) msg = first.message;
     }
+    if (msg === 'Something went wrong.') {
+      if (status === 0 || status === 502 || status === 503 || status === 530) {
+        msg = `Koneksi ke server database terputus sementara (HTTP ${status || 'Network'}). Silakan coba lagi sebentar lagi.`;
+      }
+    }
     return { message: msg, status, code: (e && e.response && e.response.code) || status };
   }
 

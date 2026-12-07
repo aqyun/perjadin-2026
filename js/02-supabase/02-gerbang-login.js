@@ -147,18 +147,6 @@ function renderAuthWidget() {
   const container = document.getElementById('authTopbarWidget');
   if (!container) return;
 
-  const cfg = getSupabaseConfig();
-  if (!cfg.anonKey) {
-    container.innerHTML = `
-      <button type="button" class="btn-tool btn-tool-auth-setup" onclick="openSbConfigModal()" title="Hubungkan Database Supabase (Masukkan Anon Public Key)">
-        <span class="auth-dot auth-dot-warn"></span>
-        <svg class="ico"><use href="#i-sliders"></use></svg>
-        <span>Set Supabase API</span>
-      </button>
-    `;
-    return;
-  }
-
   if (!currentAuthUser) {
     container.innerHTML = `
       <button type="button" class="btn-tool btn-tool-auth" onclick="openAuthModal('login')" title="Masuk / Daftar Akun untuk sinkronisasi cloud">
@@ -208,10 +196,6 @@ function renderAuthWidget() {
         <button type="button" class="user-dd-item" onclick="openUserManagementModal(); toggleUserDropdown();">
           <svg class="ico"><use href="#i-user"></use></svg>
           <span>Kelola Pengguna Tim</span>
-        </button>
-        <button type="button" class="user-dd-item" onclick="openSbConfigModal(); toggleUserDropdown();">
-          <svg class="ico"><use href="#i-sliders"></use></svg>
-          <span>Pengaturan Supabase</span>
         </button>
         ` : ''}
         <div class="user-dd-divider"></div>

@@ -1,0 +1,1653 @@
+/* ==========================================================================
+   css/35-tema-fintech.css
+   TEMA ATM: "Fintech Banking App – UI Animation" (Alamin Hossen / Dribbble)
+   - Silky Borderless Squircle Geometry (24px–28px) & Full Pill Controls (999px)
+   - Palet Pastel Color-Block + Pitch Black:
+     * Ice Mint (#d6f4f5), Periwinkle Lavender (#d8d8fb / #e8e8fc),
+       Electric Yellow (#fff000), Pitch Black (#050505), Mint Green (#4ade80)
+   - Animasi mikro springy pada tab, tombol, kartu KPI, dan input.
+   - Layar saja (@media screen); logic JS & dokumen cetak/output tidak disentuh.
+   ========================================================================== */
+
+@media screen {
+  /* ========================================================================
+     1. TOKENS & PALET UTAMA (FINTECH PASTEL + PITCH BLACK)
+     ======================================================================== */
+  :root {
+    --ft-black: #050505;
+    --ft-black-soft: #14151a;
+    --ft-yellow: #fff000;
+    --ft-yellow-soft: #fff88a;
+    --ft-mint: #d6f4f5;
+    --ft-mint-bright: #4ade80;
+    --ft-lavender: #d8d8fb;
+    --ft-lavender-soft: #ececfd;
+
+    --ink: #050505;
+    --ink-2: #22232b;
+    --muted: #6c7080;
+    --faint: #989cad;
+    --line: rgba(5, 5, 5, 0.06);
+    --line-strong: rgba(5, 5, 5, 0.11);
+    --surface: #ffffff;
+    --surface-2: #f3f5fc;
+    --surface-1: #f3f5fc;
+    --canvas: #edf6f7;
+
+    --brand: #050505;
+    --brand-400: #b4b4fc;
+    --brand-500: #7c7cf5;
+    --brand-600: #050505;
+    --brand-700: #1f2028;
+    --primary: #050505;
+    --mint: #22c55e;
+    --gold: #fff000;
+    --danger: #ef4444;
+    --ok: #16a34a;
+
+    --r-lg: 26px;
+    --r-md: 20px;
+    --r-sm: 14px;
+    --ring: 0 0 0 3.5px rgba(124, 124, 245, 0.24);
+    --shadow-sm: 0 2px 8px rgba(10, 12, 24, 0.04);
+    --shadow: 0 14px 36px -18px rgba(12, 16, 36, 0.12), 0 2px 8px rgba(12, 16, 36, 0.03);
+
+    --font: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-display: 'DM Sans', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --border-color: var(--line);
+    --border-strong: var(--line-strong);
+    --border-subtle: rgba(5, 5, 5, 0.04);
+    --bg-main: var(--surface-2);
+    --bg-card: var(--surface);
+    --card-bg: var(--surface);
+    --text-main: var(--ink);
+    --text-primary: var(--ink);
+    --text-secondary: var(--muted);
+    --text-sub: var(--muted);
+    --text-muted: var(--muted);
+    --text-1: var(--ink-2);
+  }
+
+  html[data-theme="dark"] {
+    --ink: #f8fafc;
+    --ink-2: #d4d7e3;
+    --muted: #9499ad;
+    --faint: #676c80;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.14);
+    --surface: #111217;
+    --surface-2: #191b22;
+    --surface-1: #191b22;
+    --canvas: #050505;
+
+    --brand: #fff000;
+    --brand-500: #d8d8fb;
+    --brand-600: #fff000;
+    --brand-700: #d6f4f5;
+    --primary: #fff000;
+
+    --ring: 0 0 0 3.5px rgba(255, 240, 0, 0.22);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.45);
+    --shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.75);
+
+    --border-color: var(--line);
+    --border-strong: var(--line-strong);
+    --border-subtle: rgba(255, 255, 255, 0.05);
+    --bg-main: var(--surface-2);
+    --bg-card: var(--surface);
+    --card-bg: var(--surface);
+    --text-main: var(--ink);
+    --text-primary: var(--ink);
+    --text-secondary: var(--muted);
+    --text-sub: var(--muted);
+    --text-muted: var(--muted);
+    --text-1: var(--ink-2);
+    color-scheme: dark;
+  }
+
+  /* ========================================================================
+     2. CANVAS SILKY PASTEL, TIPOGRAFI & ANIMASI TRANSISI HALAMAN
+     ======================================================================== */
+  body {
+    color: var(--ink);
+    background-color: var(--canvas);
+    background-image:
+      radial-gradient(880px 620px at 12% 4%, rgba(214, 244, 245, 0.9), transparent 62%),
+      radial-gradient(820px 580px at 94% 12%, rgba(216, 216, 251, 0.82), transparent 60%),
+      radial-gradient(720px 520px at 56% 98%, rgba(255, 240, 0, 0.14), transparent 60%);
+  }
+
+  html[data-theme="dark"] body {
+    background-color: var(--canvas);
+    background-image:
+      radial-gradient(880px 620px at 14% 4%, rgba(214, 244, 245, 0.06), transparent 60%),
+      radial-gradient(820px 580px at 94% 12%, rgba(216, 216, 251, 0.08), transparent 60%),
+      radial-gradient(720px 520px at 56% 98%, rgba(255, 240, 0, 0.05), transparent 60%);
+  }
+
+  ::selection {
+    background: var(--ft-yellow);
+    color: var(--ft-black);
+  }
+
+  * {
+    scrollbar-color: rgba(5, 5, 5, 0.16) transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(5, 5, 5, 0.16);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--ft-black);
+  }
+
+  html[data-theme="dark"] * {
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  }
+
+  html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+    background: var(--ft-yellow);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-500);
+    outline-offset: 2px;
+  }
+
+  .topbar h1,
+  .dash-greeting-title,
+  .dashboard-hero-title,
+  .flow-hero h2,
+  .gate-hero-title,
+  .gate-form-title,
+  .loader-brand-title,
+  .kpi-number,
+  .clock-val,
+  .card-title,
+  .dash-section-title,
+  .sbm-hero-title,
+  .bbm-hero-title,
+  .welcome-title {
+    font-family: var(--font-display);
+    letter-spacing: -0.028em;
+  }
+
+  /* UI Animation: Transisi Tab & Staggered Micro-Motion */
+  @keyframes fintechFadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.992);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .tab-content.active > * {
+    animation: fintechFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .tab-content.active > *:nth-child(2) { animation-delay: 0.04s; }
+  .tab-content.active > *:nth-child(3) { animation-delay: 0.08s; }
+  .tab-content.active > *:nth-child(4) { animation-delay: 0.12s; }
+
+  .btn:active,
+  .btn-tool:active,
+  .btn-dash-action:active,
+  .btn-filter-pill:active,
+  .theme-opt:active {
+    transform: scale(0.96) !important;
+  }
+
+  /* ========================================================================
+     3. SPLASH LOADER & PAGE TRANSITION LOADER
+     ======================================================================== */
+  .app-loader {
+    background: #050505;
+    color: #ffffff;
+  }
+
+  .loader-backdrop {
+    background:
+      radial-gradient(circle at 24% 24%, rgba(214, 244, 245, 0.16) 0%, transparent 50%),
+      radial-gradient(circle at 78% 76%, rgba(216, 216, 251, 0.18) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(255, 240, 0, 0.08) 0%, #050505 70%);
+  }
+
+  .loader-pulse-ring {
+    border-color: var(--ft-yellow);
+    opacity: 0.55;
+  }
+
+  .loader-logo {
+    filter: drop-shadow(0 8px 22px rgba(214, 244, 245, 0.3));
+  }
+
+  .loader-fill {
+    background: linear-gradient(90deg, var(--ft-mint), var(--ft-yellow), var(--ft-lavender));
+    box-shadow: 0 0 14px rgba(255, 240, 0, 0.45);
+  }
+
+  .loader-badge {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--ft-mint);
+  }
+
+  .loader-badge-dot {
+    background: var(--ft-mint-bright);
+    box-shadow: 0 0 8px var(--ft-mint-bright);
+  }
+
+  .tab-progress {
+    background: linear-gradient(90deg, var(--ft-mint), var(--ft-yellow), var(--ft-lavender));
+  }
+
+  .aesthetic-spinner {
+    border-top-color: var(--ft-yellow);
+    border-right-color: var(--ft-mint);
+  }
+
+  /* ========================================================================
+     4. AUTH GATE SCREEN — PITCH-BLACK STAGE + PASTEL COLOR-BLOCK SPLIT
+     ======================================================================== */
+  .auth-gate-screen {
+    background:
+      radial-gradient(760px 560px at 14% 12%, rgba(214, 244, 245, 0.14), transparent 58%),
+      radial-gradient(720px 540px at 88% 88%, rgba(216, 216, 251, 0.16), transparent 58%),
+      radial-gradient(480px 380px at 50% 50%, rgba(255, 240, 0, 0.05), transparent 65%),
+      #050505;
+  }
+
+  .auth-gate-wrapper {
+    border-radius: 32px;
+    background: #ffffff;
+    border: none;
+    box-shadow: 0 36px 90px -20px rgba(0, 0, 0, 0.8);
+  }
+
+  @media (min-width: 861px) {
+    .auth-gate-wrapper {
+      flex-direction: row-reverse;
+      padding: 14px;
+      gap: 14px;
+      max-width: 1100px;
+      min-height: 640px;
+    }
+
+    .auth-gate-hero {
+      flex: 1.05;
+      border-radius: 24px;
+      padding: 36px 34px;
+    }
+
+    .auth-gate-form-panel {
+      flex: 0.95;
+      padding: 34px 40px;
+      border-radius: 24px;
+    }
+  }
+
+  html[data-theme="dark"] .auth-gate-wrapper {
+    background: var(--surface);
+    box-shadow: 0 36px 90px -20px rgba(0, 0, 0, 0.95);
+  }
+
+  /* Showcase Card: Soft Periwinkle Lavender + Electric Yellow Wallet Stack Accent */
+  .auth-gate-hero {
+    background:
+      linear-gradient(162deg, #050505 0%, #12131c 62%, #1d1e30 100%);
+    border: none;
+  }
+
+  .hero-orb.orb-1 {
+    background: var(--ft-lavender);
+    opacity: 0.25;
+  }
+
+  .hero-orb.orb-2 {
+    background: var(--ft-yellow);
+    opacity: 0.18;
+  }
+
+  .gov-official-badge {
+    color: var(--ft-black);
+    background: var(--ft-mint);
+    border: none;
+    font-weight: 800;
+  }
+
+  .gov-badge-dot {
+    background: var(--ft-black);
+    box-shadow: none;
+  }
+
+  .gate-hero-logo-box {
+    background: var(--ft-yellow);
+    border: none;
+    border-radius: 50%;
+  }
+
+  .gate-hero-title .title-year {
+    background: linear-gradient(90deg, var(--ft-yellow), var(--ft-mint), var(--ft-lavender));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .gate-feature-item {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s ease;
+  }
+
+  .gate-feature-item:hover {
+    background: rgba(216, 216, 251, 0.14);
+    border-color: rgba(216, 216, 251, 0.28);
+    transform: translateX(-4px);
+  }
+
+  .feat-icon-box {
+    background: var(--ft-lavender);
+    border: none;
+    color: var(--ft-black);
+    border-radius: 14px;
+  }
+
+  .feat-icon-box .ico {
+    color: var(--ft-black) !important;
+  }
+
+  .gate-hero-footer .ico {
+    color: var(--ft-mint-bright) !important;
+  }
+
+  .auth-gate-form-panel {
+    background: var(--surface);
+  }
+
+  .gate-kicker {
+    color: var(--ft-black);
+    background: var(--ft-lavender-soft);
+    border: none;
+    padding: 5px 13px;
+    border-radius: 999px;
+    display: inline-block;
+    margin-bottom: 10px;
+    font-weight: 800;
+  }
+
+  .gate-form-title {
+    color: var(--ink);
+    font-size: 28px;
+  }
+
+  .gate-form-sub {
+    color: var(--muted);
+  }
+
+  /* Segmented Control gaya "Premium / Basic" */
+  .gate-tab-switcher {
+    background: var(--ft-lavender-soft);
+    border: none;
+    border-radius: 999px;
+    padding: 4px;
+  }
+
+  .gate-tab-btn {
+    color: var(--muted);
+    border-radius: 999px;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .gate-tab-btn.active {
+    background: var(--ft-black);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(5, 5, 5, 0.16);
+  }
+
+  html[data-theme="dark"] .gate-tab-switcher {
+    background: var(--surface-2);
+  }
+
+  html[data-theme="dark"] .gate-tab-btn.active {
+    background: var(--ft-yellow);
+    color: var(--ft-black);
+  }
+
+  .gate-input-group label {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .gate-input-group input {
+    background: var(--surface-2);
+    border: 1.5px solid transparent;
+    color: var(--ink);
+    border-radius: 16px;
+  }
+
+  .gate-input-group input:focus {
+    background: var(--surface);
+    border-color: var(--brand-500);
+    box-shadow: var(--ring);
+  }
+
+  .gate-forgot-link,
+  .gate-footer-hint a {
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: rgba(124, 124, 245, 0.5);
+    text-underline-offset: 3px;
+  }
+
+  .btn-gate-primary {
+    background: var(--ft-black);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    box-shadow: 0 10px 24px -8px rgba(5, 5, 5, 0.36);
+    transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-gate-primary:hover {
+    background: #1c1d24;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -8px rgba(5, 5, 5, 0.45);
+  }
+
+  html[data-theme="dark"] .btn-gate-primary {
+    background: var(--ft-yellow);
+    color: var(--ft-black);
+  }
+
+  /* ========================================================================
+     5. SIDEBAR & NAVBAR: SILKY FLOATING FINTECH RAIL + PITCH-BLACK ACTIVE PILL
+     ======================================================================== */
+  .sidebar {
+    background: linear-gradient(178deg, #ffffff 0%, #f5f5fe 54%, #eaf7f8 100%);
+    color: var(--ink);
+    border-right: none;
+    box-shadow: 12px 0 36px -18px rgba(12, 16, 36, 0.12);
+  }
+
+  @media (min-width: 1025px) {
+    .sidebar {
+      inset: 14px auto 14px 14px;
+      width: 274px;
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 18px 46px -18px rgba(12, 16, 36, 0.14);
+    }
+
+    .app-main {
+      margin-left: 302px;
+    }
+
+    .workspace {
+      padding: 20px 26px 52px;
+      max-width: 1440px;
+      margin: 0 auto;
+      width: 100%;
+    }
+  }
+
+  .sidebar::before {
+    background:
+      radial-gradient(280px 180px at 10% 0%, rgba(216, 216, 251, 0.55), transparent 70%),
+      radial-gradient(260px 180px at 100% 100%, rgba(214, 244, 245, 0.65), transparent 70%);
+  }
+
+  .sidebar-brand {
+    padding: 18px 18px 15px;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+  }
+
+  .brand-logo-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--ft-black);
+    box-shadow: 0 6px 14px -4px rgba(5, 5, 5, 0.25);
+  }
+
+  .brand-logo {
+    width: 30px;
+    height: 30px;
+  }
+
+  .brand-copy strong {
+    color: var(--ft-black);
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .brand-copy span {
+    color: var(--muted);
+    font-size: 10.5px;
+  }
+
+  .sidebar-close {
+    background: var(--ft-lavender-soft) !important;
+    border: none !important;
+    color: var(--ft-black) !important;
+    border-radius: 50% !important;
+  }
+
+  .sidebar-nav {
+    padding: 10px 12px 18px;
+  }
+
+  .nav-label {
+    color: var(--muted);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    margin: 18px 8px 7px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .nav-label::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ft-lavender);
+    flex: none;
+  }
+
+  .nav-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  /* Opsi Menu: Clean Pill + Pastel Circle Icon + Solid Pitch-Black Active Capsule */
+  .tab-btn {
+    position: relative;
+    color: var(--ink-2);
+    background: transparent;
+    border: none;
+    border-radius: 999px;
+    padding: 6px 12px 6px 7px;
+    gap: 10px;
+    margin: 3px 0;
+    font-weight: 600;
+    font-size: 12.6px;
+    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tab-btn .nav-ico {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-grid;
+    place-items: center;
+    background: var(--ft-lavender-soft);
+    color: var(--ft-black);
+    flex: none;
+    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tab-btn .nav-ico .ico {
+    width: 15px;
+    height: 15px;
+  }
+
+  .tab-btn:hover {
+    background: rgba(216, 216, 251, 0.45);
+    color: var(--ft-black);
+    transform: translateX(4px);
+  }
+
+  .tab-btn:hover .nav-ico {
+    background: var(--ft-mint);
+    transform: scale(1.06);
+  }
+
+  .tab-btn.active {
+    background: var(--ft-black);
+    color: #ffffff !important;
+    font-weight: 700;
+    box-shadow: 0 10px 22px -10px rgba(5, 5, 5, 0.45);
+    transform: none;
+  }
+
+  .tab-btn.active::after {
+    content: "";
+    margin-left: auto;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ft-mint-bright);
+    flex: none;
+  }
+
+  .tab-btn.active .nav-ico,
+  .tab-btn.active:hover .nav-ico {
+    background: var(--ft-yellow);
+    color: var(--ft-black) !important;
+    transform: none;
+  }
+
+  /* Footer Theme Segmented Control */
+  .sidebar-foot {
+    border-top: 1px solid var(--line);
+    background: rgba(236, 236, 253, 0.45);
+    padding: 12px 14px 14px;
+  }
+
+  .theme-seg {
+    background: var(--ft-lavender-soft);
+    border: none;
+    border-radius: 999px;
+    padding: 3.5px;
+  }
+
+  .theme-opt {
+    color: var(--muted);
+    border-radius: 999px;
+    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .theme-opt.active {
+    background: var(--ft-black);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 4px 10px rgba(5, 5, 5, 0.2);
+  }
+
+  .side-note {
+    background: rgba(255, 255, 255, 0.8);
+    border: none;
+    color: var(--ink);
+    border-radius: 16px;
+  }
+
+  .side-note-dot {
+    background: var(--ft-mint-bright);
+    box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.22);
+  }
+
+  /* Dark Mode Sidebar */
+  html[data-theme="dark"] .sidebar {
+    background: linear-gradient(178deg, #111217 0%, #15171f 100%);
+    color: var(--ink);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.8);
+  }
+
+  html[data-theme="dark"] .brand-logo-wrap {
+    background: var(--ft-yellow);
+  }
+
+  html[data-theme="dark"] .brand-copy strong {
+    color: #ffffff;
+  }
+
+  html[data-theme="dark"] .tab-btn {
+    color: var(--ink-2);
+  }
+
+  html[data-theme="dark"] .tab-btn .nav-ico {
+    background: rgba(255, 255, 255, 0.08);
+    color: #e5e7eb;
+  }
+
+  html[data-theme="dark"] .tab-btn:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: #ffffff;
+  }
+
+  html[data-theme="dark"] .tab-btn.active {
+    background: var(--ft-yellow);
+    color: var(--ft-black) !important;
+  }
+
+  html[data-theme="dark"] .tab-btn.active .nav-ico,
+  html[data-theme="dark"] .tab-btn.active:hover .nav-ico {
+    background: var(--ft-black);
+    color: var(--ft-yellow) !important;
+  }
+
+  html[data-theme="dark"] .tab-btn.active::after {
+    background: var(--ft-black);
+  }
+
+  html[data-theme="dark"] .sidebar-foot {
+    background: rgba(0, 0, 0, 0.25);
+  }
+
+  html[data-theme="dark"] .theme-seg {
+    background: var(--surface-2);
+  }
+
+  html[data-theme="dark"] .theme-opt.active {
+    background: var(--ft-yellow);
+    color: var(--ft-black);
+  }
+
+  html[data-theme="dark"] .side-note {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  /* ========================================================================
+     6. TOPBAR BORDERLESS FROSTED CAPSULE & ACTION PILLS
+     ======================================================================== */
+  .topbar {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 10px 30px -18px rgba(12, 16, 36, 0.1);
+  }
+
+  @media (min-width: 1025px) {
+    .topbar {
+      top: 14px;
+      margin: 14px 26px 0;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 22px;
+      padding: 10px 20px;
+      min-height: 64px;
+    }
+  }
+
+  html[data-theme="dark"] .topbar {
+    background: rgba(17, 18, 23, 0.84);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .eyebrow {
+    color: var(--ft-black);
+    background: var(--ft-lavender-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  html[data-theme="dark"] .eyebrow {
+    background: rgba(216, 216, 251, 0.15);
+    color: var(--ft-lavender);
+  }
+
+  .icon-btn {
+    background: var(--ft-lavender-soft);
+    border: none;
+    color: var(--ft-black);
+    border-radius: 50%;
+  }
+
+  .icon-btn:hover {
+    background: var(--ft-black);
+    color: #ffffff;
+  }
+
+  /* Tombol Topbar: Pitch Black Simpan Data + Pastel Secondary Pills */
+  .btn-tool {
+    border-radius: 999px;
+    padding: 0 15px;
+    height: 37px;
+    border: none;
+    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-tool.btn-tool-save,
+  .btn-topbar-save.btn-split-main {
+    background: var(--ft-black) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-top-left-radius: 999px !important;
+    border-bottom-left-radius: 999px !important;
+    box-shadow: 0 8px 20px -8px rgba(5, 5, 5, 0.45) !important;
+  }
+
+  .btn-tool.btn-tool-save .ico,
+  .btn-topbar-save.btn-split-main .ico,
+  .btn-tool.btn-tool-save-arrow .ico,
+  .btn-split-arrow .ico {
+    color: var(--ft-yellow) !important;
+  }
+
+  .btn-tool.btn-tool-save-arrow,
+  .btn-split-arrow {
+    background: var(--ft-black) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-top-right-radius: 999px !important;
+    border-bottom-right-radius: 999px !important;
+    height: 37px;
+    width: 32px;
+    box-shadow: none !important;
+  }
+
+  .btn-tool.btn-tool-save:hover,
+  .btn-topbar-save.btn-split-main:hover,
+  .btn-tool.btn-tool-save-arrow:hover,
+  .btn-split-arrow:hover {
+    background: #1c1d24 !important;
+  }
+
+  .btn-tool.btn-tool-secondary,
+  .btn-topbar-load {
+    background: var(--ft-mint);
+    color: var(--ft-black);
+  }
+
+  .btn-tool.btn-tool-pmk,
+  .btn-topbar-pmk {
+    background: var(--ft-lavender-soft);
+    color: var(--ft-black);
+  }
+
+  .btn-tool.btn-tool-secondary:hover,
+  .btn-topbar-load:hover,
+  .btn-tool.btn-tool-pmk:hover,
+  .btn-topbar-pmk:hover {
+    background: var(--ft-black);
+    color: #ffffff;
+  }
+
+  .btn-tool.btn-tool-secondary:hover .ico,
+  .btn-topbar-load:hover .ico,
+  .btn-tool.btn-tool-pmk:hover .ico,
+  .btn-topbar-pmk:hover .ico {
+    color: var(--ft-yellow);
+  }
+
+  .btn-tool-icon,
+  .topbar .info-btn {
+    border-radius: 50%;
+    width: 37px;
+    height: 37px;
+    background: var(--ft-lavender-soft);
+    border: none;
+    color: var(--ft-black);
+  }
+
+  .btn-tool-icon:hover,
+  .topbar .info-btn:hover {
+    background: var(--ft-black);
+    color: #ffffff;
+  }
+
+  .user-profile-pill {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+
+  .user-avatar-circle,
+  .user-dd-avatar {
+    background: var(--ft-black);
+    color: var(--ft-yellow);
+  }
+
+  html[data-theme="dark"] .btn-tool.btn-tool-save,
+  html[data-theme="dark"] .btn-topbar-save.btn-split-main,
+  html[data-theme="dark"] .btn-tool.btn-tool-save-arrow,
+  html[data-theme="dark"] .btn-split-arrow {
+    background: var(--ft-yellow) !important;
+    color: var(--ft-black) !important;
+  }
+
+  html[data-theme="dark"] .btn-tool.btn-tool-save .ico,
+  html[data-theme="dark"] .btn-topbar-save.btn-split-main .ico,
+  html[data-theme="dark"] .btn-tool.btn-tool-save-arrow .ico,
+  html[data-theme="dark"] .btn-split-arrow .ico {
+    color: var(--ft-black) !important;
+  }
+
+  html[data-theme="dark"] .btn-tool.btn-tool-secondary,
+  html[data-theme="dark"] .btn-topbar-load,
+  html[data-theme="dark"] .btn-tool.btn-tool-pmk,
+  html[data-theme="dark"] .btn-topbar-pmk,
+  html[data-theme="dark"] .btn-tool-icon,
+  html[data-theme="dark"] .topbar .info-btn,
+  html[data-theme="dark"] .user-profile-pill {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  /* ========================================================================
+     7. DASHBOARD: PITCH-BLACK INSIGHTS HERO + 3 PASTEL/YELLOW KPI CARDS
+     ======================================================================== */
+  #tab-dashboard.active {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  #tab-dashboard .dash-hero-card {
+    order: 1;
+    margin-bottom: 0;
+  }
+
+  #tab-dashboard .dash-monitoring-section {
+    order: 2;
+    margin-bottom: 0 !important;
+  }
+
+  #tab-dashboard .dashboard-recent-card {
+    order: 3;
+    margin-bottom: 0;
+  }
+
+  #tab-dashboard .dash-features-section {
+    order: 4;
+    margin-bottom: 0;
+  }
+
+  /* Hero Card: Pitch Black dengan Efek Stacked Yellow Peek di Atas */
+  .dash-hero-card,
+  .dashboard-hero-card,
+  .flow-hero {
+    background: #050505 !important;
+    border: none !important;
+    border-radius: 28px;
+    box-shadow: 0 -8px 0 -2px var(--ft-yellow), 0 24px 50px -20px rgba(5, 5, 5, 0.45) !important;
+    margin-top: 8px;
+  }
+
+  .dash-hero-card::before,
+  .dashboard-hero-card::after {
+    background: radial-gradient(circle, rgba(216, 216, 251, 0.2) 0%, transparent 66%) !important;
+  }
+
+  .dash-hero-card::after,
+  .flow-hero::after {
+    background: radial-gradient(circle, rgba(214, 244, 245, 0.16) 0%, transparent 66%) !important;
+  }
+
+  .dash-hero-badge,
+  .dashboard-hero-kicker {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: var(--ft-mint) !important;
+  }
+
+  .dash-pulse-dot {
+    background: var(--ft-mint-bright);
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+  }
+
+  .dash-user-highlight {
+    background: linear-gradient(90deg, var(--ft-yellow) 0%, var(--ft-mint) 55%, var(--ft-lavender) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .btn-dash-action {
+    border-radius: 999px;
+    padding: 11px 20px;
+  }
+
+  .btn-dash-primary {
+    background: var(--ft-yellow) !important;
+    color: var(--ft-black) !important;
+    font-weight: 800;
+    border: none !important;
+    box-shadow: 0 8px 20px -6px rgba(255, 240, 0, 0.4) !important;
+  }
+
+  .btn-dash-primary:hover {
+    background: var(--ft-yellow-soft) !important;
+    transform: translateY(-2px);
+  }
+
+  .btn-dash-bbm {
+    background: var(--ft-lavender) !important;
+    color: var(--ft-black) !important;
+    border: none !important;
+    font-weight: 800;
+    box-shadow: none !important;
+  }
+
+  .btn-dash-outline {
+    color: var(--ft-mint);
+    border-color: rgba(214, 244, 245, 0.35);
+  }
+
+  .hero-glass-chip {
+    background: rgba(20, 21, 28, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  /* 3 KPI Cards: Color-Blocked Pastel Lavender, Ice Mint & Electric Yellow! */
+  .dashboard-kpi-grid .kpi-card {
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 24px 24px 22px;
+    border-radius: 26px;
+    border: none;
+    box-shadow: var(--shadow);
+    gap: 14px;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  }
+
+  .dashboard-kpi-grid .kpi-card::before {
+    display: none;
+  }
+
+  .dashboard-kpi-grid .kpi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 38px -18px rgba(5, 5, 5, 0.22);
+  }
+
+  .kpi-card-processing {
+    background: var(--ft-lavender) !important;
+    color: var(--ft-black) !important;
+  }
+
+  .kpi-card-disbursed {
+    background: var(--ft-mint) !important;
+    color: var(--ft-black) !important;
+  }
+
+  .kpi-card-total {
+    background: var(--ft-yellow) !important;
+    color: var(--ft-black) !important;
+  }
+
+  .kpi-card-processing .kpi-label,
+  .kpi-card-disbursed .kpi-label,
+  .kpi-card-total .kpi-label,
+  .kpi-card-processing .kpi-hint,
+  .kpi-card-disbursed .kpi-hint,
+  .kpi-card-total .kpi-hint,
+  .kpi-card-processing .kpi-unit,
+  .kpi-card-disbursed .kpi-unit,
+  .kpi-card-total .kpi-unit {
+    color: rgba(5, 5, 5, 0.64) !important;
+  }
+
+  .kpi-card-processing .kpi-number,
+  .kpi-card-disbursed .kpi-number,
+  .kpi-card-total .kpi-number {
+    color: var(--ft-black) !important;
+    font-size: 38px;
+  }
+
+  .kpi-icon-wrap {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: none !important;
+    background: var(--ft-black) !important;
+    color: #ffffff !important;
+  }
+
+  .kpi-card-disbursed .kpi-icon-wrap {
+    color: var(--ft-mint-bright) !important;
+  }
+
+  .kpi-card-total .kpi-icon-wrap {
+    color: var(--ft-yellow) !important;
+  }
+
+  /* Flow Stepper */
+  .flow-kicker {
+    color: var(--ft-yellow);
+  }
+
+  .flow-kicker::before {
+    background: var(--ft-yellow);
+  }
+
+  .flow-steps {
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
+    padding: 6px;
+    border-radius: 999px;
+    gap: 4px;
+  }
+
+  .flow-steps li {
+    background: transparent;
+    border-color: transparent;
+    padding: 6px 12px 6px 8px;
+  }
+
+  .flow-steps li.on {
+    background: var(--ft-yellow);
+    color: var(--ft-black);
+    font-weight: 800;
+  }
+
+  .flow-steps li.on span {
+    background: var(--ft-black);
+    color: var(--ft-yellow);
+  }
+
+  /* ========================================================================
+     8. KARTU BENTO, INSIGHTS PROGRESS & FITUR HUB
+     ======================================================================== */
+  .card,
+  .dash-bento-card,
+  .dash-feat-card,
+  .sbm-viewer-cockpit-card,
+  .rincian-cockpit-card {
+    background: var(--surface);
+    border: none;
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+  }
+
+  html[data-theme="dark"] .card,
+  html[data-theme="dark"] .dash-bento-card,
+  html[data-theme="dark"] .dash-feat-card,
+  html[data-theme="dark"] .sbm-viewer-cockpit-card,
+  html[data-theme="dark"] .rincian-cockpit-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  .card-head,
+  .sbm-viewer-head {
+    background: transparent;
+    border-bottom: 1px solid var(--line);
+    padding: 18px 24px;
+  }
+
+  .card-ico,
+  .sbm-viewer-ico {
+    background: var(--ft-lavender-soft);
+    border: none;
+    color: var(--ft-black);
+    box-shadow: none;
+    border-radius: 14px;
+  }
+
+  .card-badge {
+    color: var(--ft-black);
+    background: var(--ft-mint);
+    border: none;
+  }
+
+  html[data-theme="dark"] .card-ico,
+  html[data-theme="dark"] .sbm-viewer-ico {
+    background: rgba(216, 216, 251, 0.16);
+    color: var(--ft-lavender);
+  }
+
+  html[data-theme="dark"] .card-badge {
+    background: rgba(255, 240, 0, 0.16);
+    color: var(--ft-yellow);
+  }
+
+  .dash-feat-card {
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease;
+  }
+
+  .dash-feat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px -18px rgba(5, 5, 5, 0.16);
+  }
+
+  .dash-feat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    border: none !important;
+  }
+
+  .dash-feat-tag {
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 4px 11px;
+  }
+
+  .dash-feat-bottom {
+    padding-top: 12px;
+    border-top: 1px dashed var(--line-strong);
+    justify-content: space-between;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .dash-feat-bottom .ico {
+    width: 30px !important;
+    height: 30px !important;
+    padding: 7px;
+    border-radius: 50%;
+    background: var(--ft-lavender-soft);
+    color: var(--ft-black);
+    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dash-feat-card:hover .dash-feat-bottom .ico {
+    background: var(--ft-black);
+    color: var(--ft-yellow);
+    transform: translateX(3px);
+  }
+
+  .dashboard-progress-fill {
+    background: linear-gradient(90deg, var(--ft-black) 0%, var(--brand-500) 50%, var(--ft-mint-bright) 100%) !important;
+    background-size: 200% 100% !important;
+  }
+
+  .cal-today {
+    background: var(--ft-black) !important;
+    color: var(--ft-yellow) !important;
+    box-shadow: none !important;
+  }
+
+  .btn-cal-add-task {
+    background: var(--ft-lavender-soft);
+    color: var(--ft-black);
+    border: none;
+    border-radius: 999px;
+  }
+
+  .btn-cal-add-task:hover {
+    background: var(--ft-black);
+    color: var(--ft-yellow);
+  }
+
+  /* ========================================================================
+     9. FORM CONTROLS, GRID ANTI-KOSONG, BUTTONS & COCKPIT RINCIAN
+     ======================================================================== */
+  @media (min-width: 960px) {
+    #tab-input .form-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: start;
+      gap: 16px;
+    }
+
+    #tab-input .form-grid > [data-field="noST"],
+    #tab-input .form-grid > [data-field="tglST"],
+    #tab-input .form-grid > [data-field="tglSPD"],
+    #tab-input .form-grid > [data-field="tglBerangkat"],
+    #tab-input .form-grid > [data-field="tglKembali"],
+    #tab-input .form-grid > .form-group:has(#lamaTugas) {
+      grid-column: span 4;
+    }
+
+    #tab-input .form-grid > [data-field="provinsiTujuan"],
+    #tab-input .form-grid > [data-field="kotaTujuan"] {
+      grid-column: span 6;
+    }
+
+    #tab-input .form-grid > [data-field="kodeKegiatan"],
+    #tab-input .form-grid > [data-field="kodeSubKegiatan"],
+    #tab-input .form-grid > [data-field="mak"],
+    #tab-input .form-grid > [data-field="metodePembayaran"] {
+      grid-column: span 3;
+    }
+
+    #tab-input .form-grid > .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    #tab-input .action-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    #tab-input .action-card-zip {
+      grid-column: 1 / -1;
+      background: var(--ft-black);
+      color: #ffffff;
+    }
+
+    #tab-input .action-card-zip:hover {
+      background: #171820;
+    }
+
+    #tab-input .action-card-zip .action-body strong {
+      color: #ffffff;
+    }
+
+    #tab-input .action-card-zip .action-body small {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    #tab-input .action-card-zip .action-ico {
+      background: var(--ft-yellow);
+      color: var(--ft-black);
+    }
+
+    #tab-input .action-card-zip .action-arrow {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--ft-yellow);
+    }
+  }
+
+  @media (min-width: 760px) and (max-width: 959px) {
+    #tab-input .form-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #tab-input .form-grid > .form-group.full {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 760px) {
+    #tab-pengaturan .form-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    #tab-rekap-kuitansi .form-grid {
+      grid-template-columns: minmax(260px, 460px);
+    }
+  }
+
+  .form-group input:not([type="checkbox"]):not([type="radio"]),
+  .form-group select,
+  .form-group textarea,
+  .field-control input,
+  .field-control select,
+  .field-control textarea,
+  .field-select-pro,
+  .field-input-pro,
+  .hotel-field-input,
+  .custom-route-field input {
+    border: 1.5px solid transparent;
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 15px;
+  }
+
+  .form-group input:not([type="checkbox"]):not([type="radio"]):focus,
+  .form-group select:focus,
+  .form-group textarea:focus,
+  .field-control input:focus,
+  .field-select-pro:focus,
+  .field-input-pro:focus,
+  .hotel-field-input:focus,
+  .hotel-stepper-wrap:focus-within,
+  .custom-route-field input:focus,
+  .custom-cost-name:focus,
+  .custom-cost-assignee:focus-within,
+  .custom-cost-assignee input:focus,
+  .manual-meal-table select:focus,
+  .manual-meal-table input:focus,
+  .st-prefix-wrap:focus-within,
+  .spd-prefix-wrap:focus-within {
+    background: var(--surface) !important;
+    border-color: var(--brand-500) !important;
+    box-shadow: var(--ring) !important;
+  }
+
+  .st-prefix-wrap,
+  .spd-prefix-wrap {
+    background: var(--surface-2);
+    border: 1.5px solid transparent;
+    border-radius: 15px;
+  }
+
+  .btn {
+    border-radius: 999px;
+    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-primary {
+    background: var(--ft-black);
+    color: #ffffff;
+    box-shadow: 0 8px 20px -8px rgba(5, 5, 5, 0.45);
+  }
+
+  .btn-primary:hover {
+    background: #1d1e26;
+    transform: translateY(-1px);
+  }
+
+  html[data-theme="dark"] .btn-primary {
+    background: var(--ft-yellow);
+    color: var(--ft-black);
+  }
+
+  .btn-secondary {
+    background: var(--ft-lavender-soft);
+    color: var(--ft-black);
+    border: none;
+  }
+
+  .btn-secondary:hover {
+    background: var(--ft-black);
+    color: #ffffff;
+  }
+
+  .btn-row {
+    background: rgba(255, 255, 255, 0.85);
+    border: none;
+    border-radius: 999px;
+    padding: 8px 14px;
+    box-shadow: var(--shadow);
+  }
+
+  @media (min-width: 1025px) {
+    .btn-row {
+      top: 90px;
+    }
+  }
+
+  html[data-theme="dark"] .btn-row {
+    background: rgba(17, 18, 23, 0.9);
+  }
+
+  .action-card {
+    background: var(--surface-2);
+    border: none;
+    border-radius: 20px;
+  }
+
+  .action-card:hover {
+    background: var(--ft-lavender-soft);
+    transform: translateY(-2px);
+  }
+
+  .action-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: none;
+    color: var(--ft-black);
+  }
+
+  .action-card:hover .action-ico {
+    background: var(--ft-black);
+    color: var(--ft-yellow);
+  }
+
+  .action-arrow {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #ffffff;
+    color: var(--ft-black);
+  }
+
+  .custom-kind-btn.active,
+  .meal-mode-btn.is-active,
+  .btn-mode-toggle.is-active {
+    background: var(--ft-black) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+  }
+
+  .opt-check-inline input[type="checkbox"]:checked,
+  .opt-tile input[type="checkbox"]:checked {
+    background-color: var(--ft-black) !important;
+    border-color: var(--ft-black) !important;
+  }
+
+  .opt-check-multiprov:has(input:checked),
+  .opt-tile:has(input:checked),
+  .opt-konsumsi-pill:has(input:checked) {
+    border-color: var(--brand-500) !important;
+    background: var(--ft-lavender-soft) !important;
+  }
+
+  .rincian-emp-chip.active,
+  html[data-theme="dark"] .rincian-emp-chip.active {
+    border-color: var(--ft-black) !important;
+    background: var(--ft-black) !important;
+    color: #ffffff !important;
+  }
+
+  .rincian-emp-chip.active .emp-chip-avatar {
+    background: var(--ft-yellow) !important;
+    color: var(--ft-black) !important;
+  }
+
+  .btn-auto-spd {
+    background: var(--ft-black) !important;
+    color: var(--ft-yellow) !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+  }
+
+  /* ========================================================================
+     10. RIWAYAT, FILTER PILLS, KAMUS SBM & BBM WEB UI
+     ======================================================================== */
+  .history-filter-pill-row {
+    background: var(--ft-lavender-soft);
+    border: none;
+    padding: 6px;
+    border-radius: 999px;
+  }
+
+  .btn-filter-pill {
+    border-radius: 999px;
+  }
+
+  .btn-filter-pill.active {
+    background: var(--ft-black) !important;
+    border-color: var(--ft-black) !important;
+    color: #ffffff !important;
+    box-shadow: none;
+  }
+
+  .history-card {
+    border: none;
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .history-card.card-method-ls {
+    border-left: 5px solid var(--ft-mint-bright);
+  }
+
+  .history-card.card-method-kkp {
+    border-left: 5px solid var(--brand-500);
+  }
+
+  .sbm-viewer-badge-tag {
+    background: var(--ft-mint);
+    color: var(--ft-black);
+    border-radius: 999px;
+  }
+
+  .sbm-viewer-btn-pmk {
+    border-radius: 999px;
+    background: var(--ft-lavender-soft);
+    border: none;
+    color: var(--ft-black);
+  }
+
+  .sbm-viewer-btn-pmk:hover,
+  .sbm-chip-btn.active {
+    background: var(--ft-black);
+    color: #ffffff;
+  }
+
+  #tab-bbm .bbm-hero-icon {
+    background: var(--ft-black);
+    color: var(--ft-yellow);
+    border-radius: 50%;
+    box-shadow: none;
+  }
+
+  #tab-bbm .bbm-hero-tag {
+    background: var(--ft-yellow);
+    border: none;
+    color: var(--ft-black);
+  }
+
+  #tab-bbm .bbm-sub-nav {
+    border-radius: 999px;
+    background: var(--ft-lavender-soft);
+    border: none;
+    padding: 5px;
+  }
+
+  #tab-bbm .bbm-sub-nav-btn,
+  #tab-bbm .bbm-doc-nav-pill {
+    border-radius: 999px;
+  }
+
+  #tab-bbm .bbm-sub-nav-btn.active,
+  #tab-bbm .bbm-doc-nav-pill.active {
+    background: var(--ft-black);
+    color: #ffffff;
+    box-shadow: none;
+  }
+
+  /* ========================================================================
+     11. MODALS & FLOATING PITCH-BLACK CAPSULE MOBILE NAV
+     ======================================================================== */
+  .welcome-modal,
+  .pmk-modal,
+  .auth-modal-card,
+  .user-mgmt-modal-card,
+  .export-progress-card,
+  .trip-pdf-modal {
+    background: var(--surface);
+    border-radius: 28px;
+    border: none;
+    box-shadow: 0 32px 80px -20px rgba(5, 5, 5, 0.38);
+  }
+
+  @media (max-width: 1024px) {
+    .bottom-nav-mobile {
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--ft-black);
+      box-shadow: 0 18px 42px -10px rgba(5, 5, 5, 0.6);
+      padding: 6px 10px;
+    }
+
+    .bottom-nav-btn {
+      color: #9ca3af;
+      border-radius: 999px;
+    }
+
+    .bottom-nav-btn.active {
+      color: var(--ft-black) !important;
+      background: var(--ft-yellow) !important;
+      font-weight: 800;
+    }
+  }
+
+  /* Bingkai luar pratinjau dokumen cetak tetap putih bersih */
+  [id$="Out"] {
+    border: none;
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+  }
+}

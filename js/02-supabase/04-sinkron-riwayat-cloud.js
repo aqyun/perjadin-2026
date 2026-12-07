@@ -455,7 +455,7 @@ async function syncTripsFromCloud(silent = false) {
 
   const client = getSupabaseClient();
   if (!client) {
-    if (!silent) alert('Database Supabase belum terhubung.');
+    if (!silent) alert('Server database PerdinKu belum terhubung.');
     return;
   }
 
