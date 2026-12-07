@@ -103,20 +103,23 @@ function renderTripDates() {
 
     const segs = empTripSegments.get(id) || [];
     const customLegs = (typeof empTripDestinations !== 'undefined') ? (empTripDestinations.get(id) || []) : [];
+    const empAngkutRaw = (typeof empTripAlatAngkut !== 'undefined') ? (empTripAlatAngkut.get(id) || '') : '';
     const hasCustomDates = segs.length > 0;
     const hasCustomDest = customLegs.length > 0;
-    const isAnyCustom = hasCustomDates || hasCustomDest;
+    const hasCustomAngkut = !!empAngkutRaw;
+    const isAnyCustom = hasCustomDates || hasCustomDest || hasCustomAngkut;
 
     let statusBadgeText = 'Ikut global';
     let statusBadgeClass = 'is-global';
-    if (hasCustomDates && hasCustomDest) {
-      statusBadgeText = 'Jadwal & rute khusus';
-      statusBadgeClass = 'is-custom';
-    } else if (hasCustomDates) {
-      statusBadgeText = 'Jadwal khusus';
-      statusBadgeClass = 'is-custom';
-    } else if (hasCustomDest) {
-      statusBadgeText = customLegs.length > 1 ? `${customLegs.length} kota tujuan` : 'Tujuan khusus';
+    const customParts = [];
+    if (hasCustomDates) customParts.push('jadwal');
+    if (hasCustomDest) customParts.push(customLegs.length > 1 ? `${customLegs.length} kota` : 'tujuan');
+    if (hasCustomAngkut) customParts.push('alat angkut');
+    if (customParts.length) {
+      const cap = customParts[0][0].toUpperCase() + customParts[0].slice(1);
+      statusBadgeText = customParts.length === 1
+        ? `${cap} khusus`
+        : `${cap}${customParts.length > 2 ? ', ' + customParts[1] : ''} & ${customParts[customParts.length - 1]} khusus`;
       statusBadgeClass = 'is-custom';
     }
 
@@ -234,6 +237,21 @@ function renderTripDates() {
       }
     }
 
+    const empAngkutKey = typeof parseAlatAngkutModeKey === 'function' ? parseAlatAngkutModeKey(empAngkutRaw) : '';
+    const globalAngkutLabel = typeof getGlobalAlatAngkutEffective === 'function' ? getGlobalAlatAngkutEffective(id) : 'Transportasi Darat';
+    const angkutSectionHtml = `
+      <div class="trip-subrow">
+        <span class="trip-sub-label">Angkutan</span>
+        <div class="trip-angkut-bar">
+          <div class="trip-angkut-seg" role="group" aria-label="Pilih alat angkut untuk ${safeEsc(name)}">
+            <button type="button" class="trip-angkut-pill ${!empAngkutKey ? 'is-active' : ''}" onclick="setEmpAlatAngkut(${id}, '')">Ikut global (${safeEsc(globalAngkutLabel)})</button>
+            <button type="button" class="trip-angkut-pill ${empAngkutKey === 'darat' ? 'is-active' : ''}" onclick="setEmpAlatAngkut(${id}, 'darat')">Transportasi Darat</button>
+            <button type="button" class="trip-angkut-pill ${empAngkutKey === 'laut' ? 'is-active' : ''}" onclick="setEmpAlatAngkut(${id}, 'laut')">Transportasi Laut</button>
+            <button type="button" class="trip-angkut-pill ${empAngkutKey === 'udara' ? 'is-active' : ''}" onclick="setEmpAlatAngkut(${id}, 'udara')">Transportasi Udara</button>
+          </div>
+        </div>
+      </div>`;
+
     return `<div class="trip-row ${isAnyCustom ? 'is-custom' : 'is-global'}" data-emp-row="${id}">
       <div class="trip-row-head">
         <div class="trip-row-person">
@@ -246,6 +264,7 @@ function renderTripDates() {
       <div class="trip-row-body">
         ${dateSectionHtml}
         ${destSectionHtml}
+        ${angkutSectionHtml}
       </div>
     </div>`;
   }).join('');
@@ -457,10 +476,32 @@ function resetEmpDates(id) {
   if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
 }
 
+function setEmpAlatAngkut(id, modeKey) {
+  if (typeof empTripAlatAngkut === 'undefined') return;
+  const numId = Number(id);
+  const labels = {
+    darat: 'Transportasi Darat',
+    laut: 'Transportasi Laut',
+    udara: 'Transportasi Udara'
+  };
+  if (!modeKey || !labels[modeKey]) {
+    empTripAlatAngkut.delete(numId);
+  } else {
+    empTripAlatAngkut.set(numId, labels[modeKey]);
+  }
+  renderTripDates();
+  if (document.getElementById('tab-sppd-perorangan')?.classList.contains('active') && typeof renderSPPDPerorangan === 'function') {
+    renderSPPDPerorangan();
+  }
+  if (typeof markPerjadinUnsaved === 'function') markPerjadinUnsaved(true);
+  if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
+}
+
 function clearAll() {
   selectedEmpIds.clear();
   empTripSegments.clear();
   if (typeof empTripDestinations !== 'undefined') empTripDestinations.clear();
+  if (typeof empTripAlatAngkut !== 'undefined') empTripAlatAngkut.clear();
   renderEmployeeList();
   renderSelectedTags();
   renderTripDates();

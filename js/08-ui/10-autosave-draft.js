@@ -47,7 +47,7 @@ function collectPerjadinDraftData() {
     'persenUH', 'jenisKegiatan', 'cbKonsumsi',
     'jmlMakanRapat', 'jmlSnackRapat', 'tarifMakan', 'tarifSnack', 'cbTarifMakanManual',
     'cbMultiProvinsi', 'provinsiTujuan1', 'provinsiTujuan2', 'kotaTujuan1', 'kotaTujuan2',
-    'hariProvinsi1', 'hariProvinsi2', 'cbKonsumsiBiasa', 'manualMakanMode', 'metodePembayaran',
+    'hariProvinsi1', 'hariProvinsi2', 'cbKonsumsiBiasa', 'manualMakanMode', 'metodePembayaran', 'alatAngkut',
     'lk_tanggalMasuk', 'lk_pelaksana', 'lk_nomorSPM', 'lk_nomorSPD', 'lk_jenisPerjalanan', 'lk_metodePembayaran'
   ];
 
@@ -85,6 +85,9 @@ function collectPerjadinDraftData() {
   const spdMap = (typeof spdPerEmployee !== 'undefined' && spdPerEmployee) ? { ...spdPerEmployee } : {};
   const costCfg = (typeof employeeCostConfig !== 'undefined' && employeeCostConfig) ? employeeCostConfig : {};
   const transports = (typeof employeeTransports !== 'undefined' && employeeTransports) ? employeeTransports : {};
+  const empAlatAngkut = (typeof empTripAlatAngkut !== 'undefined' && empTripAlatAngkut)
+    ? [...empTripAlatAngkut.entries()]
+    : [];
 
   const hotels = [];
   document.querySelectorAll('#hotelList .hotel-row').forEach(row => {
@@ -143,6 +146,7 @@ function collectPerjadinDraftData() {
     spdMap,
     costCfg,
     transports,
+    empAlatAngkut,
     hotels,
     customCosts,
     manualMeals,
@@ -213,6 +217,15 @@ function restorePerjadinDraftData(data) {
   }
   if (typeof employeeTransports !== 'undefined' && data.transports) {
     employeeTransports = { ...data.transports };
+  }
+  if (typeof empTripAlatAngkut !== 'undefined' && empTripAlatAngkut) {
+    empTripAlatAngkut.clear();
+    if (Array.isArray(data.empAlatAngkut)) {
+      data.empAlatAngkut.forEach(([id, val]) => {
+        const norm = typeof normalizeAlatAngkutText === 'function' ? normalizeAlatAngkutText(val) : String(val || '').trim();
+        if (norm) empTripAlatAngkut.set(Number(id), norm);
+      });
+    }
   }
 
   if (typeof renderEmployeeList === 'function') renderEmployeeList();
@@ -292,6 +305,7 @@ function restorePerjadinDraftData(data) {
   if (typeof hitungLama === 'function') hitungLama();
   if (typeof updateSbmWarnings === 'function') updateSbmWarnings();
   if (typeof updateAllSpdSuffixLabels === 'function') updateAllSpdSuffixLabels();
+  if (typeof syncAlatAngkutUI === 'function') syncAlatAngkutUI();
   if (typeof renderRincianTransportEditor === 'function') renderRincianTransportEditor();
   if (typeof refreshHotelSummaries === 'function') refreshHotelSummaries();
 
@@ -397,6 +411,9 @@ function resetPerjadinForm(isSilent = false) {
   if (typeof empTripDestinations !== 'undefined' && empTripDestinations) {
     empTripDestinations.clear();
   }
+  if (typeof empTripAlatAngkut !== 'undefined' && empTripAlatAngkut) {
+    empTripAlatAngkut.clear();
+  }
   if (typeof spdPerEmployee !== 'undefined') {
     spdPerEmployee = {};
   }
@@ -458,6 +475,7 @@ function resetPerjadinForm(isSilent = false) {
   const uhPersentase = document.getElementById('uhPersentase'); if (uhPersentase) uhPersentase.value = '1';
   const cbDPR = document.getElementById('cbDPR'); if (cbDPR) cbDPR.checked = true;
   const cbTiket = document.getElementById('cbTiket'); if (cbTiket) cbTiket.checked = false;
+  const alatAngkut = document.getElementById('alatAngkut'); if (alatAngkut) alatAngkut.value = '';
   const cbKonsumsi = document.getElementById('cbKonsumsi'); if (cbKonsumsi) cbKonsumsi.checked = false;
   const cbKonsumsiBiasa = document.getElementById('cbKonsumsiBiasa'); if (cbKonsumsiBiasa) cbKonsumsiBiasa.checked = false;
   const persenUH = document.getElementById('persenUH'); if (persenUH) persenUH.value = '100%';
@@ -487,6 +505,7 @@ function resetPerjadinForm(isSilent = false) {
   if (typeof changeProvince === 'function') changeProvince();
   if (typeof toggleUHFields === 'function') toggleUHFields();
   if (typeof toggleHotelFields === 'function') toggleHotelFields();
+  if (typeof syncAlatAngkutUI === 'function') syncAlatAngkutUI();
   if (typeof renderTripHistory === 'function') renderTripHistory();
 
   if (typeof showTab === 'function') showTab('input');

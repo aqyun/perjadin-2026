@@ -35,8 +35,10 @@ function getDefaultCostConfig(empId) {
     hotelActive: document.getElementById('cbHotel') ? document.getElementById('cbHotel').checked : false,
     hotelMode: 'sbm',
     hotelName: '',
+    hotelProvId: '',
     hotelNights: rawHotelNights || 1,
     hotelPrice: rawHotelPrice,
+    hotels: [],
     tickets: []
   };
 }
@@ -394,7 +396,7 @@ function renderRincianCockpit(targetEmpId) {
   if (radHotelManual) radHotelManual.checked = isManualHotel;
 
   if (hotelSbmCard) hotelSbmCard.style.display = isManualHotel ? 'none' : 'block';
-  if (hotelManualCard) hotelManualCard.style.display = isManualHotel ? 'grid' : 'none';
+  if (hotelManualCard) hotelManualCard.style.display = isManualHotel ? 'block' : 'none';
 
   const sbmRate = sbm ? getHotelRate(sbm, emp.gol) : 0;
   const hotelGolLabel = document.getElementById('rc_hotelGolLabel');
@@ -425,6 +427,8 @@ function renderRincianCockpit(targetEmpId) {
 
   const hotelPriceEl = document.getElementById('rc_hotelPrice') || document.getElementById('rc_hotelRateManual');
   if (hotelPriceEl) hotelPriceEl.value = cfg.hotelPrice ? (typeof rp === 'function' ? rp(cfg.hotelPrice) : 'Rp ' + cfg.hotelPrice) : '';
+
+  renderCockpitManualHotels(empId);
 
   // Pane 3: Tiket
   renderCockpitTickets(empId);
@@ -853,6 +857,316 @@ function onCockpitHotelChange(isBlur = false, inputEl = null) {
   if (typeof renderRincian === 'function') renderRincian();
 }
 
+function getEmployeeManualHotelsList(cfg, fallbackNights = 1) {
+  if (!cfg) return [];
+  if (Array.isArray(cfg.hotels) && cfg.hotels.length > 0) {
+    return cfg.hotels.map(h => ({
+      name: h?.name || '',
+      provId: String(h?.provId || ''),
+      nights: Math.max(0, Number(h?.nights) || 0),
+      price: Math.max(0, Number(h?.price) || 0)
+    }));
+  }
+  return [{
+    name: cfg.hotelName || '',
+    provId: String(cfg.hotelProvId || ''),
+    nights: (cfg.hotelNights > 0) ? Number(cfg.hotelNights) : Math.max(1, Number(fallbackNights) || 1),
+    price: Math.max(0, Number(cfg.hotelPrice) || 0)
+  }];
+}
+
+function syncLegacyHotelFieldsFromList(cfg) {
+  if (!cfg || !Array.isArray(cfg.hotels) || !cfg.hotels.length) return;
+  const totalNights = cfg.hotels.reduce((s, h) => s + Math.max(0, Number(h.nights) || 0), 0);
+  const first = cfg.hotels[0];
+  const names = cfg.hotels.map(h => (h.name || '').trim()).filter(Boolean);
+  cfg.hotelName = names.length ? names.join(' dan ') : (first.name || '');
+  cfg.hotelProvId = String(first.provId || '');
+  cfg.hotelNights = Math.max(1, totalNights || 1);
+  cfg.hotelPrice = Number(first.price) || 0;
+}
+
+function buildCockpitHotelProvOptionsHtml(selectedProvId, defaultLabel) {
+  const list = (typeof sbmData !== 'undefined' && Array.isArray(sbmData)) ? sbmData : [];
+  const safeEsc = s => (typeof escHtml === 'function' ? escHtml(s) : String(s || ''));
+  const opts = [`<option value="">-- Ikut Provinsi Pegawai (${safeEsc(defaultLabel)}) --</option>`];
+  list.forEach(s => {
+    const label = typeof formatProvinsi === 'function' ? formatProvinsi(s.provinsi) : s.provinsi;
+    const sel = String(selectedProvId || '') === String(s.id) ? 'selected' : '';
+    opts.push(`<option value="${s.id}" ${sel}>${safeEsc(label)}</option>`);
+  });
+  return opts.join('');
+}
+
+function resolveHotelRowSbm(empId, provId) {
+  if (provId && typeof sbmData !== 'undefined' && Array.isArray(sbmData)) {
+    const matched = sbmData.find(s => String(s.id) === String(provId));
+    if (matched) return matched;
+  }
+  return typeof getEmpSbm === 'function' ? getEmpSbm(empId) : (typeof getSBM === 'function' ? getSBM() : null);
+}
+
+function renderCockpitManualHotels(empId) {
+  const container = document.getElementById('rc_hotelManualList');
+  if (!container) return;
+  const emp = employees.find(e => e.id === empId);
+  if (!emp) return;
+  const cfg = getEmployeeCostConfig(empId);
+  const { nights } = typeof getEmpDays === 'function' ? getEmpDays(empId) : { nights: 1 };
+  const fallbackNights = Math.max(1, nights || 1);
+
+  if (!Array.isArray(cfg.hotels) || cfg.hotels.length === 0) {
+    cfg.hotels = getEmployeeManualHotelsList(cfg, fallbackNights);
+  }
+  const hotels = cfg.hotels;
+
+  const quickWrap = document.getElementById('rc_hotelMultiQuickWrap');
+  if (quickWrap) {
+    const legs = typeof getEmpDestinationLegs === 'function' ? getEmpDestinationLegs(empId) : [];
+    quickWrap.style.display = legs.length >= 2 ? 'flex' : 'none';
+  }
+
+  const empSbm = typeof getEmpSbm === 'function' ? getEmpSbm(empId) : (typeof getSBM === 'function' ? getSBM() : null);
+  const defaultProvLabel = empSbm ? (typeof formatProvinsi === 'function' ? formatProvinsi(empSbm.provinsi) : empSbm.provinsi) : 'Utama';
+  const safeEsc = s => (typeof escHtml === 'function' ? escHtml(s) : String(s || ''));
+  const fmtRp = v => (typeof rp === 'function' ? rp(v) : 'Rp ' + v);
+
+  let totalNights = 0;
+  let totalAmount = 0;
+
+  container.innerHTML = hotels.map((h, idx) => {
+    const n = Math.max(1, Number(h.nights) || 1);
+    const p = Math.max(0, Number(h.price) || 0);
+    const sub = n * p;
+    totalNights += n;
+    totalAmount += sub;
+    const rowSbm = resolveHotelRowSbm(empId, h.provId);
+    const capRate = rowSbm && typeof getHotelRate === 'function' ? getHotelRate(rowSbm, emp.gol) : 0;
+    const dispPrice = p > 0 ? fmtRp(p) : '';
+
+    return `
+      <div class="multi-hotel-card" data-idx="${idx}">
+        <div class="multi-hotel-card-head">
+          <div class="multi-hotel-head-left">
+            <span class="multi-hotel-badge">Hotel ${idx + 1}</span>
+            <span class="multi-hotel-cap-pill">Maks SBM Gol. ${safeEsc(emp.gol || '-')}: <strong>${fmtRp(capRate)}</strong>/mlm</span>
+          </div>
+          <div class="multi-hotel-head-right">
+            <span class="multi-hotel-sub">${n} mlm × ${fmtRp(p)} = <strong>${fmtRp(sub)}</strong></span>
+            ${hotels.length > 1 ? `<button type="button" class="btn btn-warn btn-sm multi-hotel-del" onclick="removeCockpitManualHotel(${idx})" title="Hapus hotel ini">Hapus</button>` : ''}
+          </div>
+        </div>
+        <div class="multi-hotel-grid">
+          <div class="hotel-form-group">
+            <label class="hotel-form-label">
+              <span class="label-text">Nama Penginapan / Hotel ${hotels.length > 1 ? idx + 1 : ''}</span>
+            </label>
+            <div class="hotel-input-icon-wrap">
+              <span class="hotel-input-icon">🏨</span>
+              <input type="text" class="cockpit-hotel-name hotel-field-input" placeholder="Contoh: Hotel Aston Bandung" value="${safeEsc(h.name || '')}" oninput="onCockpitManualHotelChange(this, ${idx}, false)" onblur="onCockpitManualHotelChange(this, ${idx}, true)">
+            </div>
+          </div>
+          <div class="hotel-form-group">
+            <label class="hotel-form-label">
+              <span class="label-text">Provinsi Lokasi Hotel (Plafon SBM)</span>
+            </label>
+            <select class="cockpit-hotel-prov field-select-pro" onchange="onCockpitManualHotelChange(this, ${idx}, true)">
+              ${buildCockpitHotelProvOptionsHtml(h.provId, defaultProvLabel)}
+            </select>
+          </div>
+          <div class="hotel-form-group">
+            <label class="hotel-form-label">
+              <span class="label-text">Jumlah Malam</span>
+            </label>
+            <div class="hotel-stepper-control">
+              <div class="hotel-stepper-wrap">
+                <button type="button" class="stepper-btn" onclick="stepCockpitManualHotelNights(${idx}, -1)" title="Kurangi 1 malam">−</button>
+                <input type="number" class="cockpit-hotel-nights stepper-input" min="1" max="60" value="${n}" oninput="onCockpitManualHotelChange(this, ${idx}, false)" onblur="onCockpitManualHotelChange(this, ${idx}, true)">
+                <button type="button" class="stepper-btn" onclick="stepCockpitManualHotelNights(${idx}, 1)" title="Tambah 1 malam">+</button>
+              </div>
+              <span class="stepper-unit-badge">Malam</span>
+            </div>
+          </div>
+          <div class="hotel-form-group">
+            <label class="hotel-form-label">
+              <span class="label-text">Tarif Riil / Malam (Rp)</span>
+            </label>
+            <input type="text" class="cockpit-hotel-price hotel-field-input" placeholder="Rp 0" value="${dispPrice}" onfocus="this.select()" oninput="onCockpitManualHotelChange(this, ${idx}, false)" onblur="onCockpitManualHotelChange(this, ${idx}, true)">
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  const totalBadge = document.getElementById('rc_hotelManualTotalBadge');
+  if (totalBadge) {
+    totalBadge.innerHTML = `Total Penginapan (${hotels.length} hotel): <strong>${totalNights} malam · ${fmtRp(totalAmount)}</strong>`;
+  }
+}
+
+function addCockpitManualHotel() {
+  const select = document.getElementById('rincianPegawai');
+  if (!select || select.value === '') return;
+  const empId = Number(select.value);
+  if (isNaN(empId)) return;
+
+  const cfg = getEmployeeCostConfig(empId);
+  cfg.isCustomized = true;
+  cfg.hotelActive = true;
+  cfg.hotelMode = 'manual';
+  const { nights } = typeof getEmpDays === 'function' ? getEmpDays(empId) : { nights: 1 };
+  if (!Array.isArray(cfg.hotels) || cfg.hotels.length === 0) {
+    cfg.hotels = getEmployeeManualHotelsList(cfg, Math.max(1, nights || 1));
+  }
+
+  const nextIdx = cfg.hotels.length;
+  const legs = typeof getEmpDestinationLegs === 'function' ? getEmpDestinationLegs(empId) : [];
+  const nextLeg = legs[nextIdx];
+  const defaultProvId = nextLeg && nextLeg.sbm ? String(nextLeg.sbm.id || '') : '';
+  const defaultNights = nextLeg ? Math.max(1, Number(nextLeg.days) || 1) : 1;
+
+  cfg.hotels.push({
+    name: '',
+    provId: defaultProvId,
+    nights: defaultNights,
+    price: 0
+  });
+  syncLegacyHotelFieldsFromList(cfg);
+  renderRincianCockpit(empId);
+  renderRincianEmpPills();
+  if (typeof renderRincian === 'function') renderRincian();
+  if (typeof markPerjadinUnsaved === 'function') markPerjadinUnsaved(true);
+  if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
+}
+
+function removeCockpitManualHotel(idx) {
+  const select = document.getElementById('rincianPegawai');
+  if (!select || select.value === '') return;
+  const empId = Number(select.value);
+  if (isNaN(empId)) return;
+
+  const cfg = getEmployeeCostConfig(empId);
+  if (!Array.isArray(cfg.hotels) || cfg.hotels.length <= 1) return;
+  cfg.isCustomized = true;
+  cfg.hotels.splice(idx, 1);
+  syncLegacyHotelFieldsFromList(cfg);
+  renderRincianCockpit(empId);
+  renderRincianEmpPills();
+  if (typeof renderRincian === 'function') renderRincian();
+  if (typeof markPerjadinUnsaved === 'function') markPerjadinUnsaved(true);
+  if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
+}
+
+function stepCockpitManualHotelNights(idx, delta) {
+  const card = document.querySelector(`#rc_hotelManualList .multi-hotel-card[data-idx="${idx}"]`);
+  const input = card ? card.querySelector('.cockpit-hotel-nights') : null;
+  if (!input) return;
+  const curr = parseInt(input.value, 10) || 1;
+  input.value = Math.max(1, curr + delta);
+  onCockpitManualHotelChange(input, idx, true);
+}
+
+function syncCockpitHotelsWithMultiDest() {
+  const select = document.getElementById('rincianPegawai');
+  if (!select || select.value === '') return;
+  const empId = Number(select.value);
+  if (isNaN(empId)) return;
+
+  const legs = typeof getEmpDestinationLegs === 'function' ? getEmpDestinationLegs(empId) : [];
+  if (legs.length < 2) return;
+
+  const cfg = getEmployeeCostConfig(empId);
+  cfg.isCustomized = true;
+  cfg.hotelActive = true;
+  cfg.hotelMode = 'manual';
+  const existing = Array.isArray(cfg.hotels) ? cfg.hotels : [];
+  cfg.hotels = legs.map((leg, i) => {
+    const prev = existing[i];
+    const cityHint = leg.kota ? `Hotel (${leg.kota.split(',')[0].trim()})` : '';
+    return {
+      name: (prev && prev.name) ? prev.name : cityHint,
+      provId: leg.sbm ? String(leg.sbm.id || '') : (prev?.provId || ''),
+      nights: (prev && prev.nights > 0) ? prev.nights : Math.max(1, Number(leg.days) || 1),
+      price: (prev && prev.price > 0) ? prev.price : 0
+    };
+  });
+  syncLegacyHotelFieldsFromList(cfg);
+  renderRincianCockpit(empId);
+  renderRincianEmpPills();
+  if (typeof renderRincian === 'function') renderRincian();
+  if (typeof markPerjadinUnsaved === 'function') markPerjadinUnsaved(true);
+  if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
+}
+
+function onCockpitManualHotelChange(el, idx, isBlur = false) {
+  const select = document.getElementById('rincianPegawai');
+  if (!select || select.value === '') return;
+  const empId = Number(select.value);
+  if (isNaN(empId)) return;
+
+  const emp = employees.find(e => e.id === empId);
+  const cfg = getEmployeeCostConfig(empId);
+  cfg.isCustomized = true;
+  cfg.hotelActive = !!document.getElementById('rc_hotelActive')?.checked;
+  if (!Array.isArray(cfg.hotels) || !cfg.hotels[idx]) return;
+
+  const card = el && el.closest ? el.closest('.multi-hotel-card') : document.querySelector(`#rc_hotelManualList .multi-hotel-card[data-idx="${idx}"]`);
+  if (!card) return;
+
+  const nameVal = card.querySelector('.cockpit-hotel-name')?.value || '';
+  const provVal = card.querySelector('.cockpit-hotel-prov')?.value || '';
+  const nightsVal = Math.max(1, parseInt(card.querySelector('.cockpit-hotel-nights')?.value, 10) || 1);
+  const priceInput = card.querySelector('.cockpit-hotel-price');
+  let priceVal = Math.max(0, (typeof parseNumber === 'function' ? parseNumber(priceInput?.value) : Number(priceInput?.value)) || 0);
+
+  const rowSbm = resolveHotelRowSbm(empId, provVal);
+  if (isBlur && rowSbm && emp) {
+    const sbmHotelRate = typeof getHotelRate === 'function' ? getHotelRate(rowSbm, emp.gol) : 0;
+    if (sbmHotelRate > 0 && priceVal > sbmHotelRate) {
+      priceVal = sbmHotelRate;
+      if (priceInput) priceInput.value = typeof rp === 'function' ? rp(sbmHotelRate) : `Rp ${sbmHotelRate}`;
+      if (typeof openSbmLimitModal === 'function') {
+        openSbmLimitModal({
+          title: 'Melebihi Batas Plafon SBM Hotel',
+          component: `Tarif Hotel ${idx + 1} (Golongan ${emp.gol})`,
+          maxRate: sbmHotelRate,
+          provName: rowSbm.provinsi,
+          msg: `Tarif hotel per malam untuk <strong>Golongan ${emp.gol}</strong> di <strong>${typeof formatProvinsi === 'function' ? formatProvinsi(rowSbm.provinsi) : rowSbm.provinsi}</strong> tidak boleh melebihi batas SBM sebesar <strong>${typeof rp === 'function' ? rp(sbmHotelRate) : 'Rp ' + sbmHotelRate}</strong> / malam. Nilai otomatis disesuaikan ke pagu maksimal SBM.`
+        });
+      }
+    } else if (priceInput && priceVal > 0) {
+      priceInput.value = typeof rp === 'function' ? rp(priceVal) : `Rp ${priceVal}`;
+    }
+  }
+
+  cfg.hotels[idx] = {
+    name: nameVal,
+    provId: String(provVal || ''),
+    nights: nightsVal,
+    price: priceVal
+  };
+  syncLegacyHotelFieldsFromList(cfg);
+
+  const fmtRp = v => (typeof rp === 'function' ? rp(v) : 'Rp ' + v);
+  const capRate = rowSbm && emp && typeof getHotelRate === 'function' ? getHotelRate(rowSbm, emp.gol) : 0;
+  const capEl = card.querySelector('.multi-hotel-cap-pill strong');
+  if (capEl) capEl.textContent = fmtRp(capRate);
+  const subEl = card.querySelector('.multi-hotel-sub');
+  if (subEl) subEl.innerHTML = `${nightsVal} mlm × ${fmtRp(priceVal)} = <strong>${fmtRp(nightsVal * priceVal)}</strong>`;
+
+  const totalNights = cfg.hotels.reduce((s, h) => s + Math.max(1, Number(h.nights) || 1), 0);
+  const totalAmount = cfg.hotels.reduce((s, h) => s + Math.max(1, Number(h.nights) || 1) * Math.max(0, Number(h.price) || 0), 0);
+  const totalBadge = document.getElementById('rc_hotelManualTotalBadge');
+  if (totalBadge) {
+    totalBadge.innerHTML = `Total Penginapan (${cfg.hotels.length} hotel): <strong>${totalNights} malam · ${fmtRp(totalAmount)}</strong>`;
+  }
+
+  updateCockpitKpi(empId);
+  renderRincianEmpPills();
+  if (typeof renderRincian === 'function') renderRincian();
+  if (typeof markPerjadinUnsaved === 'function') markPerjadinUnsaved(true);
+  if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
+}
+
 function setCockpitHotelMode(mode) {
   const select = document.getElementById('rincianPegawai');
   if (!select || select.value === '') return;
@@ -862,6 +1176,23 @@ function setCockpitHotelMode(mode) {
   const cfg = getEmployeeCostConfig(empId);
   cfg.isCustomized = true;
   cfg.hotelMode = mode;
+
+  if (mode === 'manual' && (!Array.isArray(cfg.hotels) || cfg.hotels.length === 0)) {
+    const { nights } = typeof getEmpDays === 'function' ? getEmpDays(empId) : { nights: 1 };
+    const legs = typeof getEmpDestinationLegs === 'function' ? getEmpDestinationLegs(empId) : [];
+    const hasSingleInput = Boolean((cfg.hotelName || '').trim() || (Number(cfg.hotelPrice) || 0) > 0);
+    if (!hasSingleInput && legs.length >= 2) {
+      cfg.hotels = legs.map(leg => ({
+        name: '',
+        provId: leg.sbm ? String(leg.sbm.id || '') : '',
+        nights: Math.max(1, Number(leg.days) || 1),
+        price: 0
+      }));
+    } else {
+      cfg.hotels = getEmployeeManualHotelsList(cfg, Math.max(1, nights || 1));
+    }
+    syncLegacyHotelFieldsFromList(cfg);
+  }
 
   renderRincianCockpit(empId);
   renderRincianEmpPills();

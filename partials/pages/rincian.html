@@ -348,36 +348,24 @@
                 </div>
               </div>
 
-              <!-- Manual / At-Cost Hotel Card -->
+              <!-- Manual / At-Cost Multi-Hotel Card -->
               <div id="rc_hotelManualCard" style="display:none;" class="rincian-hotel-manual-box">
-                <div class="hotel-manual-grid">
-                  <div class="hotel-form-group full">
-                    <label class="hotel-form-label" for="rc_hotelNameManual">
-                      <span class="label-text">Nama Penginapan / Hotel</span>
-                    </label>
-                    <div class="hotel-input-icon-wrap">
-                      <span class="hotel-input-icon">🏨</span>
-                      <input type="text" id="rc_hotelNameManual" class="hotel-field-input" placeholder="Contoh: Hotel Aston Bandung" oninput="onCockpitHotelChange(false, this)" onblur="onCockpitHotelChange(true, this)">
-                    </div>
+                <div class="rincian-pane-head-flex" style="margin-bottom:12px;">
+                  <div>
+                    <h4 class="pane-title">Daftar Hotel / Penginapan (Bisa 1 atau Lebih)</h4>
+                    <p class="pane-sub">Tambahkan beberapa hotel jika menginap di penginapan atau kota/provinsi berbeda dalam satu Surat Tugas. Setiap hotel dicek terhadap plafon SBM provinsinya masing-masing.</p>
                   </div>
-                  <div class="hotel-form-group">
-                    <label class="hotel-form-label" for="rc_hotelNights">
-                      <span class="label-text">Jumlah Malam</span>
-                    </label>
-                    <div class="hotel-stepper-control">
-                      <div class="hotel-stepper-wrap">
-                        <button type="button" class="stepper-btn" onclick="stepHotelManualNights(-1)" title="Kurangi 1 malam">−</button>
-                        <input type="number" id="rc_hotelNights" min="1" max="60" value="1" class="stepper-input" oninput="onCockpitHotelChange(false, this)" onblur="onCockpitHotelChange(true, this)">
-                        <button type="button" class="stepper-btn" onclick="stepHotelManualNights(1)" title="Tambah 1 malam">+</button>
-                      </div>
-                      <span class="stepper-unit-badge">Malam Dinas</span>
-                    </div>
+                  <div class="rincian-quick-buttons" id="rc_hotelMultiQuickWrap" style="display:none;">
+                    <button type="button" class="btn-quick-transport" id="rc_btnSyncHotelMultiRoute" onclick="syncCockpitHotelsWithMultiDest()">+ Samakan Rute Multi-Kota</button>
                   </div>
-                  <div class="hotel-form-group">
-                    <label class="hotel-form-label" for="rc_hotelPrice">
-                      <span class="label-text">Tarif Riil per Malam (Rp)</span>
-                    </label>
-                    <input type="text" id="rc_hotelPrice" class="hotel-field-input" placeholder="Rp 0" onfocus="this.select()" oninput="onCockpitHotelChange(false, this)" onblur="onCockpitHotelChange(true, this)">
+                </div>
+                <div id="rc_hotelManualList" class="rincian-multi-hotel-list"></div>
+                <div class="rincian-pane-foot">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="addCockpitManualHotel()">
+                    <svg class="ico"><use href="#i-plus"></use></svg> Tambah Hotel
+                  </button>
+                  <div id="rc_hotelManualTotalBadge" class="rincian-foot-badge">
+                    Total Penginapan: <strong>0 malam · Rp 0</strong>
                   </div>
                 </div>
               </div>

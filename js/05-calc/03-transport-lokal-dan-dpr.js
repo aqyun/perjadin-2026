@@ -722,7 +722,7 @@ function hitungBiaya(emp) {
 
     multiLegs = groupedUhLegs.map((leg, idx) => ({
       sbm: leg.sbm,
-      kota: leg.kotas.join(' & ') || leg.kota,
+      kota: leg.kotas.join(' dan ') || leg.kota,
       days: leg.days,
       uhRate: leg.days > 0 ? Math.round(legActualGrosses[idx] / leg.days) : legAppliedRates[idx],
       uhGross: legActualGrosses[idx],
@@ -777,13 +777,24 @@ function hitungBiaya(emp) {
   const hotelDetails = [];
   if (cbHotel && !isDkiNoUh) {
     if (cfg.hotelMode === 'manual') {
-      const hNights = (cfg.hotelNights > 0) ? cfg.hotelNights : nights;
-      const hPrice = cfg.hotelPrice || 0;
-      const hTotal = hNights * hPrice;
-      if (hTotal > 0) {
-        hotel = hTotal;
-        hotelDetails.push({ name: cfg.hotelName || 'Penginapan / Hotel', nights: hNights, price: hPrice, total: hTotal });
-      }
+      const manualHotels = (typeof getEmployeeManualHotelsList === 'function')
+        ? getEmployeeManualHotelsList(cfg, nights)
+        : [{ name: cfg.hotelName || '', provId: cfg.hotelProvId || '', nights: (cfg.hotelNights > 0 ? cfg.hotelNights : nights), price: cfg.hotelPrice || 0 }];
+      manualHotels.forEach(h => {
+        const hNights = Math.max(0, Number(h.nights) || 0);
+        const hPrice = Math.max(0, Number(h.price) || 0);
+        const hTotal = hNights * hPrice;
+        if (hTotal > 0) {
+          hotel += hTotal;
+          hotelDetails.push({
+            name: (h.name || '').trim() || 'Penginapan / Hotel',
+            provId: h.provId || '',
+            nights: hNights,
+            price: hPrice,
+            total: hTotal
+          });
+        }
+      });
     } else {
       const hotelEntries = typeof getHotelEntries === 'function' ? getHotelEntries() : [];
       if (hotelEntries.length) {

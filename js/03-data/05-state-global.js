@@ -2,6 +2,7 @@
 // STATE
 // =====================================================================
 let selectedEmpIds = new Set();
+let empTripAlatAngkut = new Map();
 let currentFilter = '';
 let currentRateProvinceId = '';
 let dprAutoCheckedForDki = false;

@@ -43,6 +43,7 @@ const EXCEL_TRIP_FIELDS = [
   ['Tarif Makan Manual', 'cbTarifMakanManual', 'check'],
   ['Mode Tarif Makan Manual', 'manualMakanMode', 'text'],
   ['Metode Pembayaran', 'metodePembayaran', 'select'],
+  ['Alat Angkut', 'alatAngkut', 'text'],
   ['Lembar Kendali - Tanggal Masuk Berkas', 'lk_tanggalMasuk', 'date'],
   ['Lembar Kendali - Pelaksana', 'lk_pelaksana', 'text'],
   ['Lembar Kendali - Nomor SPM', 'lk_nomorSPM', 'text'],
@@ -1225,6 +1226,7 @@ function applyPerjadinExcel(wb) {
 
   const loadedMetode = document.getElementById('metodePembayaran')?.value || document.getElementById('lk_metodePembayaran')?.value || 'LS';
   if (typeof onMetodePembayaranChange === 'function') onMetodePembayaranChange(loadedMetode);
+  if (typeof syncAlatAngkutUI === 'function') syncAlatAngkutUI();
 
   excelSheetRows(wb, 'Pengaturan').slice(1).forEach(row => {
     const label = String(row[0] ?? '').trim();

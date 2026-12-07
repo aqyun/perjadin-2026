@@ -2407,6 +2407,307 @@
     background: rgba(255, 255, 255, 0.1);
     color: var(--ink);
   }
+
+  /* ========================================================================
+     16. PILIHAN ALAT ANGKUT SPPD (DARAT / LAUT / UDARA / KOMBINASI)
+     ======================================================================== */
+  .alat-angkut-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+
+  .alat-angkut-seg {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid rgba(5, 5, 5, 0.06);
+    flex-wrap: wrap;
+  }
+
+  .alat-angkut-pill {
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.16s ease;
+  }
+
+  .alat-angkut-pill:hover {
+    color: var(--ink);
+    background: rgba(5, 5, 5, 0.05);
+  }
+
+  .alat-angkut-pill.is-active {
+    background: var(--ft-black);
+    color: var(--ft-yellow);
+    box-shadow: 0 4px 12px -6px rgba(5, 5, 5, 0.5);
+  }
+
+  .alat-angkut-multi {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .alat-angkut-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid rgba(5, 5, 5, 0.12);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .alat-angkut-check input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    accent-color: var(--ft-black);
+    margin: 0;
+  }
+
+  .alat-angkut-preview {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(214, 244, 245, 0.72);
+    color: #0f766e;
+    margin-left: auto;
+  }
+
+  html[data-theme="dark"] .alat-angkut-seg {
+    background: var(--surface-2);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  html[data-theme="dark"] .alat-angkut-pill.is-active {
+    background: var(--ft-yellow);
+    color: var(--ft-black);
+  }
+
+  html[data-theme="dark"] .alat-angkut-check {
+    background: var(--surface-2);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: var(--ink);
+  }
+
+  html[data-theme="dark"] .alat-angkut-preview {
+    background: rgba(52, 211, 153, 0.14);
+    color: #34d399;
+  }
+
+  /* ========================================================================
+     17. MULTI-HOTEL MANUAL PER PELAKU PERDIN (COCKPIT HOTEL)
+     ======================================================================== */
+  .rincian-multi-hotel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .multi-hotel-card {
+    padding: 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(5, 5, 5, 0.08);
+    background: var(--surface);
+    box-shadow: 0 4px 14px -8px rgba(15, 23, 42, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .multi-hotel-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(5, 5, 5, 0.06);
+  }
+
+  .multi-hotel-head-left,
+  .multi-hotel-head-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .multi-hotel-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ft-black);
+    color: var(--ft-yellow);
+    letter-spacing: 0.02em;
+  }
+
+  .multi-hotel-cap-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ft-lavender-soft);
+    color: var(--ink);
+  }
+
+  .multi-hotel-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .multi-hotel-sub strong {
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  .multi-hotel-del {
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(220, 38, 38, 0.25);
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .multi-hotel-del:hover {
+    background: #fee2e2;
+  }
+
+  #rc_hotelManualCard .rincian-pane-foot .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #rc_hotelManualCard .rincian-pane-foot .btn .ico {
+    width: 14px;
+    height: 14px;
+  }
+
+  .multi-hotel-grid {
+    display: grid;
+    grid-template-columns: minmax(210px, 1.3fr) minmax(190px, 1fr) auto minmax(155px, 0.85fr);
+    gap: 12px;
+    align-items: end;
+  }
+
+  .multi-hotel-grid .hotel-form-group {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 1040px) {
+    .multi-hotel-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 620px) {
+    .multi-hotel-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  html[data-theme="dark"] .multi-hotel-card {
+    background: var(--surface);
+    border-color: rgba(255, 255, 255, 0.09);
+  }
+
+  html[data-theme="dark"] .multi-hotel-card-head {
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+
+  html[data-theme="dark"] .multi-hotel-badge {
+    background: var(--ft-yellow);
+    color: var(--ft-black);
+  }
+
+  html[data-theme="dark"] .multi-hotel-cap-pill {
+    background: rgba(255, 255, 255, 0.09);
+    color: var(--ink);
+  }
+
+  /* Per-Pegawai Alat Angkut Segmented Bar */
+  .trip-angkut-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .trip-angkut-seg {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid rgba(5, 5, 5, 0.06);
+  }
+
+  .trip-angkut-pill {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .trip-angkut-pill:hover {
+    color: var(--ink);
+    background: rgba(5, 5, 5, 0.05);
+  }
+
+  .trip-angkut-pill.is-active {
+    background: var(--ft-black);
+    color: var(--ft-yellow);
+    box-shadow: 0 3px 10px -5px rgba(5, 5, 5, 0.45);
+  }
+
+  html[data-theme="dark"] .trip-angkut-seg {
+    background: var(--surface-2);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  html[data-theme="dark"] .trip-angkut-pill.is-active {
+    background: var(--ft-yellow);
+    color: var(--ft-black);
+  }
 }
 
 @media print {

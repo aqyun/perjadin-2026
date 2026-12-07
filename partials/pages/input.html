@@ -223,6 +223,19 @@
                 </select>
               </div>
             </div>
+            <div class="form-group full" data-field="alatAngkut">
+              <label>Alat Angkut Default Surat Tugas (SPPD)</label>
+              <input type="hidden" id="alatAngkut" value="">
+              <div class="alat-angkut-bar" id="alatAngkutBar">
+                <div class="alat-angkut-seg" role="group" aria-label="Pilih alat angkut default yang dipergunakan di SPPD">
+                  <button type="button" class="alat-angkut-pill is-active" data-angkut="auto" onclick="selectAlatAngkutPreset('auto')">Otomatis</button>
+                  <button type="button" class="alat-angkut-pill" data-angkut="darat" onclick="selectAlatAngkutPreset('darat')">Transportasi Darat</button>
+                  <button type="button" class="alat-angkut-pill" data-angkut="laut" onclick="selectAlatAngkutPreset('laut')">Transportasi Laut</button>
+                  <button type="button" class="alat-angkut-pill" data-angkut="udara" onclick="selectAlatAngkutPreset('udara')">Transportasi Udara</button>
+                </div>
+                <span class="alat-angkut-preview" id="alatAngkutPreview">Default ST: Transportasi Darat (bisa diatur per pegawai di bawah)</span>
+              </div>
+            </div>
             <div class="form-group full" data-field="cfg_kegiatan">
               <label for="cfg_kegiatan">Output</label>
               <div class="field-control">

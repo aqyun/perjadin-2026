@@ -446,8 +446,8 @@ function saveCurrentTripToHistory(isManual = false, customCsvData = null) {
       }
       const uniqueProvs = [...new Set(provList.filter(Boolean))];
       provTeks = uniqueProvs.length <= 2
-        ? uniqueProvs.join(' & ')
-        : `${uniqueProvs.slice(0, -1).join(', ')} & ${uniqueProvs[uniqueProvs.length - 1]}`;
+        ? uniqueProvs.join(' dan ')
+        : `${uniqueProvs.slice(0, -1).join(', ')} dan ${uniqueProvs[uniqueProvs.length - 1]}`;
     } else {
       provTeks = (typeof getProvinsiDisplayName === 'function') ? getProvinsiDisplayName(prov) : prov;
     }

@@ -467,7 +467,9 @@ function buildSPPDHtml(emp) {
   const tglST = formatTgl(document.getElementById('tglST')?.value);
   const pangkat = emp.pangkat && emp.pangkat !== '-' ? emp.pangkat : '-';
   const hasPesawatCost = typeof getCustomCosts === 'function' && getCustomCosts().some(c => /pesawat|udara/i.test(c.name) || (c.kind === 'tiket' && /pesawat/i.test(c.name)));
-  const transport = (document.getElementById('cbTiket')?.checked || hasPesawatCost) ? 'Pesawat Udara' : 'Transportasi Darat';
+  const transport = typeof getSppdAlatAngkutText === 'function'
+    ? getSppdAlatAngkutText(emp.id)
+    : ((document.getElementById('cbTiket')?.checked || hasPesawatCost) ? 'Transportasi Udara' : 'Transportasi Darat');
   const lamaKata = terbilang(days).replace(/\s*Rupiah$/, '').toLowerCase();
   const pengikutRows = [1, 2, 3, 4, 5].map(() => `
         <tr><td></td><td></td><td></td></tr>`).join('');
