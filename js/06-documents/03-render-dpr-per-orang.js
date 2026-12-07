@@ -63,11 +63,17 @@ function buildDPRKKPHtml(emp, extraClass = '') {
 
   const kkpNama = document.getElementById('cfg_kkpNama')?.value || 'Ishaq Abdullah, S.Ars.';
   const kkpNip = document.getElementById('cfg_kkpNip')?.value || '199505122020121002';
-  const kkpPangkat = document.getElementById('cfg_kkpPangkat')?.value || 'Penata Muda Tk. I/ IIIb';
-  const kkpJabatan = document.getElementById('cfg_kkpJabatan')?.value || 'Penata Kelola Perumahan Ahli Pertama';
   const kkpUnit = document.getElementById('cfg_kkpUnit')?.value || 'Biro Komunikasi Publik';
   const kkpKartuNama = document.getElementById('cfg_kkpKartuNama')?.value || 'Ishaq Abdullah';
   const kkpNomor = document.getElementById('cfg_kkpNomor')?.value || '4895 9403 0010 3147';
+
+  // Identitas pelaku perjalanan dinas (pelaksana SPD) untuk blok "Yang bertandatangan di bawah ini"
+  const empNama = escHtml(emp?.nama || '-');
+  const empNip = escHtml(emp?.nip || '-');
+  const rawPangkat = (emp?.pangkat && emp.pangkat !== '-') ? String(emp.pangkat).trim() : '';
+  const rawGol = String(emp?.gol || emp?.golongan || '').trim();
+  const empPangkatGol = escHtml((rawPangkat && rawGol) ? `${rawPangkat} / ${rawGol}` : (rawPangkat || rawGol || '-'));
+  const empJabatan = escHtml(emp?.jabatan || '-');
 
   // Anggaran parsing
   const rawSub = (document.getElementById('kodeSubKegiatan')?.value || '').trim();
@@ -198,10 +204,10 @@ function buildDPRKKPHtml(emp, extraClass = '') {
 
       <div style="margin: 12px 0 4px 0;">Yang bertandatangan di bawah ini:</div>
       <table class="dpr-kkp-meta">
-        <tr><td style="width:260px;">Nama</td><td style="width:15px;">:</td><td>${kkpNama}</td></tr>
-        <tr><td>NIP</td><td>:</td><td>${kkpNip}</td></tr>
-        <tr><td>Pangkat/ Gol. Ruang</td><td>:</td><td>${kkpPangkat}</td></tr>
-        <tr><td>Jabatan</td><td>:</td><td>${kkpJabatan}</td></tr>
+        <tr><td style="width:260px;">Nama</td><td style="width:15px;">:</td><td>${empNama}</td></tr>
+        <tr><td>NIP</td><td>:</td><td>${empNip}</td></tr>
+        <tr><td>Pangkat/ Gol. Ruang</td><td>:</td><td>${empPangkatGol}</td></tr>
+        <tr><td>Jabatan</td><td>:</td><td>${empJabatan}</td></tr>
         <tr><td>Unit Kerja</td><td>:</td><td>${kkpUnit}</td></tr>
         <tr><td>Nama Pemegang Kartu Kredit Pemerintah</td><td>:</td><td>${kkpKartuNama}</td></tr>
         <tr><td>Nomor Kartu Kredit Pemerintah</td><td>:</td><td>${kkpNomor}</td></tr>

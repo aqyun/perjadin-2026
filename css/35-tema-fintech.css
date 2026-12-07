@@ -1028,15 +1028,21 @@
   }
 
   /* 3 KPI Cards: Color-Blocked Pastel Lavender, Ice Mint & Electric Yellow! */
+  .dashboard-kpi-grid {
+    align-items: stretch;
+  }
+
   .dashboard-kpi-grid .kpi-card {
-    flex-direction: row-reverse;
-    align-items: flex-start;
-    justify-content: space-between;
-    padding: 24px 24px 22px;
-    border-radius: 26px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 20px 22px 18px;
+    border-radius: 24px;
     border: none;
     box-shadow: var(--shadow);
-    gap: 14px;
+    gap: 0;
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
   }
 
@@ -1064,32 +1070,69 @@
     color: var(--ft-black) !important;
   }
 
+  .dashboard-kpi-grid .kpi-label,
+  .dashboard-kpi-grid .kpi-value-row {
+    padding-right: 54px;
+  }
+
   .kpi-card-processing .kpi-label,
   .kpi-card-disbursed .kpi-label,
   .kpi-card-total .kpi-label,
-  .kpi-card-processing .kpi-hint,
-  .kpi-card-disbursed .kpi-hint,
-  .kpi-card-total .kpi-hint,
   .kpi-card-processing .kpi-unit,
   .kpi-card-disbursed .kpi-unit,
   .kpi-card-total .kpi-unit {
-    color: rgba(5, 5, 5, 0.64) !important;
+    color: rgba(5, 5, 5, 0.68) !important;
+  }
+
+  .kpi-card-processing .kpi-hint,
+  .kpi-card-disbursed .kpi-hint,
+  .kpi-card-total .kpi-hint {
+    color: rgba(5, 5, 5, 0.72) !important;
+    margin-top: auto;
+    padding-top: 12px;
+    font-size: 12px;
+    line-height: 1.45;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+
+  .kpi-card-disbursed .kpi-hint-total {
+    color: rgba(5, 5, 5, 0.85) !important;
+  }
+
+  .kpi-card-disbursed .kpi-hint-total strong {
+    color: var(--ft-black) !important;
+  }
+
+  .kpi-card-disbursed .kpi-hint-pill {
+    background: rgba(5, 5, 5, 0.08);
+    color: var(--ft-black);
+    border: 1px solid rgba(5, 5, 5, 0.08);
   }
 
   .kpi-card-processing .kpi-number,
   .kpi-card-disbursed .kpi-number,
   .kpi-card-total .kpi-number {
     color: var(--ft-black) !important;
-    font-size: 38px;
+    font-size: 36px;
   }
 
-  .kpi-icon-wrap {
-    width: 46px;
-    height: 46px;
+  .dashboard-kpi-grid .kpi-icon-wrap {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
     border: none !important;
     background: var(--ft-black) !important;
     color: #ffffff !important;
+  }
+
+  .dashboard-kpi-grid .kpi-icon-wrap svg {
+    width: 20px;
+    height: 20px;
   }
 
   .kpi-card-disbursed .kpi-icon-wrap {

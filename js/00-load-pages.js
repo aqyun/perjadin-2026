@@ -29,7 +29,7 @@
     "js/05-calc/05-kalkulator-simulasi.js?v=20261130_26",
     "js/06-documents/01-render-nominatif-dan-rekap.js?v=20261207_04",
     "js/06-documents/02-render-rincian-per-orang.js?v=20261207_02",
-    "js/06-documents/03-render-dpr-per-orang.js?v=20261207_01",
+    "js/06-documents/03-render-dpr-per-orang.js?v=20261207_02",
     "js/06-documents/04-render-bbm.js?v=20261207_02",
     "js/07-excel/01-ekspor-impor-excel.js?v=20261207_02",
     "js/07-excel/02-ekspor-bbm-excel.js?v=20261207_02",
@@ -43,7 +43,7 @@
     "js/08-ui/08-modal-pmk.js?v=20261126_13",
     "js/08-ui/09-daftar-pegawai.js?v=20261207_02",
     "js/08-ui/10-autosave-draft.js?v=20261207_02",
-    "js/08-ui/11-riwayat-perjalanan.js?v=20261207_04",
+    "js/08-ui/11-riwayat-perjalanan.js?v=20261207_05",
     "js/08-ui/12-modal-dokumen-pdf.js?v=20261207_01",
     "js/08-ui/13-reimburse-bbm-ui.js?v=20261207_02",
     "js/08-ui/14-dashboard-eksekutif.js?v=20261201_07"

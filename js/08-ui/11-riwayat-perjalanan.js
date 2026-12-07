@@ -1010,9 +1010,17 @@ function renderDashboardModule(passedList = null) {
   const elNominalDicairkan = document.getElementById('kpiNominalDicairkan');
   if (elNominalDicairkan) {
     const fmt = (n) => (typeof rp === 'function') ? rp(n) : 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-    elNominalDicairkan.textContent = sumNominalDicairkanBBM > 0
-      ? `Dana Dibayarkan: ${fmt(sumNominalDicairkan)} (LS: ${fmt(sumNominalDicairkanLS)} • BBM: ${fmt(sumNominalDicairkanBBM)})`
-      : `Dana LS & BBM Dibayarkan: ${fmt(sumNominalDicairkan)}`;
+    if (sumNominalDicairkanBBM > 0) {
+      elNominalDicairkan.innerHTML = `
+        <div class="kpi-hint-total">Dana Dibayarkan: <strong>${fmt(sumNominalDicairkan)}</strong></div>
+        <div class="kpi-hint-pills">
+          <span class="kpi-hint-pill">LS: ${fmt(sumNominalDicairkanLS)}</span>
+          <span class="kpi-hint-pill">BBM: ${fmt(sumNominalDicairkanBBM)}</span>
+        </div>
+      `;
+    } else {
+      elNominalDicairkan.innerHTML = `<div class="kpi-hint-total">Dana LS &amp; BBM Dibayarkan: <strong>${fmt(sumNominalDicairkan)}</strong></div>`;
+    }
     elNominalDicairkan.title = 'Menghitung total pencairan berkas LS Perdin dan Berkas BBM (khusus perorangan s.d. sebelum 1 Des 2026 & KDO Dinas). KKP non-tunai tidak dijumlahkan.';
   }
 
