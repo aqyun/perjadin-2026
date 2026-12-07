@@ -78,11 +78,13 @@ function mergeRincianKeterangan(rowsHtml) {
 
 function buildRincianHtml(emp) {
   if (!emp) return '';
-  const sbm = typeof getSBM === 'function' ? getSBM() : null;
+  const sbm = typeof getEmpSbm === 'function' ? getEmpSbm(emp.id) : (typeof getSBM === 'function' ? getSBM() : null);
   const { days, nights } = typeof getEmpDays === 'function' ? getEmpDays(emp.id) : { days: 1, nights: 0 };
   const b = typeof hitungBiaya === 'function' ? hitungBiaya(emp) : { total: 0, customCosts: [] };
   const kotaTeks = (document.getElementById('kotaTujuan')?.value || '').trim();
-  const kotaTujuan = typeof getTujuanDisplay === 'function' ? getTujuanDisplay(kotaTeks) : kotaTeks;
+  const kotaTujuan = typeof getEmpTujuanDisplay === 'function'
+    ? getEmpTujuanDisplay(emp.id)
+    : (typeof getTujuanDisplay === 'function' ? getTujuanDisplay(kotaTeks) : kotaTeks);
   const rawSPD = (typeof spdPerEmployee !== 'undefined' && spdPerEmployee[emp.id] ? spdPerEmployee[emp.id].trim() : '');
   const noSPD = rawSPD || '<span class="spd-missing-badge">[No. SPD Wajib Diisi]</span>';
   const tglSPD = document.getElementById('tglSPD')?.value || '';
@@ -110,9 +112,10 @@ function buildRincianHtml(emp) {
     ? 'Menggunakan Kendaraan Dinas Operasional, maka Uang Harian dikurangi transport lokal sebesar Rp170.000'
     : 'Sewa Kendaraan';
   const uhAppliedRate = is60 ? getUhFacilityRate(b.uhBaseRate, uhAlasan60) : b.uhBaseRate;
+  const uhDisplayDays = b.uhDays || days;
   const uhCalculationDetail = is60
-    ? `${days} hari &nbsp; X &nbsp; ${rp(uhAppliedRate)} / hari`
-    : `${days} hari &nbsp; X &nbsp; ${rp(b.uhBaseRate)}`;
+    ? `${uhDisplayDays} hari &nbsp; X &nbsp; ${rp(uhAppliedRate)} / hari`
+    : `${uhDisplayDays} hari &nbsp; X &nbsp; ${rp(b.uhBaseRate)}`;
 
   const uhKeterangan = b.jenisKeg === 'fullboard'
     ? 'Paket Fullboard'
@@ -123,11 +126,20 @@ function buildRincianHtml(emp) {
     : (is60 ? facilityDescription : '');
 
   if (cbUH && (b.uhGross > 0 || b.uh > 0)) {
-    if (b.isMultiProv && b.multiProvData) {
+    const legList = (b.isMultiProv && Array.isArray(b.multiLegs) && b.multiLegs.length >= 2)
+      ? b.multiLegs
+      : (b.isMultiProv && b.multiProvData
+        ? [
+            { title: b.multiProvData.title1, days: b.multiProvData.days1, uhRate: b.multiProvData.uhRate1, uhGross: b.multiProvData.uhGross1 },
+            { title: b.multiProvData.title2, days: b.multiProvData.days2, uhRate: b.multiProvData.uhRate2, uhGross: b.multiProvData.uhGross2 }
+          ]
+        : null);
+
+    if (legList) {
       const hasMeal = b.mealDeduction > 0;
       const hasSnack = b.snackDeduction > 0;
       const hasDeductions = hasMeal || hasSnack;
-      const totalRows = 1 + 1 + (hasDeductions ? (1 + (hasMeal ? 1 : 0) + (hasSnack ? 1 : 0)) : 0);
+      const totalRows = legList.length + (hasDeductions ? (1 + (hasMeal ? 1 : 0) + (hasSnack ? 1 : 0)) : 0);
 
       let deductionNativeRows = '';
       if (hasDeductions) {
@@ -177,18 +189,20 @@ function buildRincianHtml(emp) {
         }
       }
 
+      const legRowsHtml = legList.map((leg, idx) => {
+        const isFirst = idx === 0;
+        const isLastLeg = idx === legList.length - 1;
+        return `
+        <tr class="rincian-item-${isFirst ? 'main has-sub' : 'sub'}${isLastLeg && !hasDeductions ? ' rincian-item-last' : ''}">
+          ${isFirst ? `<td class="tc rincian-no-cell" rowspan="${totalRows}">${no++}</td>` : ''}
+          <td class="live-editable" contenteditable="true">${leg.title}<br><span style="padding-left:12px">${leg.days} hari &nbsp; X &nbsp; ${rp(leg.uhRate)}</span></td>
+          <td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:${isFirst ? 'top' : 'bottom'};">${rp(leg.uhGross)}</td>
+          <td class="live-editable" contenteditable="true">${isFirst ? uhKeterangan : ''}</td>
+        </tr>`;
+      }).join('');
+
       rincianRows += `
-        <tr class="rincian-item-main has-sub">
-          <td class="tc rincian-no-cell" rowspan="${totalRows}">${no++}</td>
-          <td class="live-editable" contenteditable="true">${b.multiProvData.title1}<br><span style="padding-left:12px">${b.multiProvData.days1} hari &nbsp; X &nbsp; ${rp(b.multiProvData.uhRate1)}</span></td>
-          <td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:top;">${rp(b.multiProvData.uhGross1)}</td>
-          <td class="live-editable" contenteditable="true">${uhKeterangan}</td>
-        </tr>
-        <tr class="rincian-item-sub${hasDeductions ? '' : ' rincian-item-last'}">
-          <td class="live-editable" contenteditable="true">${b.multiProvData.title2}<br><span style="padding-left:12px">${b.multiProvData.days2} hari &nbsp; X &nbsp; ${rp(b.multiProvData.uhRate2)}</span></td>
-          <td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">${rp(b.multiProvData.uhGross2)}</td>
-          <td class="live-editable" contenteditable="true"></td>
-        </tr>
+        ${legRowsHtml}
         ${deductionNativeRows}`;
     } else if (b.isMixedUh) {
       const hasMeal = b.mealDeduction > 0;
@@ -341,7 +355,7 @@ function buildRincianHtml(emp) {
     }
   }
   if (b.representatif > 0) {
-    const representatifKet = sbm && sbm.provinsi === 'DKI JAKARTA' ? 'Dalam kota' : 'Luar kota';
+    const representatifKet = (typeof isEmpOnlyDkiNoUh === 'function' ? isEmpOnlyDkiNoUh(emp.id) : (sbm && sbm.provinsi === 'DKI JAKARTA')) ? 'Dalam kota' : 'Luar kota';
     rincianRows += `<tr class="rincian-ket-row" data-merge-ket-up="true"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">Biaya Representatif<br><span style="padding-left:12px">${days} hari &nbsp; X &nbsp; ${rp(b.representatifRate)}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(b.representatif)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${representatifKet}</td></tr>`;
   }
   if (cbHotel && b.hotel > 0) {
@@ -374,7 +388,8 @@ function buildRincianHtml(emp) {
   // 5. Transport Lokal / DPR (Paling Bawah)
   const transportExtra = transportCosts.reduce((total, item) => total + item.amount, 0);
   if (b.dpr > 0 || transportExtra > 0) {
-    const dprUraian = (sbm?.provinsi === 'DKI JAKARTA' && b.dpr > 0)
+    const empHasDki = typeof hasEmpDkiDpr === 'function' ? hasEmpDkiDpr(emp.id) : (sbm?.provinsi === 'DKI JAKARTA');
+    const dprUraian = (empHasDki && b.dpr > 0)
       ? `Daftar Pengeluaran Riil:<br>${kotaAsal} - ${kotaTujuan} PP`
       : `Transport ${kotaAsal} - ${kotaTujuan} (PP)`;
     const transportTotal = b.dpr + transportExtra;
@@ -558,10 +573,13 @@ function buildDPRHtml(emp, extraClass = '') {
   return isKKP ? buildDPRKKPHtml(emp, extraClass) : buildDPRLSHtml(emp, extraClass);
 }
 
-function isDPRAvailableForTrip() {
+function isDPRAvailableForTrip(empId) {
   const isKKP = ((document.getElementById('metodePembayaran')?.value || document.getElementById('lk_metodePembayaran')?.value || 'LS') === 'KKP');
-  const isDki = typeof isTripToDki === 'function' ? isTripToDki() : false;
-  return isKKP || isDki;
+  if (isKKP) return true;
+  if (typeof hasEmpDkiDpr === 'function') {
+    return hasEmpDkiDpr(empId);
+  }
+  return typeof isTripToDki === 'function' ? isTripToDki(empId) : false;
 }
 
 function buildAllDocsHtmlForEmp(emp) {
@@ -571,7 +589,7 @@ function buildAllDocsHtmlForEmp(emp) {
   sections.push(buildKuitansiHtml(emp));
   // 2. Rekap / Rincian Biaya Perorangan (dan DPR jika ada)
   sections.push(buildRincianHtml(emp));
-  if (typeof isDPRAvailableForTrip === 'function' && isDPRAvailableForTrip()) {
+  if (typeof isDPRAvailableForTrip === 'function' && isDPRAvailableForTrip(emp.id)) {
     sections.push(buildDPRHtml(emp));
   }
   // 3. SPPD Perorangan

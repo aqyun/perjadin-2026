@@ -144,7 +144,10 @@ function getBbmUraianKegiatan(data = {}) {
     return `Pembelian BBM untuk kegiatan perjalanan dinas dalam rangka ${agenda || '...'} tanggal ${tglRentang} dengan Nomor ST ${noST || '...'}.`;
   }
 
-  const kendLabel = `${data.kendaraan || 'Mobil'} ${data.kategoriKendaraan === 'pribadi' ? 'Pribadi' : 'Dinas'}${data.platNomor ? ' - ' + data.platNomor : ''}`;
+  const kendTypeLbl = data.kategoriKendaraan === 'campuran'
+    ? 'Dinas & Pribadi'
+    : (data.kategoriKendaraan === 'pribadi' ? 'Pribadi' : 'Dinas');
+  const kendLabel = `${data.kendaraan || 'Mobil'} ${kendTypeLbl}${data.platNomor ? ' - ' + data.platNomor : ''}`;
   return `Pengisian Bahan Bakar Minyak (BBM) untuk Kendaraan ${kendLabel}.`;
 }
 
@@ -729,8 +732,9 @@ function renderBbmRincianHtml(d) {
     dateGroups[tgl].forEach(item => {
       let itemUraian = item.uraian;
       if (!itemUraian) {
-        const isKdo = (item.pelaksanaNama && (item.pelaksanaNama.toLowerCase().includes('kdo') || item.pelaksanaNama.toLowerCase().includes('operasional'))) ||
-                      (!item.pelaksanaNama && (item.platNomor === 'B 2577 KRK' || item.platNomor === 'B 2223 UKQ' || item.platNomor === 'B 2602 UYZ'));
+        const isKdo = item.kategoriKendaraan === 'dinas' ||
+                      (item.pelaksanaNama && (item.pelaksanaNama.toLowerCase().includes('kdo') || item.pelaksanaNama.toLowerCase().includes('operasional'))) ||
+                      (item.kategoriKendaraan !== 'pribadi' && (typeof isOfficialKdoPlate === 'function' ? isOfficialKdoPlate(item.platNomor) : ['B 2577 KRK', 'B 2223 UKQ', 'B 2602 UYZ', 'B 2223 URD'].includes(item.platNomor)));
         const kendPlat = item.kendaraanPlat || `${item.kendaraan || data.kendaraan || 'Mobil'} ${item.platNomor || data.platNomor || 'B 2577 KRK'}`;
         if (isKdo) {
           itemUraian = `Pengisian Bahan Bakar Minyak (BBM) ${item.jenisBbm || 'Pertamina Dex'} Kendaraan Dinas Operasional (KDO) - ${kendPlat}`;

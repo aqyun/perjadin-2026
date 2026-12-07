@@ -59,11 +59,17 @@
 }
 
 /* Isi yang dalam tabel: 12px */
-.nominatif-table {
+.nominatif-wrapper {
   width: 100%;
+  overflow-x: auto;
+}
+
+.nominatif-table {
+  width: 100% !important;
+  min-width: 700px;
   border: 1px solid #000;
   border-collapse: collapse;
-  table-layout: fixed;
+  table-layout: fixed !important;
   color: #000;
   background: #fff;
   font-size: 12px !important;
@@ -75,7 +81,9 @@
   border: 1px solid #000;
   padding: 8px 4px;
   vertical-align: middle;
-  overflow-wrap: anywhere;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+  word-break: normal;
   color: #000;
   font-size: 12px !important;
 }
@@ -94,39 +102,39 @@
 }
 
 .nominatif-table col:nth-child(1) {
-  width: 3.5%;
+  width: 3.5% !important;
 }
 
 .nominatif-table col:nth-child(2) {
-  width: 21%;
+  width: 15% !important;
 }
 
 .nominatif-table col:nth-child(3) {
-  width: 4.5%;
+  width: 5% !important;
 }
 
 .nominatif-table col:nth-child(4) {
-  width: 17.5%;
+  width: 18% !important;
 }
 
 .nominatif-table col:nth-child(5) {
-  width: 13%;
+  width: 15% !important;
 }
 
 .nominatif-table col:nth-child(6) {
-  width: 10.5%;
+  width: 11.5% !important;
 }
 
 .nominatif-table col:nth-child(7) {
-  width: 10.5%;
+  width: 11.5% !important;
 }
 
 .nominatif-table col:nth-child(8) {
-  width: 7%;
+  width: 7.5% !important;
 }
 
 .nominatif-table col:nth-child(9) {
-  width: 12.5%;
+  width: 13% !important;
 }
 
 .nominatif-table .nominatif-total td {
@@ -155,7 +163,9 @@
 .nominatif-amount {
   display: flex;
   justify-content: space-between;
-  gap: 6px;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
   font-weight: 400;
   color: #000;
   border: none !important;
@@ -166,6 +176,7 @@
   border: none !important;
   background: transparent !important;
   padding: 0 !important;
+  white-space: nowrap;
 }
 
 .nominatif-amount span:last-child {

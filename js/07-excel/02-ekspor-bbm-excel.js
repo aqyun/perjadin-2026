@@ -421,9 +421,10 @@ function exportBbmToExcel(d) {
     fullRows.push(rDate);
 
     dateGroups[tgl].forEach(item => {
-      const isKdo = (item.pelaksanaNama && (item.pelaksanaNama.toLowerCase().includes('kdo') || item.pelaksanaNama.toLowerCase().includes('operasional'))) ||
+      const isKdo = item.kategoriKendaraan === 'dinas' ||
+                    (item.pelaksanaNama && (item.pelaksanaNama.toLowerCase().includes('kdo') || item.pelaksanaNama.toLowerCase().includes('operasional'))) ||
                     (item.uraian && item.uraian.includes('Kendaraan Dinas Operasional (KDO)')) ||
-                    (!item.pelaksanaNama && (item.platNomor === 'B 2577 KRK' || item.platNomor === 'B 2223 UKQ' || item.platNomor === 'B 2602 UYZ'));
+                    (item.kategoriKendaraan !== 'pribadi' && (typeof isOfficialKdoPlate === 'function' ? isOfficialKdoPlate(item.platNomor) : ['B 2577 KRK', 'B 2223 UKQ', 'B 2602 UYZ', 'B 2223 URD'].includes(item.platNomor)));
       let itemUraian = item.uraian;
       if (!itemUraian) {
         const kendPlat = item.kendaraanPlat || `${item.kendaraan || data.kendaraan || 'Mobil'} ${item.platNomor || data.platNomor || 'B 2577 KRK'}`;
@@ -594,9 +595,10 @@ function exportBbmToExcel(d) {
     const tglItem = formatTanggalIndoLengkap(tgl);
     s46Rows.push(['', '', tglItem]);
     dateGroups[tgl].forEach(item => {
-      const isKdo = (item.pelaksanaNama && (item.pelaksanaNama.toLowerCase().includes('kdo') || item.pelaksanaNama.toLowerCase().includes('operasional'))) ||
+      const isKdo = item.kategoriKendaraan === 'dinas' ||
+                    (item.pelaksanaNama && (item.pelaksanaNama.toLowerCase().includes('kdo') || item.pelaksanaNama.toLowerCase().includes('operasional'))) ||
                     (item.uraian && item.uraian.includes('Kendaraan Dinas Operasional (KDO)')) ||
-                    (!item.pelaksanaNama && (item.platNomor === 'B 2577 KRK' || item.platNomor === 'B 2223 UKQ' || item.platNomor === 'B 2602 UYZ'));
+                    (item.kategoriKendaraan !== 'pribadi' && (typeof isOfficialKdoPlate === 'function' ? isOfficialKdoPlate(item.platNomor) : ['B 2577 KRK', 'B 2223 UKQ', 'B 2602 UYZ', 'B 2223 URD'].includes(item.platNomor)));
       let itemUraian = item.uraian;
       if (!itemUraian) {
         const kendPlat = item.kendaraanPlat || `${item.kendaraan || data.kendaraan || 'Mobil'} ${item.platNomor || data.platNomor || 'B 2577 KRK'}`;

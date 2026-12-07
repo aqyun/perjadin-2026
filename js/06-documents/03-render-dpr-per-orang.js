@@ -272,7 +272,7 @@ function buildDPRLSHtml(emp, extraClass = '') {
   const alamat = document.getElementById('cfg_alamatKuitansi')?.value || document.getElementById('cfg_alamatSatker')?.value || '';
   const kotaAsal = document.getElementById('cfg_kotaAsal')?.value || 'Jakarta';
   const kotaTeks = (document.getElementById('kotaTujuan')?.value || '').trim();
-  const tujuan = getTujuanDisplay(kotaTeks);
+  const tujuan = typeof getEmpTujuanDisplay === 'function' ? getEmpTujuanDisplay(emp.id) : getTujuanDisplay(kotaTeks);
   const rawSPD = (spdPerEmployee[emp.id] || '').trim();
   const noSPD = rawSPD || '<span class="spd-missing-badge">[No. SPD Wajib Diisi]</span>';
   const tanggalSPD = formatTgl(document.getElementById('tglSPD')?.value || document.getElementById('tglST')?.value);
@@ -283,7 +283,7 @@ function buildDPRLSHtml(emp, extraClass = '') {
   const dprAmount = Number(biaya.dpr) || 0;
   const transportCosts = biaya.customCosts.filter(item => item.isTransport && item.amount > 0);
   const transportExtra = transportCosts.reduce((total, item) => total + item.amount, 0);
-  const sbm = typeof getSBM === 'function' ? getSBM() : null;
+  const sbm = typeof getEmpSbm === 'function' ? getEmpSbm(emp.id) : (typeof getSBM === 'function' ? getSBM() : null);
   const isSekitarNoDetails = (dprAmount === 0 && transportCosts.length === 0 && sbm && sbm.isSekitarJakarta);
   const defaultSekitarTotal = isSekitarNoDetails ? sbm.dpr : 0;
   const grandDprTotal = dprAmount + transportExtra + defaultSekitarTotal;
@@ -461,7 +461,7 @@ function renderDPR() {
   }
 
   // Untuk metode LS: Lembar DPR Perorangan hanya untuk DKI Jakarta (DPR Rp 170.000)
-  const isDki = typeof isTripToDki === 'function' ? isTripToDki() : false;
+  const isDki = typeof hasEmpDkiDpr === 'function' ? hasEmpDkiDpr(emp.id) : (typeof isTripToDki === 'function' ? isTripToDki(emp.id) : false);
   if (!isDki) {
     out.innerHTML = `
       <div class="alert-warn no-print" style="margin: 28px auto; max-width: 680px; text-align: center; padding: 32px 24px; border-radius: 14px; background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1.5px solid #fcd34d; color: #92400e; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.08);">
@@ -494,7 +494,7 @@ function printDPR() {
   const emp = employees.find(e => e.id === empId);
 
   const isKKP = (document.getElementById('metodePembayaran')?.value || document.getElementById('lk_metodePembayaran')?.value || 'LS') === 'KKP';
-  const isDki = typeof isTripToDki === 'function' ? isTripToDki() : false;
+  const isDki = typeof hasEmpDkiDpr === 'function' ? hasEmpDkiDpr(empId) : (typeof isTripToDki === 'function' ? isTripToDki(empId) : false);
   if (!isKKP && !isDki) {
     const msg = 'Lembar DPR (LS) hanya diterbitkan untuk Perjalanan Dinas dalam kota DKI Jakarta (Rp 170.000) atau perjalanan dengan metode KKP.';
     if (typeof showValidationToast === 'function') {
@@ -550,8 +550,11 @@ function printAllDPR() {
 
   const out = document.getElementById('dprOut');
   const isKKP = (document.getElementById('metodePembayaran')?.value || document.getElementById('lk_metodePembayaran')?.value || 'LS') === 'KKP';
-  const isDki = typeof isTripToDki === 'function' ? isTripToDki() : false;
-  if (!isKKP && !isDki) {
+  const allEmps = [...selectedEmpIds].map(id => employees.find(e => e.id === id)).filter(Boolean);
+  const emps = isKKP
+    ? allEmps
+    : allEmps.filter(emp => (typeof hasEmpDkiDpr === 'function' ? hasEmpDkiDpr(emp.id) : (typeof isTripToDki === 'function' ? isTripToDki(emp.id) : false)));
+  if (!emps.length) {
     const msg = 'Lembar DPR (LS) hanya diterbitkan untuk Perjalanan Dinas dalam kota DKI Jakarta (Rp 170.000) atau perjalanan dengan metode KKP.';
     if (typeof showValidationToast === 'function') {
       showValidationToast([{ label: 'DPR' }], msg);
@@ -562,7 +565,6 @@ function printAllDPR() {
   }
 
   let allHtml = '';
-  const emps = [...selectedEmpIds].map(id => employees.find(e => e.id === id)).filter(Boolean);
   emps.forEach((emp, idx) => {
     const pageBreakClass = (idx < emps.length - 1) ? ' page-break' : '';
     allHtml += isKKP ? buildDPRKKPHtml(emp, pageBreakClass) : buildDPRLSHtml(emp, pageBreakClass);

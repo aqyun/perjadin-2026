@@ -14,8 +14,10 @@ function isKepulauanSeribuTarget(sbmObj, kotaTeks) {
   return false;
 }
 
-function adjustSbmForSekitarJakarta(sbm) {
-  const kotaTujuan = typeof document !== 'undefined' ? (document.getElementById('kotaTujuan')?.value || '') : '';
+function adjustSbmForSekitarJakarta(sbm, kotaTeks) {
+  const kotaTujuan = kotaTeks !== undefined
+    ? String(kotaTeks || '').trim()
+    : (typeof document !== 'undefined' ? (document.getElementById('kotaTujuan')?.value || '') : '');
   const isKepSeribu = isKepulauanSeribuTarget(sbm, kotaTujuan);
   const sekitar = typeof getSbmSekitarJakarta === 'function' ? getSbmSekitarJakarta(kotaTujuan) : null;
 
@@ -84,30 +86,217 @@ function getProvShortName(provName) {
   return formatProvinsi(provName);
 }
 
+function populateProvSelectEl(selEl, selectedVal = '') {
+  if (!selEl || typeof sbmData === 'undefined' || !Array.isArray(sbmData)) return;
+  const firstOpt = selEl.querySelector('option[value=""]')?.outerHTML || '<option value="">-- Pilih Provinsi --</option>';
+  selEl.innerHTML = firstOpt + sbmData.map(s => {
+    const lbl = typeof formatProvinsi === 'function' ? formatProvinsi(s.provinsi) : s.provinsi;
+    return `<option value="${s.id}" ${String(s.id) === String(selectedVal) ? 'selected' : ''}>${lbl}</option>`;
+  }).join('');
+}
+
+function getGlobalMultiLegCols() {
+  return Array.from(document.querySelectorAll('#globalMultiDestGrid .multi-prov-col'));
+}
+
+function getGlobalMultiDestLegsRaw() {
+  const cols = getGlobalMultiLegCols();
+  if (!cols.length) {
+    const p1 = document.getElementById('provinsiTujuan1')?.value || '';
+    const p2 = document.getElementById('provinsiTujuan2')?.value || '';
+    const k1 = (document.getElementById('kotaTujuan1')?.value || '').trim();
+    const k2 = (document.getElementById('kotaTujuan2')?.value || '').trim();
+    const d1 = parseInt(document.getElementById('hariProvinsi1')?.value, 10) || 1;
+    const d2 = parseInt(document.getElementById('hariProvinsi2')?.value, 10) || 1;
+    return [
+      { slotIdx: 1, provId: p1, kota: k1, days: d1 },
+      { slotIdx: 2, provId: p2, kota: k2, days: d2 }
+    ];
+  }
+  return cols.map((col, idx) => {
+    const slotIdx = parseInt(col.dataset.globalLeg, 10) || (idx + 1);
+    const provId = document.getElementById(`provinsiTujuan${slotIdx}`)?.value || '';
+    const kota = (document.getElementById(`kotaTujuan${slotIdx}`)?.value || '').trim();
+    const dRaw = parseInt(document.getElementById(`hariProvinsi${slotIdx}`)?.value, 10);
+    return {
+      slotIdx,
+      provId,
+      kota,
+      days: (!isNaN(dRaw) && dRaw > 0) ? dRaw : 1
+    };
+  });
+}
+
+function getExtraGlobalMultiDestLegs() {
+  return getGlobalMultiDestLegsRaw()
+    .filter(l => l.slotIdx >= 3)
+    .map(l => ({ provId: l.provId || '', kota: l.kota || '', days: l.days || 1 }));
+}
+
+function syncGlobalMultiDaysNote() {
+  const noteEl = document.getElementById('globalMultiDaysNote');
+  if (!noteEl) return;
+  if (!isMultiProvActive()) {
+    noteEl.style.display = 'none';
+    return;
+  }
+  const legs = getGlobalMultiDestLegsRaw();
+  const totalDays = (typeof getDays === 'function' ? getDays().days : 1) || 1;
+  const sumDays = legs.reduce((s, l) => s + (parseInt(l.days, 10) || 0), 0);
+  const isOk = totalDays <= 1 || sumDays === totalDays;
+  noteEl.style.display = 'block';
+  noteEl.className = `trip-dest-days-note ${isOk ? 'is-ok' : 'is-warn'}`;
+  noteEl.textContent = isOk
+    ? `✓ Total pembagian hari: ${sumDays}/${totalDays} hari sesuai`
+    : `⚠️ Total pembagian hari ${sumDays} hari (durasi perjalanan ${totalDays} hari)`;
+}
+
+function createGlobalMultiColEl(slotIdx, prefill = null) {
+  const col = document.createElement('div');
+  col.className = 'multi-prov-col multi-prov-extra-col';
+  col.dataset.globalLeg = String(slotIdx);
+  const provVal = prefill?.provId ? String(prefill.provId) : '';
+  const kotaVal = prefill?.kota ? String(prefill.kota).replace(/"/g, '&quot;') : '';
+  const daysVal = Math.max(1, parseInt(prefill?.days, 10) || 1);
+  col.innerHTML = `
+    <div class="multi-prov-col-head">
+      <span class="multi-prov-badge">Tujuan ${slotIdx}</span>
+      <button type="button" class="btn-rm-multi-dest" onclick="removeGlobalMultiDestLeg(${slotIdx})" title="Hapus tujuan ${slotIdx}">×</button>
+    </div>
+    <div class="form-group" data-field="provinsiTujuan${slotIdx}">
+      <label for="provinsiTujuan${slotIdx}">Provinsi Tujuan ${slotIdx} <span class="req-star">*</span></label>
+      <div class="field-control is-select">
+        <select id="provinsiTujuan${slotIdx}" onchange="onMultiProvChange(${slotIdx})">
+          <option value="">-- Pilih Provinsi ${slotIdx} --</option>
+        </select>
+        <span class="field-inner-icon" title="Wajib diisi">!</span>
+      </div>
+      <span class="field-error-msg">Provinsi Tujuan ${slotIdx} wajib dipilih</span>
+    </div>
+    <div class="form-group">
+      <label for="kotaTujuan${slotIdx}">Kota / Kab. Tujuan ${slotIdx}</label>
+      <input type="text" id="kotaTujuan${slotIdx}" value="${kotaVal}" placeholder="Contoh: Kota Surabaya, Jawa Timur" list="listKotaTujuan" oninput="onMultiProvKotaChange(${slotIdx}, false)" onchange="onMultiProvKotaChange(${slotIdx}, true)">
+    </div>
+    <div class="form-group">
+      <label for="hariProvinsi${slotIdx}">Lama Hari di Tujuan ${slotIdx}</label>
+      <input type="number" id="hariProvinsi${slotIdx}" min="1" step="1" value="${daysVal}" oninput="onMultiProvDaysChange(${slotIdx})">
+    </div>
+  `;
+  const sel = col.querySelector(`#provinsiTujuan${slotIdx}`);
+  populateProvSelectEl(sel, provVal);
+  if (typeof updateFieldFilledStatus === 'function' && sel) updateFieldFilledStatus(sel);
+  return col;
+}
+
+function addGlobalMultiDestLeg(prefill = null, silent = false) {
+  const grid = document.getElementById('globalMultiDestGrid');
+  if (!grid) return;
+  const cols = getGlobalMultiLegCols();
+  const nextIdx = cols.length + 1;
+
+  if (!prefill) {
+    const totalDays = (typeof getDays === 'function' ? getDays().days : 1) || 1;
+    const raw = getGlobalMultiDestLegsRaw();
+    const sumNow = raw.reduce((s, l) => s + (parseInt(l.days, 10) || 1), 0);
+    if (sumNow >= totalDays) {
+      let maxSlot = -1;
+      let maxDays = 1;
+      raw.forEach(l => {
+        if (l.days > maxDays) {
+          maxDays = l.days;
+          maxSlot = l.slotIdx;
+        }
+      });
+      if (maxSlot > 0) {
+        const elMax = document.getElementById(`hariProvinsi${maxSlot}`);
+        if (elMax) elMax.value = maxDays - 1;
+      }
+    }
+  }
+
+  const colEl = createGlobalMultiColEl(nextIdx, prefill);
+  grid.appendChild(colEl);
+
+  if (!silent) {
+    syncGlobalMultiDaysNote();
+    updateSBMPreview();
+    if (typeof renderTripDates === 'function') renderTripDates();
+    if (typeof renderCurrentTab === 'function') renderCurrentTab();
+    if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
+  }
+}
+
+function removeGlobalMultiDestLeg(slotIdx) {
+  if (slotIdx < 3) return;
+  const grid = document.getElementById('globalMultiDestGrid');
+  if (!grid) return;
+  const extraSnapshot = getExtraGlobalMultiDestLegs();
+  const extraPos = slotIdx - 3;
+  if (extraPos >= 0 && extraPos < extraSnapshot.length) {
+    extraSnapshot.splice(extraPos, 1);
+  }
+  setGlobalMultiDestLegs(extraSnapshot, true);
+  syncGlobalMultiDaysNote();
+  updateSBMPreview();
+  if (typeof renderTripDates === 'function') renderTripDates();
+  if (typeof renderCurrentTab === 'function') renderCurrentTab();
+  if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
+}
+
+function setGlobalMultiDestLegs(extraLegs = [], silent = false) {
+  const grid = document.getElementById('globalMultiDestGrid');
+  if (!grid) return;
+  grid.querySelectorAll('.multi-prov-extra-col').forEach(el => el.remove());
+  if (Array.isArray(extraLegs)) {
+    extraLegs.forEach(leg => {
+      if (leg) addGlobalMultiDestLeg(leg, true);
+    });
+  }
+  if (!silent) {
+    syncGlobalMultiDaysNote();
+    updateSBMPreview();
+  }
+}
+
 function isMultiProvActive() {
   return !!document.getElementById('cbMultiProvinsi')?.checked;
 }
 
 function getMultiProvData() {
   if (!isMultiProvActive()) return null;
-  const id1 = parseInt(document.getElementById('provinsiTujuan1')?.value || document.getElementById('provinsiTujuan')?.value);
-  const id2 = parseInt(document.getElementById('provinsiTujuan2')?.value);
-  const sbm1 = sbmData.find(s => s.id === id1) || null;
-  const sbm2 = sbmData.find(s => s.id === id2) || null;
-  if (!sbm1 || !sbm2) return null;
+  const rawLegs = getGlobalMultiDestLegsRaw();
+  const totalDays = (typeof getDays === 'function' ? getDays().days : 1) || 1;
+  const enriched = [];
 
-  const totalDays = getDays().days || 1;
-  let d1 = parseInt(document.getElementById('hariProvinsi1')?.value);
-  let d2 = parseInt(document.getElementById('hariProvinsi2')?.value);
+  rawLegs.forEach(raw => {
+    let provId = raw.provId;
+    if (!provId && raw.kota && typeof findCityDestinationMatch === 'function') {
+      const m = findCityDestinationMatch(raw.kota);
+      if (m) provId = String(m.provId);
+    }
+    const leg = buildEnrichedLeg(provId, raw.kota, raw.days);
+    if (leg && leg.sbm) {
+      enriched.push(leg);
+    }
+  });
 
-  if (isNaN(d1) || d1 <= 0) d1 = Math.max(1, Math.floor(totalDays / 2));
-  if (isNaN(d2) || d2 <= 0) d2 = Math.max(1, totalDays - d1);
+  if (enriched.length < 2) return null;
+
+  // Fallback lama 2 hari jika seluruh hari masih default & >1
+  const leg1 = enriched[0];
+  const leg2 = enriched[1];
+  const sumAll = enriched.reduce((s, l) => s + l.days, 0);
+  if (enriched.length === 2 && sumAll === 2 && totalDays > 2 && rawLegs[0].days === 1 && rawLegs[1].days === 1) {
+    leg1.days = Math.max(1, Math.floor(totalDays / 2));
+    leg2.days = Math.max(1, totalDays - leg1.days);
+  }
 
   return {
-    sbm1,
-    sbm2,
-    days1: d1,
-    days2: d2
+    legs: enriched,
+    sbm1: leg1.sbm,
+    sbm2: leg2.sbm,
+    days1: leg1.days,
+    days2: leg2.days
   };
 }
 
@@ -127,14 +316,22 @@ function toggleMultiProvinsi() {
     if (prov1 && mainProv && !prov1.value) {
       prov1.value = mainProv;
     }
+    const mainKota = (document.getElementById('kotaTujuan')?.value || '').trim();
+    const k1 = document.getElementById('kotaTujuan1');
+    if (k1 && mainKota && !k1.value) {
+      k1.value = mainKota;
+    }
     const totalDays = getDays().days || 1;
+    const colsCount = getGlobalMultiLegCols().length;
     const elDays1 = document.getElementById('hariProvinsi1');
     const elDays2 = document.getElementById('hariProvinsi2');
-    if (elDays1 && (!elDays1.value || parseInt(elDays1.value) <= 0)) {
-      elDays1.value = Math.max(1, Math.floor(totalDays / 2));
-    }
-    if (elDays2 && (!elDays2.value || parseInt(elDays2.value) <= 0)) {
-      elDays2.value = Math.max(1, totalDays - parseInt(elDays1.value || 1));
+    if (colsCount <= 2) {
+      if (elDays1 && (!elDays1.value || parseInt(elDays1.value, 10) <= 0)) {
+        elDays1.value = Math.max(1, Math.floor(totalDays / 2));
+      }
+      if (elDays2 && (!elDays2.value || parseInt(elDays2.value, 10) <= 0)) {
+        elDays2.value = Math.max(1, totalDays - (parseInt(elDays1?.value, 10) || 1));
+      }
     }
     const lblTotal = document.getElementById('multiProvTotalLama');
     if (lblTotal) lblTotal.textContent = `${totalDays} Hari`;
@@ -146,19 +343,21 @@ function toggleMultiProvinsi() {
       changeProvince();
     }
   }
+  syncGlobalMultiDaysNote();
   updateSBMPreview();
+  if (typeof renderTripDates === 'function') renderTripDates();
   if (typeof renderCurrentTab === 'function') renderCurrentTab();
 }
 
 function onMultiProvChange(idx) {
   const p1 = document.getElementById('provinsiTujuan1');
-  const p2 = document.getElementById('provinsiTujuan2');
+  const pCur = document.getElementById(`provinsiTujuan${idx}`);
   const main = document.getElementById('provinsiTujuan');
   if (p1 && p1.value && main) {
     main.value = p1.value;
   }
-  if (p1 && typeof updateFieldFilledStatus === 'function') updateFieldFilledStatus(p1);
-  if (p2 && typeof updateFieldFilledStatus === 'function') updateFieldFilledStatus(p2);
+  if (pCur && typeof updateFieldFilledStatus === 'function') updateFieldFilledStatus(pCur);
+  if (p1 && idx !== 1 && typeof updateFieldFilledStatus === 'function') updateFieldFilledStatus(p1);
   const sbm = getSBM();
   if (sbm) {
     const makanRate = sbm.makan || 0;
@@ -170,45 +369,69 @@ function onMultiProvChange(idx) {
     if (elSnack) elSnack.value = snackRate ? rp(snackRate) : '0';
   }
   updateSBMPreview();
+  if (typeof renderTripDates === 'function') renderTripDates();
   if (typeof renderCurrentTab === 'function') renderCurrentTab();
+}
+
+function onMultiProvKotaChange(idx, isCommit = false) {
+  const kotaEl = document.getElementById(`kotaTujuan${idx}`);
+  const provEl = document.getElementById(`provinsiTujuan${idx}`);
+  const val = (kotaEl?.value || '').trim();
+  if (val && provEl && typeof findCityDestinationMatch === 'function') {
+    const matched = findCityDestinationMatch(val);
+    const isSekitar = typeof getSbmSekitarJakarta === 'function' ? getSbmSekitarJakarta(val) : null;
+    if (matched && (!provEl.value || (isCommit && isSekitar))) {
+      provEl.value = String(matched.provId);
+      if (typeof updateFieldFilledStatus === 'function') updateFieldFilledStatus(provEl);
+    }
+  }
+  if (isCommit) {
+    onMultiProvChange(idx);
+  }
+  if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
 }
 
 function onMultiProvDaysChange(idx) {
   const totalDays = getDays().days || 1;
-  const el1 = document.getElementById('hariProvinsi1');
-  const el2 = document.getElementById('hariProvinsi2');
-  if (!el1 || !el2) return;
-
-  if (idx === 1) {
-    let d1 = parseInt(el1.value);
-    if (!isNaN(d1)) {
-      if (d1 >= totalDays && totalDays > 1) {
-        d1 = totalDays - 1;
-        el1.value = d1;
-      }
-      if (d1 > 0) {
-        el2.value = Math.max(1, totalDays - d1);
-      }
-    }
-  } else if (idx === 2) {
-    let d2 = parseInt(el2.value);
-    if (!isNaN(d2)) {
-      if (d2 >= totalDays && totalDays > 1) {
-        d2 = totalDays - 1;
-        el2.value = d2;
-      }
-      if (d2 > 0) {
-        el1.value = Math.max(1, totalDays - d2);
+  const cols = getGlobalMultiLegCols();
+  if (cols.length <= 2) {
+    const el1 = document.getElementById('hariProvinsi1');
+    const el2 = document.getElementById('hariProvinsi2');
+    if (el1 && el2) {
+      if (idx === 1) {
+        let d1 = parseInt(el1.value, 10);
+        if (!isNaN(d1)) {
+          if (d1 >= totalDays && totalDays > 1) {
+            d1 = totalDays - 1;
+            el1.value = d1;
+          }
+          if (d1 > 0) {
+            el2.value = Math.max(1, totalDays - d1);
+          }
+        }
+      } else if (idx === 2) {
+        let d2 = parseInt(el2.value, 10);
+        if (!isNaN(d2)) {
+          if (d2 >= totalDays && totalDays > 1) {
+            d2 = totalDays - 1;
+            el2.value = d2;
+          }
+          if (d2 > 0) {
+            el1.value = Math.max(1, totalDays - d2);
+          }
+        }
       }
     }
   }
+  syncGlobalMultiDaysNote();
   updateSBMPreview();
   if (typeof renderCurrentTab === 'function') renderCurrentTab();
+  if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
 }
 
-function kotaDenganProvinsi(kota) {
+function kotaDenganProvinsi(kota, sbmOverride) {
   const text = String(kota || '').trim();
-  const sbm = getSBM();
+  const sbm = sbmOverride !== undefined ? sbmOverride : getSBM();
   if (!text || !sbm) return text;
   const provinsi = formatProvinsi(sbm.provinsi);
   const lower = text.toLowerCase();
@@ -216,18 +439,254 @@ function kotaDenganProvinsi(kota) {
   return `${text}, ${provinsi}`;
 }
 
+function formatMultiDestLegsDisplay(legs = []) {
+  if (!Array.isArray(legs) || !legs.length) return '-';
+  if (legs.length === 1) return legs[0].display || '-';
+
+  const sameProv = legs.every(l => l.sbm && legs[0].sbm && l.sbm.id === legs[0].sbm.id);
+  const allHaveKota = legs.every(l => !!String(l.kota || '').trim());
+  if (sameProv && allHaveKota && legs[0].sbm) {
+    const prov = formatProvinsi(legs[0].sbm.provinsi);
+    const provLow = prov.toLowerCase();
+    const cityNames = legs.map(l => {
+      const c = String(l.kota || '').trim();
+      const idx = c.toLowerCase().lastIndexOf(', ' + provLow);
+      return idx > 0 ? c.slice(0, idx).trim() : c;
+    });
+    const joined = cityNames.length === 2
+      ? `${cityNames[0]} & ${cityNames[1]}`
+      : `${cityNames.slice(0, -1).join(', ')} & ${cityNames[cityNames.length - 1]}`;
+    return `${joined}, ${prov}`;
+  }
+
+  const displays = [];
+  legs.forEach(l => {
+    if (l.display && l.display !== '-' && !displays.includes(l.display)) {
+      displays.push(l.display);
+    }
+  });
+  if (!displays.length) return '-';
+  if (displays.length === 1) return displays[0];
+  if (displays.length === 2) return `${displays[0]} & ${displays[1]}`;
+  return `${displays.slice(0, -1).join(', ')} & ${displays[displays.length - 1]}`;
+}
+
 function getTujuanDisplay(kotaTeks) {
   const text = String(kotaTeks || '').trim();
   const multi = getMultiProvData();
-  if (multi) {
-    const p1 = formatProvinsi(multi.sbm1.provinsi);
-    const p2 = formatProvinsi(multi.sbm2.provinsi);
-    if (text) return `${text} (${p1} & ${p2})`;
-    return `${p1} & ${p2}`;
+  if (multi && Array.isArray(multi.legs) && multi.legs.length) {
+    const anyLegHasKota = multi.legs.some(l => !!String(l.kota || '').trim());
+    if (anyLegHasKota) {
+      return formatMultiDestLegsDisplay(multi.legs);
+    }
+    const uniqueProvs = [];
+    multi.legs.forEach(l => {
+      if (l.sbm) {
+        const p = formatProvinsi(l.sbm.provinsi);
+        if (p && !uniqueProvs.includes(p)) uniqueProvs.push(p);
+      }
+    });
+    const provText = uniqueProvs.length <= 2
+      ? uniqueProvs.join(' & ')
+      : `${uniqueProvs.slice(0, -1).join(', ')} & ${uniqueProvs[uniqueProvs.length - 1]}`;
+    if (text) return `${text} (${provText})`;
+    return provText || '-';
   }
   if (text) return kotaDenganProvinsi(text);
   const sbm = getSBM();
   return sbm ? `${sbm.ibukota}, ${formatProvinsi(sbm.provinsi)}` : '-';
+}
+
+// =====================================================================
+// TUJUAN PER PEGAWAI (1 KOTA / 2+ KOTA & PROVINSI BERBEDA PER ORANG)
+// =====================================================================
+const empTripDestinations = new Map();
+
+function getSbmForDestination(provId, kotaTeks = '') {
+  const idNum = parseInt(provId, 10);
+  const baseSbm = (typeof sbmData !== 'undefined' && Array.isArray(sbmData) && !isNaN(idNum))
+    ? (sbmData.find(item => item.id === idNum) || null)
+    : null;
+  return adjustSbmForSekitarJakarta(baseSbm, kotaTeks);
+}
+
+function findCityDestinationMatch(kotaTeks) {
+  const text = String(kotaTeks || '').trim();
+  if (!text) return null;
+  if (typeof getSbmSekitarJakarta === 'function') {
+    const sekitar = getSbmSekitarJakarta(text);
+    if (sekitar) return { provId: sekitar.provId, kota: text };
+  }
+  if (typeof daftarKotaSbm !== 'undefined' && Array.isArray(daftarKotaSbm)) {
+    const lower = text.toLowerCase();
+    const match = daftarKotaSbm.find(c => {
+      const cname = String(c.nama || '').toLowerCase();
+      const fullLabel = `${c.nama}, ${formatProvinsi(c.provName)}`.toLowerCase();
+      return lower === cname || lower === fullLabel || (cname.length >= 4 && lower.startsWith(cname + ','));
+    });
+    if (match) return { provId: match.provId, kota: text };
+  }
+  return null;
+}
+
+function formatLegDisplay(provId, kotaTeks, sbmObj) {
+  const text = String(kotaTeks || '').trim();
+  const sbm = sbmObj || getSbmForDestination(provId, text);
+  if (text && sbm) return kotaDenganProvinsi(text, sbm);
+  if (text) return text;
+  if (sbm) {
+    const prov = formatProvinsi(sbm.provinsi);
+    return (sbm.ibukota && sbm.ibukota !== '-') ? `${sbm.ibukota}, ${prov}` : prov;
+  }
+  return '-';
+}
+
+function normalizeMultiLegDays(rawLegs, totalDays) {
+  const target = Math.max(1, Number(totalDays) || 1);
+  if (rawLegs.length === 1) {
+    return [target];
+  }
+  const counts = rawLegs.map(l => {
+    const n = parseInt(l?.days, 10);
+    return (!isNaN(n) && n > 0) ? n : 0;
+  });
+  if (counts.every(c => c > 0)) return counts;
+
+  // Isi leg yang belum memiliki jumlah hari secara proporsional
+  const result = [...counts];
+  const zeroIndices = result.map((v, i) => (v <= 0 ? i : -1)).filter(i => i >= 0);
+  const used = result.reduce((s, v) => s + v, 0);
+  let remaining = Math.max(zeroIndices.length, target - used);
+  zeroIndices.forEach((idx, pos) => {
+    const left = zeroIndices.length - pos;
+    const share = Math.max(1, Math.floor(remaining / left));
+    result[idx] = share;
+    remaining = Math.max(0, remaining - share);
+  });
+  return result;
+}
+
+function buildEnrichedLeg(provId, kota, days) {
+  const sbm = getSbmForDestination(provId, kota);
+  const isKepSeribu = isKepulauanSeribuTarget(sbm, kota);
+  const isDki = !!(sbm && sbm.provinsi === 'DKI JAKARTA');
+  const isDkiNoUh = isDki && !isKepSeribu;
+  return {
+    provId: sbm ? sbm.id : (parseInt(provId, 10) || ''),
+    kota: String(kota || '').trim(),
+    days: Math.max(1, Number(days) || 1),
+    sbm,
+    provName: sbm ? sbm.provinsi : '',
+    display: formatLegDisplay(provId, kota, sbm),
+    isKepSeribu,
+    isDki,
+    isDkiNoUh
+  };
+}
+
+function getEmpDestinationLegs(empId) {
+  const empDaysObj = typeof getEmpDays === 'function' ? getEmpDays(empId) : { days: 0 };
+  const globalDaysObj = typeof getDays === 'function' ? getDays() : { days: 1 };
+  const totalDays = Math.max(1, empDaysObj.days || globalDaysObj.days || 1);
+
+  const customLegs = empId !== undefined && empId !== null ? empTripDestinations.get(Number(empId)) : null;
+  if (Array.isArray(customLegs) && customLegs.length > 0) {
+    const dayAlloc = normalizeMultiLegDays(customLegs, totalDays);
+    return customLegs.map((leg, idx) => buildEnrichedLeg(leg.provId, leg.kota, dayAlloc[idx]));
+  }
+
+  // Ikut pengaturan global
+  const globalKota = typeof document !== 'undefined' ? (document.getElementById('kotaTujuan')?.value || '').trim() : '';
+  const multi = getMultiProvData();
+  if (multi && Array.isArray(multi.legs) && multi.legs.length >= 2) {
+    const legInputs = multi.legs.map((l, idx) => ({
+      provId: l.provId,
+      kota: l.kota || (idx === 0 ? globalKota : ''),
+      days: l.days
+    }));
+    const alloc = normalizeMultiLegDays(legInputs, totalDays);
+    return legInputs.map((leg, idx) => buildEnrichedLeg(leg.provId, leg.kota, alloc[idx]));
+  }
+
+  const provId = typeof document !== 'undefined' ? document.getElementById('provinsiTujuan')?.value : '';
+  const sbm = getSbmForDestination(provId, globalKota);
+  if (!sbm && !globalKota) return [];
+  return [buildEnrichedLeg(sbm ? sbm.id : provId, globalKota, totalDays)];
+}
+
+function getEmpSbm(empId) {
+  const legs = getEmpDestinationLegs(empId);
+  if (!legs.length) return getSBM();
+  const nonDkiLeg = legs.find(l => l.sbm && !l.isDkiNoUh);
+  return (nonDkiLeg && nonDkiLeg.sbm) || legs[0].sbm || getSBM();
+}
+
+function isEmpOnlyDkiNoUh(empId) {
+  const legs = getEmpDestinationLegs(empId);
+  return legs.length > 0 && legs.every(l => l.isDkiNoUh);
+}
+
+function isEmpHasDkiNoUh(empId) {
+  const legs = getEmpDestinationLegs(empId);
+  return legs.some(l => l.isDkiNoUh);
+}
+
+function getEmpTujuanDisplay(empId) {
+  const hasCustom = empId !== undefined && empId !== null && empTripDestinations.has(Number(empId));
+  if (!hasCustom) {
+    const globalKota = typeof document !== 'undefined' ? (document.getElementById('kotaTujuan')?.value || '').trim() : '';
+    return getTujuanDisplay(globalKota);
+  }
+  const legs = getEmpDestinationLegs(empId);
+  return formatMultiDestLegsDisplay(legs);
+}
+
+function getTripSummaryTujuanDisplay() {
+  const empIds = (typeof selectedEmpIds !== 'undefined' && selectedEmpIds) ? [...selectedEmpIds] : [];
+  if (!empIds.length) {
+    const kotaTeks = typeof document !== 'undefined' ? (document.getElementById('kotaTujuan')?.value || '').trim() : '';
+    return getTujuanDisplay(kotaTeks);
+  }
+  const unique = [];
+  empIds.forEach(id => {
+    const d = getEmpTujuanDisplay(id);
+    if (d && d !== '-' && !unique.includes(d)) unique.push(d);
+  });
+  if (!unique.length) {
+    const kotaTeks = typeof document !== 'undefined' ? (document.getElementById('kotaTujuan')?.value || '').trim() : '';
+    return getTujuanDisplay(kotaTeks);
+  }
+  return unique.join('; ');
+}
+
+function getTripSummaryProvDisplay() {
+  const empIds = (typeof selectedEmpIds !== 'undefined' && selectedEmpIds) ? [...selectedEmpIds] : [];
+  if (!empIds.length) {
+    const multi = getMultiProvData();
+    if (multi && Array.isArray(multi.legs) && multi.legs.length) {
+      const provs = [];
+      multi.legs.forEach(l => {
+        if (l.sbm && l.sbm.provinsi) {
+          const p = formatProvinsi(l.sbm.provinsi);
+          if (p && !provs.includes(p)) provs.push(p);
+        }
+      });
+      if (provs.length <= 2) return provs.join(' & ');
+      return `${provs.slice(0, -1).join(', ')} & ${provs[provs.length - 1]}`;
+    }
+    const prov = typeof document !== 'undefined' ? (document.getElementById('provinsiTujuan')?.value || '').trim() : '';
+    return typeof getProvinsiDisplayName === 'function' ? getProvinsiDisplayName(prov) : prov;
+  }
+  const unique = [];
+  empIds.forEach(id => {
+    getEmpDestinationLegs(id).forEach(leg => {
+      if (leg.sbm && leg.sbm.provinsi) {
+        const p = formatProvinsi(leg.sbm.provinsi);
+        if (p && !unique.includes(p)) unique.push(p);
+      }
+    });
+  });
+  return unique.join(', ');
 }
 
 function changeProvince() {
@@ -263,6 +722,7 @@ function changeProvince() {
   updateDPRInput();
   updateSBMPreview();
   updateSbmWarnings();
+  if (typeof renderTripDates === 'function') renderTripDates();
   if (typeof renderRincianTransportEditor === 'function') {
     renderRincianTransportEditor();
   }
@@ -453,15 +913,18 @@ function getMaxMealRateForDay(dayStr) {
 
   if (typeof isMultiProvActive === 'function' && isMultiProvActive()) {
     const mpData = typeof getMultiProvData === 'function' ? getMultiProvData() : null;
-    if (mpData && dayStr) {
+    if (mpData && Array.isArray(mpData.legs) && mpData.legs.length && dayStr) {
       const m = String(dayStr).match(/Hari\s+(\d+)/i);
-      const dayNum = m ? parseInt(m[1]) : 1;
-      const d1 = parseInt(document.getElementById('hariProvinsi1')?.value) || 0;
-      if (dayNum > d1 && mpData.sbm2 && mpData.sbm2.makan) {
-        return mpData.sbm2.makan;
-      } else if (mpData.sbm1 && mpData.sbm1.makan) {
-        return mpData.sbm1.makan;
+      const dayNum = m ? parseInt(m[1], 10) : 1;
+      let cum = 0;
+      for (const leg of mpData.legs) {
+        cum += (leg.days || 1);
+        if (dayNum <= cum && leg.sbm && leg.sbm.makan) {
+          return leg.sbm.makan;
+        }
       }
+      const last = mpData.legs[mpData.legs.length - 1];
+      if (last && last.sbm && last.sbm.makan) return last.sbm.makan;
     }
   }
   return defaultRate;
@@ -1178,10 +1641,18 @@ function updateSBMPreview() {
       elUH.textContent = `${rp(0)} (tidak dibayarkan)`;
     } else if (!isUHActive) {
       elUH.textContent = `${rp(0)} (tidak dipilih)`;
-    } else if (multi) {
-      const p1 = getProvShortName(multi.sbm1.provinsi);
-      const p2 = getProvShortName(multi.sbm2.provinsi);
-      elUH.textContent = `${rp(multi.sbm1.uh)} (${p1}) & ${rp(multi.sbm2.uh)} (${p2})`;
+    } else if (multi && Array.isArray(multi.legs) && multi.legs.length) {
+      const seenProv = new Set();
+      const uhParts = [];
+      multi.legs.forEach(l => {
+        if (!l.sbm || seenProv.has(l.sbm.id)) return;
+        seenProv.add(l.sbm.id);
+        const uhRate = l.isKepSeribu ? 210000 : (l.isDkiNoUh ? 0 : (l.sbm.uh || 0));
+        uhParts.push(`${rp(uhRate)} (${getProvShortName(l.sbm.provinsi)})`);
+      });
+      elUH.textContent = uhParts.length <= 2
+        ? uhParts.join(' & ')
+        : `${uhParts.slice(0, -1).join(', ')} & ${uhParts[uhParts.length - 1]}`;
     } else if (isKepSeribu) {
       elUH.textContent = rp(210000);
     } else {
@@ -1261,75 +1732,74 @@ function escHtml(value) {
 function updateSbmWarnings() {
   const box = document.getElementById('sbmWarnings');
   if (!box) return;
-  const sbm = getSBM();
+  const selected = [...selectedEmpIds];
+  const cbHotel = document.getElementById('cbHotel').checked;
+  const cbTiket = document.getElementById('cbTiket').checked;
+  const customCosts = getCustomCosts();
   const items = [];
-  if (sbm) {
-    const selected = [...selectedEmpIds];
-    const cbHotel = document.getElementById('cbHotel').checked;
-    const cbTiket = document.getElementById('cbTiket').checked;
-    const customCosts = getCustomCosts();
-    const isDki = sbm.provinsi === 'DKI JAKARTA';
-    const dprBase = isDki ? 170000 : 0;
-    const cbDPR = isDki;
 
-    if (cbHotel) {
-      getHotelEntries().forEach(item => {
-        if (item.price <= 0) return;
-        item.employeeIds.forEach(id => {
-          const emp = employees.find(e => e.id === id);
-          if (!emp) return;
-          const rate = getHotelRate(sbm, emp.gol);
-          if (rate && item.price > rate) {
-            items.push({
-              title: `Penginapan — ${item.name || 'Hotel'} (${emp.nama.split(',')[0]})`,
-              text: `${rp(item.price)}/malam melebihi SBM Gol ${emp.gol} sebesar ${rp(item.price - rate)}. SBM ${rp(rate)}/malam.`
-            });
-          }
-        });
-      });
-    }
-
-    if (sbm.dpr > 0 && (dprBase > 0 || customCosts.some(item => item.kind === 'transport'))) {
-      selected.forEach(id => {
+  if (cbHotel) {
+    getHotelEntries().forEach(item => {
+      if (item.price <= 0) return;
+      item.employeeIds.forEach(id => {
         const emp = employees.find(e => e.id === id);
-        const transportExtra = customCosts.reduce((total, item) => total + (item.kind === 'transport' ? item.amounts[String(id)] || 0 : 0), 0);
-        const total = dprBase + transportExtra;
-        if (total > sbm.dpr) {
-          const detailNote = sbm.isSekitarJakarta ? ` (One Way ${rp(sbm.dprOneWay)} x 2 PP)` : '';
+        const empSbm = getEmpSbm(id);
+        if (!emp || !empSbm) return;
+        const rate = getHotelRate(empSbm, emp.gol);
+        if (rate && item.price > rate) {
           items.push({
-            title: `Transport — ${emp.nama.split(',')[0]}`,
-            text: `${rp(total)} melebihi SBM DPR ${rp(sbm.dpr)}${detailNote} sebesar ${rp(total - sbm.dpr)}.`
+            title: `Penginapan — ${item.name || 'Hotel'} (${emp.nama.split(',')[0]})`,
+            text: `${rp(item.price)}/malam melebihi SBM Gol ${emp.gol} sebesar ${rp(item.price - rate)}. SBM ${rp(rate)}/malam.`
           });
         }
       });
-    }
-
-    if (sbm.tiket > 0) {
-      const ticketGroups = new Map();
-      const planeLabel = 'Tiket Pesawat';
-      if (cbTiket) ticketGroups.set(planeLabel, []);
-      customCosts.forEach(item => {
-        if (item.kind !== 'tiket') return;
-        const label = getTicketCostLabel(item.name);
-        if (!ticketGroups.has(label)) ticketGroups.set(label, []);
-        ticketGroups.get(label).push(item);
-      });
-      ticketGroups.forEach((list, label) => {
-        selected.forEach(id => {
-          const emp = employees.find(e => e.id === id);
-          const ticketExtra = list.reduce((total, item) => total + (item.amounts[String(id)] || 0), 0);
-          const total = ticketExtra + (label === planeLabel && cbTiket ? sbm.tiket : 0);
-          if (total > sbm.tiket) {
-            items.push({
-              sptjm: true,
-              title: `${label} — ${emp.nama.split(',')[0]}`,
-              text: `${rp(total)} melebihi SBM sebesar ${rp(total - sbm.tiket)}.`
-            });
-          }
-        });
-      });
-    }
+    });
   }
+
+  selected.forEach(id => {
+    const emp = employees.find(e => e.id === id);
+    const empSbm = getEmpSbm(id);
+    if (!emp || !empSbm) return;
+    const empHasDki = isEmpHasDkiNoUh(id);
+    const dprBase = empHasDki ? 170000 : 0;
+    if (empSbm.dpr > 0 && (dprBase > 0 || customCosts.some(item => item.kind === 'transport'))) {
+      const transportExtra = customCosts.reduce((total, item) => total + (item.kind === 'transport' ? item.amounts[String(id)] || 0 : 0), 0);
+      const total = dprBase + transportExtra;
+      if (total > empSbm.dpr) {
+        const detailNote = empSbm.isSekitarJakarta ? ` (One Way ${rp(empSbm.dprOneWay)} x 2 PP)` : '';
+        items.push({
+          title: `Transport — ${emp.nama.split(',')[0]}`,
+          text: `${rp(total)} melebihi SBM DPR ${rp(empSbm.dpr)}${detailNote} sebesar ${rp(total - empSbm.dpr)}.`
+        });
+      }
+    }
+  });
+
+  const ticketGroups = new Map();
+  const planeLabel = 'Tiket Pesawat';
+  if (cbTiket) ticketGroups.set(planeLabel, []);
+  customCosts.forEach(item => {
+    if (item.kind !== 'tiket') return;
+    const label = getTicketCostLabel(item.name);
+    if (!ticketGroups.has(label)) ticketGroups.set(label, []);
+    ticketGroups.get(label).push(item);
+  });
+  ticketGroups.forEach((list, label) => {
+    selected.forEach(id => {
+      const emp = employees.find(e => e.id === id);
+      const empSbm = getEmpSbm(id);
+      if (!emp || !empSbm || !(empSbm.tiket > 0)) return;
+      const ticketExtra = list.reduce((total, item) => total + (item.amounts[String(id)] || 0), 0);
+      const total = ticketExtra + (label === planeLabel && cbTiket ? empSbm.tiket : 0);
+      if (total > empSbm.tiket) {
+        items.push({
+          sptjm: true,
+          title: `${label} — ${emp.nama.split(',')[0]}`,
+          text: `${rp(total)} melebihi SBM sebesar ${rp(total - empSbm.tiket)}.`
+        });
+      }
+    });
+  });
 
   if (!items.length) {
     box.style.display = 'none';
@@ -1377,16 +1847,20 @@ function hitungLama() {
     lblMultiTotal.textContent = `${diffDays} Hari`;
   }
   if (isMultiProvActive() && diffDays > 0) {
-    const el1 = document.getElementById('hariProvinsi1');
-    const el2 = document.getElementById('hariProvinsi2');
-    if (el1 && el2) {
-      const d1 = parseInt(el1.value) || 0;
-      const d2 = parseInt(el2.value) || 0;
-      if (d1 <= 0 || d2 <= 0 || (d1 + d2 !== diffDays)) {
-        el1.value = Math.max(1, Math.floor(diffDays / 2));
-        el2.value = Math.max(1, diffDays - parseInt(el1.value));
+    const cols = getGlobalMultiLegCols();
+    if (cols.length <= 2) {
+      const el1 = document.getElementById('hariProvinsi1');
+      const el2 = document.getElementById('hariProvinsi2');
+      if (el1 && el2) {
+        const d1 = parseInt(el1.value, 10) || 0;
+        const d2 = parseInt(el2.value, 10) || 0;
+        if (d1 <= 0 || d2 <= 0 || (d1 + d2 !== diffDays)) {
+          el1.value = Math.max(1, Math.floor(diffDays / 2));
+          el2.value = Math.max(1, diffDays - parseInt(el1.value, 10));
+        }
       }
     }
+    syncGlobalMultiDaysNote();
   }
   if (typeof renderTripDates === 'function') renderTripDates();
   if (typeof refreshManualMealDayOptions === 'function') refreshManualMealDayOptions();
