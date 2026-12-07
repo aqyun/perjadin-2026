@@ -285,6 +285,7 @@ function applyRolePermissions() {
   } else {
     document.body.classList.remove('role-viewer', 'role-admin', 'role-operator');
   }
+  if (typeof syncSidebarDocGroupsVisibility === 'function') syncSidebarDocGroupsVisibility();
 
   // Banner status di tab Riwayat
   const banner = document.getElementById('historyRoleNotice');

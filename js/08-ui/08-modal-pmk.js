@@ -84,7 +84,6 @@ function jumpPmkFromInput() {
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
     closeSidebar();
-    closeWelcome();
     closePmkModal();
     if (typeof closeMealDuplicateModal === 'function') closeMealDuplicateModal();
   }

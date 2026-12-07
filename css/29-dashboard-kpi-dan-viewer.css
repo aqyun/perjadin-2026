@@ -96,6 +96,8 @@
 .kpi-content {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .kpi-label {
@@ -129,18 +131,55 @@
 }
 
 .kpi-hint {
-  margin: 4px 0 0;
+  margin: 8px 0 0;
   font-size: 12px;
-  color: #94a3b8;
+  color: #64748b;
   font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.45;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .kpi-card-disbursed .kpi-hint {
   color: #059669;
+  font-weight: 600;
+}
+
+.kpi-hint-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kpi-hint-total {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.kpi-hint-total strong {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-hint-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kpi-hint-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(5, 150, 105, 0.1);
+  color: #047857;
+  font-size: 11px;
   font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* Status Badges on Trip Cards */

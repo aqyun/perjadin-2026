@@ -1,64 +1,3 @@
-<!-- ============================================================ WELCOME MODAL -->
-<div class="welcome-overlay no-print" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" onclick="handleWelcomeBackdrop(event)">
-  <div class="welcome-modal" id="welcomeModal">
-    <button type="button" class="icon-btn welcome-close" onclick="closeWelcome()" aria-label="Tutup jendela selamat datang">
-      <svg class="ico"><use href="#i-close"></use></svg>
-    </button>
-    <div class="welcome-glow" aria-hidden="true"></div>
-    <div class="welcome-header">
-      <div class="welcome-logo-wrap">
-        <img class="welcome-logo" src="logo-perdinku.png?v=3" alt="Logo PerdinKu">
-      </div>
-      <div class="welcome-title-wrap">
-        <span class="welcome-badge">Aplikasi Resmi TA 2026</span>
-        <h2 class="welcome-title" id="welcomeTitle">Selamat Datang di PerdinKu</h2>
-        <p class="welcome-subtitle">Perjalanan Dinas · Biro Komunikasi Publik</p>
-      </div>
-    </div>
-    <div class="welcome-body">
-      <p class="welcome-desc">
-        Aplikasi terpadu untuk menyusun, menghitung tarif SBM, dan mencetak seluruh kelengkapan administrasi perjalanan dinas secara otomatis, cepat, dan siap cetak.
-      </p>
-      <div class="welcome-features">
-        <div class="welcome-feat">
-          <div class="welcome-feat-ico"><svg class="ico"><use href="#i-edit"></use></svg></div>
-          <div class="welcome-feat-text">
-            <strong>Input Sekali, Terhubung ke Semua Form</strong>
-            <span>Nomor ST, rute, tanggal perjalanan, dan pegawai yang ditugaskan otomatis tersinkronisasi.</span>
-          </div>
-        </div>
-        <div class="welcome-feat">
-          <div class="welcome-feat-ico"><svg class="ico"><use href="#i-chart"></use></svg></div>
-          <div class="welcome-feat-text">
-            <strong>Perhitungan Otomatis Standar SBM</strong>
-            <span>Uang harian, hotel, transport, dan pengeluaran riil dihitung akurat berdasarkan standar PMK.</span>
-          </div>
-        </div>
-        <div class="welcome-feat">
-          <div class="welcome-feat-ico"><svg class="ico"><use href="#i-print"></use></svg></div>
-          <div class="welcome-feat-text">
-            <strong>Format Dokumen Resmi Siap Cetak</strong>
-            <span>Kuitansi Perorangan, SPPD, Rincian Biaya, DPR, Rekapitulasi, dan Lembar Kendali.</span>
-          </div>
-        </div>
-      </div>
-      <label class="welcome-dont-show">
-        <input type="checkbox" id="welcomeDontShow">
-        <span>Jangan tampilkan lagi jendela selamat datang ini</span>
-      </label>
-    </div>
-    <div class="welcome-footer">
-      <button type="button" class="btn btn-primary welcome-btn" onclick="closeWelcome()">
-        <span>Mulai Gunakan PerdinKu</span>
-        <svg class="ico"><use href="#i-arrow-right"></use></svg>
-      </button>
-      <div class="welcome-meta">
-        <span>Kementerian Perumahan dan Kawasan Permukiman</span>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- ============================================================ AUTH MODAL (LOGIN / SIGN UP) -->
 <div class="welcome-overlay no-print" id="authModalOverlay" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" onclick="handleAuthBackdrop(event)">
   <div class="welcome-modal auth-modal-card">
@@ -412,7 +351,7 @@
           <svg class="ico"><use href="#i-list"></use></svg>
           <span>Unduh Rincian (PDF)</span>
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btnTripPdfZip" onclick="downloadTripZipFromModal()" title="Unduh seluruh paket kegiatan (Semua PDF + Excel) dalam file ZIP">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnTripPdfZip" onclick="downloadTripZipFromModal()" title="Unduh seluruh paket dokumen kegiatan dalam file ZIP">
           <svg class="ico"><use href="#i-package"></use></svg>
           <span>Unduh Semua Berkas (ZIP)</span>
         </button>

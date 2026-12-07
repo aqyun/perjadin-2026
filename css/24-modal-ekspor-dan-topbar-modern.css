@@ -242,16 +242,19 @@ html[data-theme="dark"] .topbar-divider {
   vertical-align: middle;
 }
 
-/* Split Main: Simpan Data */
+/* Primary Save Button: Simpan Data */
+.btn-topbar-save.btn-split-main {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.24) !important;
+}
+
 .btn-tool.btn-tool-save,
 .btn-topbar-save.btn-split-main {
   background: linear-gradient(180deg, #10b981 0%, #059669 100%);
   color: #ffffff !important;
   border: 1px solid #059669;
-  border-top-right-radius: 0 !important;
-  border-bottom-right-radius: 0 !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.24) !important;
-  padding: 0 13px;
+  padding: 0 15px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(5, 150, 105, 0.22);
 }
 
