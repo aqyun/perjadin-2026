@@ -20,6 +20,25 @@ const tabMeta = {
   pengaturan: ['Pengaturan', 'Sistem']
 };
 
+const PERDIN_WORKSPACE_TABS = new Set([
+  'input',
+  'kuitansi-perorangan',
+  'rincian',
+  'dpr',
+  'sppd-perorangan',
+  'lembar-kendali',
+  'rekap-kuitansi',
+  'nominatif',
+  'rekap-rincian',
+  'rekap-spt'
+]);
+
+function syncSidebarDocGroupsVisibility(activeTabName) {
+  const name = activeTabName || (document.querySelector('.tab-content.active')?.id || '').replace(/^tab-/, '') || 'dashboard';
+  const isViewer = document.body.classList.contains('role-viewer');
+  document.body.classList.toggle('perdin-workspace-active', !isViewer && PERDIN_WORKSPACE_TABS.has(name));
+}
+
 function showTab(name) {
   const canEdit = (typeof canCurrentUserEdit === 'function') ? canCurrentUserEdit() : (typeof isCurrentUserAdmin === 'function' && isCurrentUserAdmin());
   const isViewer = !canEdit && !!window.currentAuthUser;
@@ -102,6 +121,8 @@ function switchTabPanel(name) {
   if (name === 'lembar-kendali') renderLembarKendali();
   if (name === 'rekap-rincian') renderRekapRincian();
   if (name === 'rekap-spt') renderRekapSPT();
+  syncSidebarDocGroupsVisibility(name);
+  if (typeof syncFloatingSaveDock === 'function') syncFloatingSaveDock();
 }
 
 function onMetodePembayaranChange(val) {
@@ -167,4 +188,6 @@ function closeSidebar() {
   const btn = document.querySelector('.burger');
   if (btn) btn.setAttribute('aria-expanded', 'false');
 }
+
+syncSidebarDocGroupsVisibility();
 

@@ -144,6 +144,7 @@ function getTripHistoryList() {
     if ((!Array.isArray(list) || list.length === 0) && typeof window !== 'undefined' && Array.isArray(window.INITIAL_TRIPS_ARCHIVE) && window.INITIAL_TRIPS_ARCHIVE.length > 0) {
       list = [...window.INITIAL_TRIPS_ARCHIVE];
       saveTripHistoryList(list);
+  if (typeof markPerjadinUnsaved === 'function') markPerjadinUnsaved(false);
     }
     if (Array.isArray(list)) {
       let changed = false;
@@ -173,6 +174,7 @@ function getTripHistoryList() {
       list = cleaned;
       if (changed) {
         saveTripHistoryList(list);
+  if (typeof markPerjadinUnsaved === 'function') markPerjadinUnsaved(false);
       }
     }
     return Array.isArray(list) ? list : [];
@@ -345,7 +347,7 @@ function updateRevisionBanner(editTrip) {
   banner.innerHTML = isJustSaved ? `
     <div class="rev-banner-left">
       <span class="rev-banner-pill is-saved">TERSIMPAN DI WEB</span>
-      <span class="rev-banner-text">Berkas <strong>${safeNo}</strong>${safeMetode}${safeMak} telah tersimpan ke <strong>Riwayat &amp; Cloud Web</strong> tanpa mengunduh file ke perangkat. Anda dapat mencetak dokumen, mengunduh Excel lewat panah opsi, atau membuat input baru.</span>
+      <span class="rev-banner-text">Berkas <strong>${safeNo}</strong>${safeMetode}${safeMak} telah tersimpan ke <strong>Database Cloud &amp; Riwayat</strong>. Anda dapat langsung mencetak dokumen atau membuat perjalanan baru.</span>
     </div>
     <button type="button" class="btn btn-secondary btn-sm rev-banner-cancel" onclick="cancelActiveRevision()" title="Kosongkan formulir untuk mulai perjalanan dinas baru">
       <span>Buat Input Baru</span>
@@ -610,6 +612,7 @@ function saveCurrentTripToHistory(isManual = false, customCsvData = null) {
   }
 
   saveTripHistoryList(list);
+  if (typeof markPerjadinUnsaved === 'function') markPerjadinUnsaved(false);
 
   // Sinkronkan konteks edit aktif agar perubahan berikutnya memperbarui berkas yang sama & user bisa buat baru kapan saja
   window._activeEditingTrip = {
@@ -1620,11 +1623,7 @@ function renderTripHistory(filterText = '') {
           <svg class="ico"><use href="#i-file-lines"></use></svg>
           <span>Buka Dokumen PDF Lengkap</span>
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="exportExcelFromHistory('${item.id}', 'excel', event)" title="Unduh file Excel perjalanan ini">
-          <svg class="ico"><use href="#i-save"></use></svg>
-          <span>Unduh Excel</span>
-        </button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="exportExcelFromHistory('${item.id}', 'zip', event)" title="Unduh paket ZIP lengkap (Excel + Semua PDF)">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="exportExcelFromHistory('${item.id}', 'zip', event)" title="Unduh paket ZIP semua dokumen">
           <svg class="ico"><use href="#i-package"></use></svg>
           <span>Unduh ZIP</span>
         </button>
@@ -1640,11 +1639,7 @@ function renderTripHistory(filterText = '') {
           <svg class="ico"><use href="#i-file-lines"></use></svg>
           <span>Dokumen PDF</span>
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="exportExcelFromHistory('${item.id}', 'excel', event)" title="Unduh file Excel perjalanan ini">
-          <svg class="ico"><use href="#i-save"></use></svg>
-          <span>Unduh Excel</span>
-        </button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="exportExcelFromHistory('${item.id}', 'zip', event)" title="Unduh paket ZIP lengkap">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="exportExcelFromHistory('${item.id}', 'zip', event)" title="Unduh paket ZIP semua dokumen">
           <svg class="ico"><use href="#i-package"></use></svg>
           <span>Unduh ZIP</span>
         </button>
@@ -1760,6 +1755,7 @@ async function toggleTripStatus(tripId, e) {
   item.revision_log = logs;
 
   saveTripHistoryList(list);
+  if (typeof markPerjadinUnsaved === 'function') markPerjadinUnsaved(false);
   renderTripHistory();
   renderDashboardModule(list);
 
@@ -1779,6 +1775,7 @@ async function toggleTripStatus(tripId, e) {
         item.cloudId = cloudId;
         item.isCloud = true;
         saveTripHistoryList(list);
+  if (typeof markPerjadinUnsaved === 'function') markPerjadinUnsaved(false);
       }
     }).catch(e => {
       console.warn('Gagal sinkron status ke Supabase:', e);

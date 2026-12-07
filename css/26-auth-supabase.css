@@ -102,22 +102,27 @@
 }
 
 .user-pill-role {
-  font-size: 9px;
-  font-weight: 700;
+  font-size: 9.5px !important;
+  font-weight: 800 !important;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.06em !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  line-height: 1.1;
 }
 
-.badge-role-admin {
-  color: #d97706;
+.user-pill-role.badge-role-admin {
+  color: #b45309 !important;
 }
 
-.badge-role-operator {
-  color: #2563eb;
+.user-pill-role.badge-role-operator {
+  color: #1d4ed8 !important;
 }
 
-.badge-role-viewer {
-  color: #059669;
+.user-pill-role.badge-role-viewer {
+  color: #047857 !important;
 }
 
 .ico-dropdown {

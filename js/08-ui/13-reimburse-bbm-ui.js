@@ -1154,9 +1154,15 @@ function loadBbmRecordIntoForm(rec) {
   setTxt('bbm_sync_ktu_nip', cleanNip(ktuNip));
 
   // Rincian Struk / Item (kosong bila belum ada SPT Induk aktif)
-  renderBbmItemRows(hasValidSpt ? (rec.items || []) : []);
-  setBbmKategori(kat, true);
-  recalcBbmTotal();
+  window._suppressUnsavedTracking = true;
+  try {
+    renderBbmItemRows(hasValidSpt ? (rec.items || []) : []);
+    setBbmKategori(kat, true);
+    recalcBbmTotal();
+  } finally {
+    window._suppressUnsavedTracking = false;
+  }
+  if (typeof markBbmUnsaved === 'function') markBbmUnsaved(false);
 }
 
 /**
@@ -1347,6 +1353,7 @@ function addBbmItemRow(preferredKat = null) {
   syncBbmTopKategoriFromRows();
   checkBbmDecemberRule();
   recalcBbmTotal();
+  if (typeof markBbmUnsaved === 'function') markBbmUnsaved(true);
 }
 
 function removeBbmItemRow(btn) {
@@ -1726,6 +1733,7 @@ async function saveCurrentBbmRecord() {
   const localList = getSavedBbmRecordsList().filter(x => x.id !== normalized.id);
   localList.unshift(normalized);
   saveBbmStorageList(localList);
+  if (typeof markBbmUnsaved === 'function') markBbmUnsaved(false);
 
   refreshBbmSptLiveBanner(normalized);
 
@@ -1806,6 +1814,7 @@ function loadBbmSampleData() {
 
   loadBbmRecordIntoForm(sample);
   updateBbmDocPreview();
+  if (typeof markBbmUnsaved === 'function') markBbmUnsaved(true);
 
   if (typeof showRefreshToast === 'function') {
     const sampleTotal = Array.isArray(sample.items)

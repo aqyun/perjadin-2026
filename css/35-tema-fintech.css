@@ -745,6 +745,21 @@
     color: var(--ink);
   }
 
+  /* Contextual Sidebar Disclosure: Dokumen & Rekapitulasi hanya tampil saat Input Perjalanan / turunannya aktif */
+  body:not(.perdin-workspace-active) .sidebar .nav-label-dokumen,
+  body:not(.perdin-workspace-active) .sidebar .nav-label-rekap,
+  body:not(.perdin-workspace-active) .sidebar .tab-btn[data-tab="kuitansi-perorangan"],
+  body:not(.perdin-workspace-active) .sidebar .tab-btn[data-tab="rincian"],
+  body:not(.perdin-workspace-active) .sidebar .tab-btn[data-tab="dpr"],
+  body:not(.perdin-workspace-active) .sidebar .tab-btn[data-tab="sppd-perorangan"],
+  body:not(.perdin-workspace-active) .sidebar .tab-btn[data-tab="lembar-kendali"],
+  body:not(.perdin-workspace-active) .sidebar .tab-btn[data-tab="rekap-kuitansi"],
+  body:not(.perdin-workspace-active) .sidebar .tab-btn[data-tab="nominatif"],
+  body:not(.perdin-workspace-active) .sidebar .tab-btn[data-tab="rekap-rincian"],
+  body:not(.perdin-workspace-active) .sidebar .tab-btn[data-tab="rekap-spt"] {
+    display: none !important;
+  }
+
   /* ========================================================================
      6. TOPBAR BORDERLESS FROSTED CAPSULE & ACTION PILLS
      ======================================================================== */
@@ -796,99 +811,123 @@
     color: #ffffff;
   }
 
-  /* Tombol Topbar: Pitch Black Simpan Data + Pastel Secondary Pills */
+  /* Tombol Topbar: Unified Executive Pill System */
+  .topbar-tools {
+    gap: 10px;
+  }
+
+  .topbar-group-actions,
+  .topbar-group-utils {
+    gap: 8px;
+  }
+
+  .topbar-divider {
+    height: 20px;
+    background: rgba(15, 23, 42, 0.1);
+    margin: 0 2px;
+    opacity: 1;
+  }
+
   .btn-tool {
-    border-radius: 999px;
+    border-radius: 999px !important;
     padding: 0 15px;
-    height: 37px;
-    border: none;
-    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    height: 38px;
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .btn-tool.btn-tool-save,
-  .btn-topbar-save.btn-split-main {
+  .btn-topbar-save,
+  .btn-topbar-new-trip {
     background: var(--ft-black) !important;
     color: #ffffff !important;
-    border: none !important;
-    border-top-left-radius: 999px !important;
-    border-bottom-left-radius: 999px !important;
-    box-shadow: 0 8px 20px -8px rgba(5, 5, 5, 0.45) !important;
+    border: 1px solid var(--ft-black) !important;
+    border-radius: 999px !important;
+    padding: 0 18px !important;
+    box-shadow: 0 8px 18px -8px rgba(5, 5, 5, 0.42) !important;
   }
 
   .btn-tool.btn-tool-save .ico,
-  .btn-topbar-save.btn-split-main .ico,
-  .btn-tool.btn-tool-save-arrow .ico,
-  .btn-split-arrow .ico {
+  .btn-topbar-save .ico,
+  .btn-topbar-new-trip .ico {
     color: var(--ft-yellow) !important;
   }
 
-  .btn-tool.btn-tool-save-arrow,
-  .btn-split-arrow {
-    background: var(--ft-black) !important;
-    color: #ffffff !important;
-    border: none !important;
-    border-left: 1px solid rgba(255, 255, 255, 0.14) !important;
-    border-top-right-radius: 999px !important;
-    border-bottom-right-radius: 999px !important;
-    height: 37px;
-    width: 32px;
-    box-shadow: none !important;
-  }
-
   .btn-tool.btn-tool-save:hover,
-  .btn-topbar-save.btn-split-main:hover,
-  .btn-tool.btn-tool-save-arrow:hover,
-  .btn-split-arrow:hover {
+  .btn-topbar-save:hover,
+  .btn-topbar-new-trip:hover {
     background: #1c1d24 !important;
+    border-color: #1c1d24 !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
   }
 
-  .btn-tool.btn-tool-secondary,
-  .btn-topbar-load {
-    background: var(--ft-mint);
-    color: var(--ft-black);
+  .btn-tool.btn-tool-secondary {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid rgba(15, 23, 42, 0.11);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   }
 
   .btn-tool.btn-tool-pmk,
   .btn-topbar-pmk {
-    background: var(--ft-lavender-soft);
-    color: var(--ft-black);
+    height: 38px !important;
+    padding: 0 15px !important;
+    border-radius: 999px !important;
+    background: #f5f3ff !important;
+    border: 1px solid #ddd6fe !important;
+    color: #1e1b4b !important;
+    box-shadow: 0 1px 2px rgba(79, 70, 229, 0.05) !important;
   }
 
-  .btn-tool.btn-tool-secondary:hover,
-  .btn-topbar-load:hover,
+  .btn-tool.btn-tool-pmk .ico,
+  .btn-topbar-pmk .ico {
+    color: #4f46e5 !important;
+  }
+
+  .btn-tool.btn-tool-secondary:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #0f172a;
+    transform: translateY(-1px);
+  }
+
   .btn-tool.btn-tool-pmk:hover,
   .btn-topbar-pmk:hover {
-    background: var(--ft-black);
-    color: #ffffff;
-  }
-
-  .btn-tool.btn-tool-secondary:hover .ico,
-  .btn-topbar-load:hover .ico,
-  .btn-tool.btn-tool-pmk:hover .ico,
-  .btn-topbar-pmk:hover .ico {
-    color: var(--ft-yellow);
+    background: #ede9fe !important;
+    border-color: #c4b5fd !important;
+    color: #1e1b4b !important;
+    transform: translateY(-1px);
   }
 
   .btn-tool-icon,
   .topbar .info-btn {
-    border-radius: 50%;
-    width: 37px;
-    height: 37px;
-    background: var(--ft-lavender-soft);
-    border: none;
-    color: var(--ft-black);
+    border-radius: 50% !important;
+    width: 38px;
+    height: 38px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.11);
+    color: #475569;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   }
 
   .btn-tool-icon:hover,
   .topbar .info-btn:hover {
     background: var(--ft-black);
+    border-color: var(--ft-black);
     color: #ffffff;
   }
 
   .user-profile-pill {
+    height: 38px;
+    padding: 3px 12px 3px 4px;
+    gap: 9px;
     background: #ffffff;
-    border: 1px solid var(--line);
+    border: 1px solid rgba(15, 23, 42, 0.11);
     color: var(--ink);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   }
 
   .user-avatar-circle,
@@ -897,30 +936,39 @@
     color: var(--ft-yellow);
   }
 
+  .user-profile-pill .user-avatar-circle {
+    width: 30px;
+    height: 30px;
+    font-size: 11px;
+  }
+
   html[data-theme="dark"] .btn-tool.btn-tool-save,
-  html[data-theme="dark"] .btn-topbar-save.btn-split-main,
-  html[data-theme="dark"] .btn-tool.btn-tool-save-arrow,
-  html[data-theme="dark"] .btn-split-arrow {
+  html[data-theme="dark"] .btn-topbar-save,
+  html[data-theme="dark"] .btn-topbar-new-trip {
     background: var(--ft-yellow) !important;
+    border-color: var(--ft-yellow) !important;
     color: var(--ft-black) !important;
   }
 
   html[data-theme="dark"] .btn-tool.btn-tool-save .ico,
-  html[data-theme="dark"] .btn-topbar-save.btn-split-main .ico,
-  html[data-theme="dark"] .btn-tool.btn-tool-save-arrow .ico,
-  html[data-theme="dark"] .btn-split-arrow .ico {
+  html[data-theme="dark"] .btn-topbar-save .ico,
+  html[data-theme="dark"] .btn-topbar-new-trip .ico {
     color: var(--ft-black) !important;
   }
 
   html[data-theme="dark"] .btn-tool.btn-tool-secondary,
-  html[data-theme="dark"] .btn-topbar-load,
   html[data-theme="dark"] .btn-tool.btn-tool-pmk,
   html[data-theme="dark"] .btn-topbar-pmk,
   html[data-theme="dark"] .btn-tool-icon,
   html[data-theme="dark"] .topbar .info-btn,
   html[data-theme="dark"] .user-profile-pill {
-    background: var(--surface-2);
-    color: var(--ink);
+    background: var(--surface-2) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    color: var(--ink) !important;
+  }
+
+  html[data-theme="dark"] .user-pill-role.badge-role-admin {
+    color: var(--ft-yellow) !important;
   }
 
   /* ========================================================================
@@ -1692,5 +1740,113 @@
     border: none;
     border-radius: 24px;
     box-shadow: var(--shadow);
+  }
+
+  /* ========================================================================
+     12. CONTEXTUAL FLOATING SAVE PILL (MUNCUL SAAT ADA PERUBAHAN BELUM DISIMPAN)
+     ======================================================================== */
+  .floating-save-dock {
+    position: fixed;
+    left: calc(50% + 144px);
+    bottom: 22px;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: max-content;
+    max-width: calc(100vw - 320px);
+    padding: 6px 7px 6px 16px;
+    border-radius: 999px;
+    background: rgba(11, 13, 20, 0.94);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 22px 46px -14px rgba(5, 5, 5, 0.5);
+    color: #ffffff;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 18px) scale(0.96);
+    transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .floating-save-dock.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  body.auth-locked .floating-save-dock,
+  body.role-viewer .floating-save-dock {
+    display: none !important;
+  }
+
+  .floating-save-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fbbf24;
+    box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.22);
+    flex-shrink: 0;
+  }
+
+  .floating-save-msg {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+    white-space: nowrap;
+  }
+
+  .floating-save-btn {
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: none;
+    background: var(--ft-yellow);
+    color: var(--ft-black);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px -6px rgba(251, 240, 0, 0.55);
+    transition: transform 0.16s ease, filter 0.16s ease;
+  }
+
+  .floating-save-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(0.97);
+  }
+
+  .floating-save-btn .ico {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.3;
+  }
+
+  @media (max-width: 1024px) {
+    .floating-save-dock {
+      left: 50%;
+      bottom: 84px;
+      max-width: calc(100vw - 24px);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .floating-save-dock {
+      gap: 10px;
+      padding: 6px 7px 6px 13px;
+    }
+
+    .floating-save-msg {
+      font-size: 11.5px;
+    }
+  }
+}
+
+@media print {
+  .floating-save-dock {
+    display: none !important;
   }
 }

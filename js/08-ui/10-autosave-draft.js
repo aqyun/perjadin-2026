@@ -152,6 +152,8 @@ function collectPerjadinDraftData() {
 
 function restorePerjadinDraftData(data) {
   if (!data || !data.fields) return false;
+  window._suppressUnsavedTracking = true;
+  try {
 
   Object.keys(data.fields).forEach(id => {
     const el = document.getElementById(id);
@@ -301,13 +303,81 @@ function restorePerjadinDraftData(data) {
     }
   }
 
+  } finally {
+    window._suppressUnsavedTracking = false;
+  }
+  if (typeof markPerjadinUnsaved === 'function') markPerjadinUnsaved(false);
   return true;
+}
+
+const PERJADIN_EDIT_TABS = new Set([
+  'input', 'rincian', 'dpr', 'sppd-perorangan', 'kuitansi-perorangan',
+  'lembar-kendali', 'nominatif', 'rekap-rincian', 'rekap-kuitansi', 'rekap-spt'
+]);
+window._unsavedState = { perjadin: false, bbm: false, dismissed: false };
+window._suppressUnsavedTracking = false;
+
+function syncFloatingSaveDock() {
+  const dock = document.getElementById('floatingSaveDock');
+  if (!dock) return;
+  const activeTab = document.querySelector('.tab-content.active')?.id?.replace(/^tab-/, '') || '';
+  const isLocked = document.body.classList.contains('auth-locked') || document.body.classList.contains('role-viewer');
+
+  let show = false;
+  let msg = 'Perubahan belum disimpan';
+  let btnText = 'Simpan Data';
+
+  if (!isLocked && activeTab) {
+    if (activeTab === 'bbm' && window._unsavedState.bbm) {
+      show = true;
+      msg = 'Perubahan Berkas BBM belum disimpan';
+      btnText = 'Simpan BBM';
+    } else if (PERJADIN_EDIT_TABS.has(activeTab) && window._unsavedState.perjadin) {
+      show = true;
+      msg = 'Perubahan data belum disimpan';
+      btnText = 'Simpan Data';
+    }
+  }
+
+  const msgEl = document.getElementById('floatingSaveMsg');
+  const btnEl = document.getElementById('floatingSaveBtnText');
+  if (msgEl) msgEl.textContent = msg;
+  if (btnEl) btnEl.textContent = btnText;
+  dock.classList.toggle('is-visible', show);
+}
+
+function markPerjadinUnsaved(isDirty = true) {
+  if (window._suppressUnsavedTracking || window._isResetting) return;
+  window._unsavedState.perjadin = !!isDirty;
+  syncFloatingSaveDock();
+}
+
+function markBbmUnsaved(isDirty = true) {
+  if (window._suppressUnsavedTracking) return;
+  window._unsavedState.bbm = !!isDirty;
+  syncFloatingSaveDock();
+}
+
+function triggerFloatingSave() {
+  const activeTab = document.querySelector('.tab-content.active')?.id?.replace(/^tab-/, '') || '';
+  if (activeTab === 'bbm') {
+    if (typeof saveCurrentBbmRecord === 'function') saveCurrentBbmRecord();
+    return;
+  }
+  if (typeof selectSaveMode === 'function') {
+    selectSaveMode('web');
+  } else if (typeof saveCurrentTripToHistory === 'function') {
+    saveCurrentTripToHistory(true);
+  }
 }
 
 function scheduleAutoSaveDraft() {
   // Tidak otomatis insert/push ke database riwayat saat sedang mengetik untuk mencegah duplikasi data
   if (autoSaveTimer) clearTimeout(autoSaveTimer);
   updateAutosaveIndicator('clean');
+  if (!window._suppressUnsavedTracking && !window._isResetting && isPerjadinDraftDirty()) {
+    markPerjadinUnsaved(true);
+  }
 }
 
 function resetPerjadinForm(isSilent = false) {
@@ -422,6 +492,7 @@ function resetPerjadinForm(isSilent = false) {
   if (typeof showTab === 'function') showTab('input');
   window.scrollTo({ top: 0, behavior: 'smooth' });
   window._isResetting = false;
+  if (typeof markPerjadinUnsaved === 'function') markPerjadinUnsaved(false);
 
   if (!isSilent && typeof showRefreshToast === 'function') {
     showRefreshToast(
@@ -458,10 +529,45 @@ function initAutoSaveAndProtection() {
 
   window.addEventListener('pagehide', clearDraftOnLeave);
 
+  if (!window._floatingSaveDelegated) {
+    window._floatingSaveDelegated = true;
+    const onFormInteraction = (e) => {
+      if (window._suppressUnsavedTracking || window._isResetting) return;
+      const tab = e.target?.closest?.('.tab-content');
+      if (!tab || !tab.id) return;
+      const tabName = tab.id.replace(/^tab-/, '');
+      if (tabName === 'bbm') {
+        markBbmUnsaved(true);
+      } else if (PERJADIN_EDIT_TABS.has(tabName)) {
+        markPerjadinUnsaved(true);
+      }
+    };
+    const isNonEditAction = (btn) => {
+      if (!btn) return true;
+      if (btn.closest('.action-card, .bbm-sub-nav, .bbm-doc-sub-nav, .rincian-emp-tabs')) return true;
+      const oc = btn.getAttribute('onclick') || '';
+      return /showTab|print|Modal|Excel|Zip|saveCurrent|sync|open|close|reset/i.test(oc);
+    };
+    const onFormClick = (e) => {
+      if (window._suppressUnsavedTracking || window._isResetting) return;
+      const btn = e.target?.closest?.('button');
+      if (!btn || isNonEditAction(btn)) return;
+      const tab = btn.closest('.tab-content');
+      if (!tab || !tab.id) return;
+      const tabName = tab.id.replace(/^tab-/, '');
+      if (tabName === 'bbm') markBbmUnsaved(true);
+      else if (PERJADIN_EDIT_TABS.has(tabName)) markPerjadinUnsaved(true);
+    };
+    document.addEventListener('input', onFormInteraction, true);
+    document.addEventListener('change', onFormInteraction, true);
+    document.addEventListener('click', onFormClick, true);
+  }
+
   if (typeof updateRevisionBanner === 'function') {
     updateRevisionBanner(null);
   }
   updateAutosaveIndicator('clean');
+  markPerjadinUnsaved(false);
 }
 
 window.isPerjadinDraftDirty = isPerjadinDraftDirty;
@@ -471,4 +577,8 @@ window.scheduleAutoSaveDraft = scheduleAutoSaveDraft;
 window.confirmResetPerjadinDraft = confirmResetPerjadinDraft;
 window.updateAutosaveIndicator = updateAutosaveIndicator;
 window.initAutoSaveAndProtection = initAutoSaveAndProtection;
+window.syncFloatingSaveDock = syncFloatingSaveDock;
+window.markPerjadinUnsaved = markPerjadinUnsaved;
+window.markBbmUnsaved = markBbmUnsaved;
+window.triggerFloatingSave = triggerFloatingSave;
 

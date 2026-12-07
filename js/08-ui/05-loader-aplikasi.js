@@ -35,7 +35,6 @@ function initAppLoader() {
     loader.setAttribute('aria-valuenow', '100');
     setTimeout(() => {
       loader.classList.add('is-hidden');
-      initWelcomeModalAfterLoader();
     }, 250);
   }
 
@@ -140,19 +139,5 @@ function triggerTabProgress(callback) {
       bar.classList.remove('is-done');
     }, 450);
   }, 220);
-}
-
-function initWelcomeModalAfterLoader() {
-  let isDismissed = false;
-  try {
-    isDismissed = localStorage.getItem('perdinku_welcome_dismissed') === '1';
-  } catch (e) {}
-
-  // Hanya tampilkan sambutan jika user sudah login (tidak terkunci di gerbang login)
-  if (!isDismissed && !document.body.classList.contains('auth-locked')) {
-    setTimeout(() => {
-      openWelcome();
-    }, 300);
-  }
 }
 

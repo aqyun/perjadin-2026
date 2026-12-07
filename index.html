@@ -37,9 +37,9 @@
   <link rel="stylesheet" href="css/21-cockpit-rincian.css?v=20261126_13">
   <link rel="stylesheet" href="css/22-cockpit-form-dan-hotel.css?v=20261202_01">
   <link rel="stylesheet" href="css/23-cockpit-pegawai-dan-polish.css?v=20261126_13">
-  <link rel="stylesheet" href="css/24-modal-ekspor-dan-topbar-modern.css?v=20261126_13">
+  <link rel="stylesheet" href="css/24-modal-ekspor-dan-topbar-modern.css?v=20261207_01">
   <link rel="stylesheet" href="css/25-animasi-refresh-dan-riwayat.css?v=20261201_15">
-  <link rel="stylesheet" href="css/26-auth-supabase.css?v=20261126_13">
+  <link rel="stylesheet" href="css/26-auth-supabase.css?v=20261207_01">
   <link rel="stylesheet" href="css/27-auth-gate.css?v=20261126_13">
   <link rel="stylesheet" href="css/28-sbm-viewer-cockpit.css?v=20261126_13">
   <link rel="stylesheet" href="css/29-dashboard-kpi-dan-viewer.css?v=20261207_01">
@@ -48,7 +48,7 @@
   <link rel="stylesheet" href="css/32-revisi-dan-mobile-nav.css?v=20261201_02">
   <link rel="stylesheet" href="css/33-kalkulator-simulasi.css?v=20261126_21">
   <link rel="stylesheet" href="css/34-reimburse-bbm.css?v=20261207_01">
-  <link rel="stylesheet" href="css/35-tema-fintech.css?v=20261207_10">
+  <link rel="stylesheet" href="css/35-tema-fintech.css?v=20261207_14">
 </head>
 <body class="auth-locked">
 
@@ -488,59 +488,7 @@
     </div>
     <div class="topbar-tools">
       <div class="topbar-group-actions">
-        <div class="split-btn-group" id="saveSplitGroup">
-          <button type="button" class="btn-tool btn-tool-save btn-topbar-save btn-split-main" onclick="selectSaveMode('web')" title="Simpan data perjalanan ke web (Riwayat &amp; Cloud) tanpa mengunduh file ke perangkat">
-            <svg class="ico"><use href="#i-save"></use></svg>
-            <span>Simpan Data</span>
-          </button>
-          <button type="button" class="btn-tool btn-tool-save-arrow btn-split-arrow" onclick="toggleSaveMenu(event)" title="Pilih opsi simpan (Simpan ke Web, Simpan ke Excel, atau Paket ZIP Lengkap)" aria-haspopup="true" aria-expanded="false">
-            <svg class="ico"><use href="#i-chevron-down"></use></svg>
-          </button>
-          <div class="split-dropdown-menu" id="saveSplitMenu" style="display:none;">
-            <div class="split-dd-header">OPSI SIMPAN DATA</div>
-            <button type="button" class="split-dropdown-item" onclick="selectSaveMode('web')">
-              <div class="split-dd-icon-box icon-cloud">
-                <svg class="ico"><use href="#i-cloud"></use></svg>
-              </div>
-              <div class="dd-content">
-                <div class="dd-title-row">
-                  <span class="dd-title">Simpan ke Web (Riwayat &amp; Cloud)</span>
-                  <span class="dd-badge-default">Rekomendasi</span>
-                </div>
-                <span class="dd-sub">Simpan ke web tanpa unduh file ke perangkat</span>
-              </div>
-            </button>
-            <div class="dd-divider"></div>
-            <button type="button" class="split-dropdown-item" onclick="selectSaveMode('excel')">
-              <div class="split-dd-icon-box icon-excel">
-                <svg class="ico"><use href="#i-file"></use></svg>
-              </div>
-              <div class="dd-content">
-                <div class="dd-title-row">
-                  <span class="dd-title">Simpan &amp; Unduh Excel (.xlsx)</span>
-                </div>
-                <span class="dd-sub">Simpan ke web sekaligus unduh file Excel</span>
-              </div>
-            </button>
-            <div class="dd-divider"></div>
-            <button type="button" class="split-dropdown-item" onclick="selectSaveMode('zip')">
-              <div class="split-dd-icon-box icon-zip">
-                <svg class="ico"><use href="#i-package"></use></svg>
-              </div>
-              <div class="dd-content">
-                <div class="dd-title-row">
-                  <span class="dd-title">Simpan &amp; Unduh Paket ZIP (.zip)</span>
-                </div>
-                <span class="dd-sub">Kompilasi Excel + Seluruh Dokumen Cetak PDF</span>
-              </div>
-            </button>
-          </div>
-        </div>
-        <button type="button" class="btn-tool btn-tool-secondary btn-topbar-load" onclick="document.getElementById('excelFileInput').click()" title="Muat isian dari file Excel">
-          <svg class="ico"><use href="#i-load"></use></svg>
-          <span>Muat Excel</span>
-        </button>
-        <button type="button" class="btn-tool btn-tool-secondary btn-topbar-new-trip" onclick="confirmResetPerjadinDraft()" title="Mulai perjalanan baru dengan formulir kosong" aria-label="Mulai perjalanan baru dengan formulir kosong">
+        <button type="button" class="btn-tool btn-tool-primary btn-topbar-new-trip" onclick="confirmResetPerjadinDraft()" title="Mulai perjalanan baru dengan formulir kosong" aria-label="Mulai perjalanan baru dengan formulir kosong">
           <svg class="ico"><use href="#i-plus"></use></svg>
           <span>Perjalanan Baru</span>
         </button>
@@ -550,9 +498,6 @@
         <button type="button" class="btn-tool btn-tool-pmk btn-topbar-pmk" onclick="openPmkModal()" title="Cek Dokumen Resmi PMK SBM TA 2026">
           <svg class="ico"><use href="#i-file-lines"></use></svg>
           <span>Cek PMK</span>
-        </button>
-        <button type="button" class="btn-tool-icon info-btn" onclick="openWelcome()" title="Panduan & Info PerdinKu" aria-label="Panduan & Info PerdinKu">
-          <svg class="ico"><use href="#i-info"></use></svg>
         </button>
       </div>
       <div class="topbar-divider" role="separator" aria-orientation="vertical"></div>
@@ -659,6 +604,16 @@
   </button>
 </div>
 
+<!-- Contextual Floating Save Pill (hanya muncul saat ada perubahan belum disimpan) -->
+<div id="floatingSaveDock" class="floating-save-dock no-print" role="region" aria-label="Simpan perubahan cepat" aria-live="polite">
+  <span class="floating-save-dot" aria-hidden="true"></span>
+  <span class="floating-save-msg" id="floatingSaveMsg">Perubahan belum disimpan</span>
+  <button type="button" class="floating-save-btn" onclick="triggerFloatingSave()">
+    <svg class="ico"><use href="#i-save"></use></svg>
+    <span id="floatingSaveBtnText">Simpan Data</span>
+  </button>
+</div>
+
 <!-- Floating Refresh & Feedback Toast -->
 <div id="refreshToast" class="val-toast val-toast-success no-print" role="status" aria-live="polite">
   <div class="val-toast-icon">✓</div>
@@ -689,6 +644,6 @@
     return false;
   }
 </script>
-<script src="js/00-load-pages.js?v=20261207_06"></script>
+<script src="js/00-load-pages.js?v=20261207_11"></script>
 </body>
 </html>
