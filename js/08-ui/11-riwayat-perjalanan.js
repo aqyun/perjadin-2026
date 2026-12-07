@@ -42,6 +42,15 @@ function isDkiJakartaTrip(item) {
   const isKepSeribu = kota.includes('seribu') || agenda.includes('seribu') || kota.includes('lancang') || kota.includes('pari');
   if (isKepSeribu && mak === '524111') return false;
 
+  // Jika berkas memiliki tujuan berbeda-beda per pegawai dan ada pegawai yang ke luar DKI Jakarta, bukan DKI-only
+  const destList = item.draft?.destinations;
+  if (Array.isArray(destList) && destList.length > 0) {
+    const hasNonDkiDest = destList.some(([, legs]) =>
+      Array.isArray(legs) && legs.some(l => String(l?.provId || '') !== '13')
+    );
+    if (hasNonDkiDest) return false;
+  }
+
   if (prov === 'dki jakarta' || prov === 'dki' || prov === 'jakarta' || prov === '13') {
     return true;
   }
@@ -262,6 +271,7 @@ function computeTripDraftSignature(item) {
       fields: d.fields || {},
       empIds: d.empIds || [],
       segments: d.segments || [],
+      destinations: d.destinations || [],
       spdMap: d.spdMap || {},
       costCfg: d.costCfg || {},
       transports: d.transports || {},
@@ -298,7 +308,9 @@ function buildRevisionSummaryNote(oldItem, newItem) {
   if ((oldItem.agenda || '').trim() !== (newItem.agenda || '').trim()) {
     diffs.push('Agenda');
   }
-  if ((oldItem.kotaTujuan || '').trim() !== (newItem.kotaTujuan || '').trim() || (oldItem.provinsiTujuan || '').trim() !== (newItem.provinsiTujuan || '').trim()) {
+  if ((oldItem.kotaTujuan || '').trim() !== (newItem.kotaTujuan || '').trim() || (oldItem.provinsiTujuan || '').trim() !== (newItem.provinsiTujuan || '').trim()
+      || JSON.stringify(oldItem.draft?.destinations || []) !== JSON.stringify(newItem.draft?.destinations || [])
+      || JSON.stringify(oldItem.draft?.globalDestinations || []) !== JSON.stringify(newItem.draft?.globalDestinations || [])) {
     diffs.push('Tujuan');
   }
   if ((oldItem.tglBerangkat || '') !== (newItem.tglBerangkat || '') || (oldItem.tglKembali || '') !== (newItem.tglKembali || '')) {
@@ -418,13 +430,28 @@ function saveCurrentTripToHistory(isManual = false, customCsvData = null) {
     : ('trip_' + (compKey ? compKey.replace(/[^a-zA-Z0-9]/g, '_') : Date.now()));
 
   let provTeks = '';
-  if (draft.fields.cbMultiProvinsi) {
-    const p1 = (typeof getProvinsiDisplayName === 'function') ? getProvinsiDisplayName(draft.fields.provinsiTujuan1) : draft.fields.provinsiTujuan1;
-    const p2 = (typeof getProvinsiDisplayName === 'function') ? getProvinsiDisplayName(draft.fields.provinsiTujuan2) : draft.fields.provinsiTujuan2;
-    provTeks = [p1, p2].filter(Boolean).join(' & ');
-  } else {
-    provTeks = (typeof getProvinsiDisplayName === 'function') ? getProvinsiDisplayName(prov) : prov;
+  if (typeof getTripSummaryProvDisplay === 'function') {
+    provTeks = getTripSummaryProvDisplay();
   }
+  if (!provTeks) {
+    if (draft.fields.cbMultiProvinsi) {
+      const fmtProv = p => (typeof getProvinsiDisplayName === 'function') ? getProvinsiDisplayName(p) : p;
+      const provList = [fmtProv(draft.fields.provinsiTujuan1), fmtProv(draft.fields.provinsiTujuan2)];
+      if (Array.isArray(draft.globalDestinations)) {
+        draft.globalDestinations.forEach(gl => {
+          if (gl && gl.provId) provList.push(fmtProv(gl.provId));
+        });
+      }
+      const uniqueProvs = [...new Set(provList.filter(Boolean))];
+      provTeks = uniqueProvs.length <= 2
+        ? uniqueProvs.join(' & ')
+        : `${uniqueProvs.slice(0, -1).join(', ')} & ${uniqueProvs[uniqueProvs.length - 1]}`;
+    } else {
+      provTeks = (typeof getProvinsiDisplayName === 'function') ? getProvinsiDisplayName(prov) : prov;
+    }
+  }
+  const summaryKotaTeks = (typeof getTripSummaryTujuanDisplay === 'function' ? getTripSummaryTujuanDisplay() : '') || '';
+  const effectiveKotaTujuan = (summaryKotaTeks && summaryKotaTeks !== '-') ? summaryKotaTeks : (draft.fields.kotaTujuan || '');
 
   // Siapkan konversi CSV otomatis di latar belakang untuk integrasi database Supabase
   let csvStr = (typeof customCsvData === 'string' && customCsvData) ? customCsvData : '';
@@ -434,7 +461,7 @@ function saveCurrentTripToHistory(isManual = false, customCsvData = null) {
         noST, agenda, tglST: draft.fields.tglST,
         tglBerangkat: draft.fields.tglBerangkat, tglKembali: draft.fields.tglKembali,
         lamaTugas: draft.fields.lamaTugas, provinsiTujuan: provTeks,
-        kotaTujuan: draft.fields.kotaTujuan, mak: mak,
+        kotaTujuan: effectiveKotaTujuan, mak: mak,
         employees: empList, totalBiaya, draft
       });
     } catch (csvGenErr) {
@@ -456,7 +483,7 @@ function saveCurrentTripToHistory(isManual = false, customCsvData = null) {
     tglKembali: draft.fields.tglKembali || '',
     lamaTugas: draft.fields.lamaTugas || '',
     provinsiTujuan: provTeks || '',
-    kotaTujuan: draft.fields.kotaTujuan || '',
+    kotaTujuan: effectiveKotaTujuan || '',
     empCount: empIds.length,
     employees: empList,
     totalBiaya: totalBiaya,
@@ -857,7 +884,7 @@ function extractBbmEntryPelaksanaList(rec) {
         const m = String(it.uraian).match(/an\.\s+([^,\-]+(?:,\s*[A-Za-z.]+)?)/i);
         if (m) nama = m[1].trim();
       }
-      if (!nama && (String(rec.kendaraan || '').toLowerCase().includes('kdo') || ['B 2223 UKQ', 'B 2602 UYZ', 'B 2577 KRK'].includes(it?.platNomor))) {
+      if (!nama && (String(rec.kendaraan || '').toLowerCase().includes('kdo') || (typeof isOfficialKdoPlate === 'function' ? isOfficialKdoPlate(it?.platNomor) : ['B 2223 UKQ', 'B 2602 UYZ', 'B 2577 KRK', 'B 2223 URD'].includes(it?.platNomor)))) {
         nama = 'Kendaraan Dinas Operasional (KDO)';
       }
       if (nama && !seen.has(nama.toLowerCase())) {
@@ -1362,7 +1389,7 @@ function renderTripHistory(filterText = '') {
       `;
 
       const policyPill = `
-        <span class="history-cloud-pill history-bbm-pill" title="${item.isPerorangan ? 'Berkas BBM khusus perorangan (diperkenankan s.d. sebelum 1 Desember 2026)' : 'Kendaraan Dinas Operasional (KDO)'}">
+        <span class="history-cloud-pill history-bbm-pill" title="${item.isMixedKendaraan ? 'Gabungan Kendaraan Dinas Operasional (KDO) & Kendaraan Pribadi (Perorangan s.d. sebelum 1 Desember 2026)' : (item.isPerorangan ? 'Berkas BBM khusus perorangan (diperkenankan s.d. sebelum 1 Desember 2026)' : 'Kendaraan Dinas Operasional (KDO)')}">
           <svg class="ico" style="width:13px;height:13px;"><use href="#i-fuel"></use></svg>
           ${safePolicyLbl}
         </span>

@@ -12,7 +12,8 @@ function isPerjadinDraftDirty() {
   const kota = (document.getElementById('kotaTujuan')?.value || '').trim();
   const tglST = (document.getElementById('tglST')?.value || '').trim();
   const empCount = (typeof selectedEmpIds !== 'undefined' && selectedEmpIds) ? selectedEmpIds.size : 0;
-  return Boolean(noST || agenda || (prov && prov !== '-') || kota || empCount > 0);
+  const destCount = (typeof empTripDestinations !== 'undefined' && empTripDestinations) ? empTripDestinations.size : 0;
+  return Boolean(noST || agenda || (prov && prov !== '-') || kota || empCount > 0 || destCount > 0);
 }
 
 function updateAutosaveIndicator(state) {
@@ -73,6 +74,14 @@ function collectPerjadinDraftData() {
       segments.push([id, segs]);
     });
   }
+  const destinations = [];
+  if (typeof empTripDestinations !== 'undefined' && empTripDestinations) {
+    empTripDestinations.forEach((legs, id) => {
+      if (Array.isArray(legs) && legs.length > 0) {
+        destinations.push([id, legs.map(l => ({ provId: l.provId || '', kota: l.kota || '', days: l.days || 1 }))]);
+      }
+    });
+  }
   const spdMap = (typeof spdPerEmployee !== 'undefined' && spdPerEmployee) ? { ...spdPerEmployee } : {};
   const costCfg = (typeof employeeCostConfig !== 'undefined' && employeeCostConfig) ? employeeCostConfig : {};
   const transports = (typeof employeeTransports !== 'undefined' && employeeTransports) ? employeeTransports : {};
@@ -119,12 +128,18 @@ function collectPerjadinDraftData() {
     ? window.hasBbmNominal(bbmData)
     : Number(bbmData?.nilaiTotal) > 0;
 
+  const globalDestinations = typeof getExtraGlobalMultiDestLegs === 'function'
+    ? getExtraGlobalMultiDestLegs()
+    : [];
+
   return {
     version: 1,
     savedAt: Date.now(),
     fields,
     empIds,
     segments,
+    destinations,
+    globalDestinations,
     spdMap,
     costCfg,
     transports,
@@ -175,6 +190,16 @@ function restorePerjadinDraftData(data) {
     data.segments.forEach(([id, segs]) => {
       empTripSegments.set(Number(id), segs);
     });
+  }
+  if (typeof empTripDestinations !== 'undefined') {
+    empTripDestinations.clear();
+    if (Array.isArray(data.destinations)) {
+      data.destinations.forEach(([id, legs]) => {
+        if (Array.isArray(legs) && legs.length > 0) {
+          empTripDestinations.set(Number(id), legs.map(l => ({ provId: l.provId || '', kota: l.kota || '', days: l.days || 1 })));
+        }
+      });
+    }
   }
 
   if (typeof spdPerEmployee !== 'undefined' && data.spdMap) {
@@ -254,6 +279,9 @@ function restorePerjadinDraftData(data) {
     }
   }
 
+  if (typeof setGlobalMultiDestLegs === 'function') {
+    setGlobalMultiDestLegs(Array.isArray(data.globalDestinations) ? data.globalDestinations : [], true);
+  }
   if (typeof toggleMultiProvinsi === 'function') toggleMultiProvinsi();
   if (typeof toggleUHFields === 'function') toggleUHFields();
   if (typeof toggleHotelFields === 'function') toggleHotelFields();
@@ -295,6 +323,9 @@ function resetPerjadinForm(isSilent = false) {
   }
   if (typeof empTripSegments !== 'undefined' && empTripSegments) {
     empTripSegments.clear();
+  }
+  if (typeof empTripDestinations !== 'undefined' && empTripDestinations) {
+    empTripDestinations.clear();
   }
   if (typeof spdPerEmployee !== 'undefined') {
     spdPerEmployee = {};
@@ -348,6 +379,9 @@ function resetPerjadinForm(isSilent = false) {
     const el = document.getElementById(id);
     if (el) el.value = 1;
   });
+  if (typeof setGlobalMultiDestLegs === 'function') {
+    setGlobalMultiDestLegs([], true);
+  }
 
   const cbUH = document.getElementById('cbUH'); if (cbUH) cbUH.checked = true;
   const cbHotel = document.getElementById('cbHotel'); if (cbHotel) cbHotel.checked = false;

@@ -110,17 +110,25 @@
             <div class="form-group full" style="margin-top:-4px; margin-bottom:4px;">
               <label class="opt-check-inline opt-check-multiprov">
                 <input type="checkbox" id="cbMultiProvinsi" onchange="toggleMultiProvinsi()">
-                <span>Perjalanan ke 2 Provinsi Berbeda (Multi-Provinsi dalam satu ST)</span>
+                <span>Perjalanan Multi-Kota / Multi-Provinsi dalam satu ST (2, 3+ tujuan)</span>
               </label>
             </div>
 
             <div id="multiProvSection" class="multi-prov-card form-group full" style="display:none;">
               <div class="multi-prov-header">
-                <strong>Pengaturan 2 Provinsi Tujuan</strong>
-                <span class="multi-prov-desc">Tentukan provinsi dan pembagian hari masing-masing (Total hari perjalanan: <span id="multiProvTotalLama" style="font-weight:700;">1 Hari</span>)</span>
+                <div class="multi-prov-head-row">
+                  <div>
+                    <strong>Pengaturan Multi-Kota / Multi-Provinsi Tujuan</strong>
+                    <span class="multi-prov-desc">Tentukan kota/provinsi dan pembagian hari masing-masing (Total hari perjalanan: <span id="multiProvTotalLama" style="font-weight:700;">1 Hari</span>)</span>
+                  </div>
+                  <button type="button" class="btn-add-multi-dest" id="btnAddGlobalMultiDest" onclick="addGlobalMultiDestLeg()">+ Tambah Tujuan</button>
+                </div>
               </div>
-              <div class="multi-prov-grid">
-                <div class="multi-prov-col">
+              <div class="multi-prov-grid" id="globalMultiDestGrid">
+                <div class="multi-prov-col" data-global-leg="1">
+                  <div class="multi-prov-col-head">
+                    <span class="multi-prov-badge">Tujuan 1</span>
+                  </div>
                   <div class="form-group" data-field="provinsiTujuan1">
                     <label for="provinsiTujuan1">Provinsi Tujuan 1 <span class="req-star">*</span></label>
                     <div class="field-control is-select">
@@ -132,12 +140,19 @@
                     <span class="field-error-msg">Provinsi Tujuan 1 wajib dipilih</span>
                   </div>
                   <div class="form-group">
-                    <label for="hariProvinsi1">Lama Hari di Provinsi 1</label>
+                    <label for="kotaTujuan1">Kota / Kab. Tujuan 1</label>
+                    <input type="text" id="kotaTujuan1" placeholder="Contoh: Kota Bandung, Jawa Barat" list="listKotaTujuan" oninput="onMultiProvKotaChange(1, false)" onchange="onMultiProvKotaChange(1, true)">
+                  </div>
+                  <div class="form-group">
+                    <label for="hariProvinsi1">Lama Hari di Tujuan 1</label>
                     <input type="number" id="hariProvinsi1" min="1" step="1" value="1" oninput="onMultiProvDaysChange(1)">
                   </div>
                 </div>
 
-                <div class="multi-prov-col">
+                <div class="multi-prov-col" data-global-leg="2">
+                  <div class="multi-prov-col-head">
+                    <span class="multi-prov-badge">Tujuan 2</span>
+                  </div>
                   <div class="form-group" data-field="provinsiTujuan2">
                     <label for="provinsiTujuan2">Provinsi Tujuan 2 <span class="req-star">*</span></label>
                     <div class="field-control is-select">
@@ -149,11 +164,16 @@
                     <span class="field-error-msg">Provinsi Tujuan 2 wajib dipilih</span>
                   </div>
                   <div class="form-group">
-                    <label for="hariProvinsi2">Lama Hari di Provinsi 2</label>
+                    <label for="kotaTujuan2">Kota / Kab. Tujuan 2</label>
+                    <input type="text" id="kotaTujuan2" placeholder="Contoh: Kota Semarang, Jawa Tengah" list="listKotaTujuan" oninput="onMultiProvKotaChange(2, false)" onchange="onMultiProvKotaChange(2, true)">
+                  </div>
+                  <div class="form-group">
+                    <label for="hariProvinsi2">Lama Hari di Tujuan 2</label>
                     <input type="number" id="hariProvinsi2" min="1" step="1" value="1" oninput="onMultiProvDaysChange(2)">
                   </div>
                 </div>
               </div>
+              <div id="globalMultiDaysNote" class="trip-dest-days-note" style="margin-top: 10px; display: none;"></div>
             </div>
             <div class="form-group full" data-field="agenda">
               <label for="agenda">Agenda / Maksud Perjalanan Dinas <span class="req-star" title="Wajib diisi">*</span></label>
@@ -265,11 +285,11 @@
 
           <div class="trip-dates-block" id="tripDatesBlock" style="display:none">
             <div class="selected-head">
-              <span class="selected-label">Tanggal Perjalanan per Pegawai</span>
-              <span class="trip-dates-hint-inline">Kosong = ikut tanggal global di atas</span>
+              <span class="selected-label">Jadwal &amp; Tujuan per Pegawai</span>
+              <span class="trip-dates-hint-inline">Kosong = ikut tanggal &amp; tujuan global di atas</span>
             </div>
             <div class="trip-dates-list" id="tripDatesList"></div>
-            <div class="trip-dates-hint">Tanggal bisa berbeda antar pegawai dan bisa terputus (mis. 10–11 dst. lalu 16). Klik + Tanggal untuk menambah rentang.</div>
+            <div class="trip-dates-hint">Tanggal dan kota/provinsi tujuan bisa berbeda antar pegawai dalam satu Surat Tugas (1 kota atau 2+ kota/provinsi berbeda per orang).</div>
           </div>
         </div>
       </section>

@@ -42,7 +42,8 @@ function renderRekapKuitansi() {
   const monthYear = `${month} ${year}`;
   const makLengkap = `${kodeKegiatan}.${kodeSubKegiatan}.${mak}`;
   const kotaTeks = (document.getElementById('kotaTujuan')?.value || '').trim();
-  const paymentText = [agenda || `Perjalanan dinas ke ${kotaTeks ? (typeof getTujuanDisplay === 'function' ? getTujuanDisplay(kotaTeks) : kotaTeks) : '-'}`, kegiatan ? `Output ${kegiatan}` : '']
+  const tujuanSummary = typeof getTripSummaryTujuanDisplay === 'function' ? getTripSummaryTujuanDisplay() : (typeof getTujuanDisplay === 'function' ? getTujuanDisplay(kotaTeks) : kotaTeks);
+  const paymentText = [agenda || `Perjalanan dinas ke ${tujuanSummary && tujuanSummary !== '-' ? tujuanSummary : '-'}`, kegiatan ? `Output ${kegiatan}` : '']
     .filter(Boolean)
     .join(', ');
   const isKKP = (document.getElementById('metodePembayaran')?.value || document.getElementById('lk_metodePembayaran')?.value || 'LS') === 'KKP';
@@ -277,7 +278,9 @@ function buildKuitansiHtml(emp) {
   const alamat = document.getElementById('cfg_alamatKuitansi')?.value || '';
   const kotaAsal = document.getElementById('cfg_kotaAsal')?.value || '';
   const kotaTeks = (document.getElementById('kotaTujuan')?.value || '').trim();
-  const tujuan = typeof getTujuanDisplay === 'function' ? getTujuanDisplay(kotaTeks) : kotaTeks;
+  const tujuan = typeof getEmpTujuanDisplay === 'function'
+    ? getEmpTujuanDisplay(emp.id)
+    : (typeof getTujuanDisplay === 'function' ? getTujuanDisplay(kotaTeks) : kotaTeks);
   const paymentText = `Biaya Perjalanan Dinas atas nama ${emp.nama}`;
   const mak = `${document.getElementById('kodeKegiatan')?.value || ''} ${document.getElementById('kodeSubKegiatan')?.value || ''} ${document.getElementById('mak')?.value || ''}`.trim();
   const rawSPD = (typeof spdPerEmployee !== 'undefined' && spdPerEmployee[emp.id]) ? spdPerEmployee[emp.id].trim() : '';
@@ -433,7 +436,7 @@ function saveSPPDNo() {
 
 function buildSPPDHtml(emp) {
   if (!emp) return '';
-  const sbm = typeof getSBM === 'function' ? getSBM() : null;
+  const sbm = typeof getEmpSbm === 'function' ? getEmpSbm(emp.id) : (typeof getSBM === 'function' ? getSBM() : null);
   const empSegments = typeof getEmpSegments === 'function' ? getEmpSegments(emp.id) : [];
   const { days } = typeof getEmpDays === 'function' ? getEmpDays(emp.id) : { days: 1 };
   const satker = document.getElementById('cfg_satker')?.value || '';
@@ -448,7 +451,9 @@ function buildSPPDHtml(emp) {
   const mak = document.getElementById('mak')?.value || '';
   const agenda = (document.getElementById('agenda')?.value || '').trim() || '-';
   const kotaTeks = (document.getElementById('kotaTujuan')?.value || '').trim();
-  const tujuan = typeof getTujuanDisplay === 'function' ? getTujuanDisplay(kotaTeks) : kotaTeks;
+  const tujuan = typeof getEmpTujuanDisplay === 'function'
+    ? getEmpTujuanDisplay(emp.id)
+    : (typeof getTujuanDisplay === 'function' ? getTujuanDisplay(kotaTeks) : kotaTeks);
   const rawSPD = (typeof spdPerEmployee !== 'undefined' && spdPerEmployee[emp.id]) ? spdPerEmployee[emp.id].trim() : '';
   const noSPD = rawSPD || '<span class="spd-missing-badge">[No. SPD Wajib Diisi]</span>';
   const tanggalSPD = formatTgl(document.getElementById('tglSPD')?.value);
@@ -649,7 +654,7 @@ function renderLembarKendali() {
   }
   const jenisPerjalanan = elJenis ? elJenis.value : 'Luar Kota';
   const kotaTeks = (document.getElementById('kotaTujuan')?.value || '').trim();
-  const tujuan = typeof getTujuanDisplay === 'function' ? getTujuanDisplay(kotaTeks) : kotaTeks;
+  const tujuan = typeof getTripSummaryTujuanDisplay === 'function' ? getTripSummaryTujuanDisplay() : (typeof getTujuanDisplay === 'function' ? getTujuanDisplay(kotaTeks) : kotaTeks);
   const tujuanPerjalanan = (document.getElementById('agenda')?.value || '').trim() || tujuan;
   const akunKegiatan = `${document.getElementById('kodeKegiatan')?.value || ''}.${document.getElementById('kodeSubKegiatan')?.value || ''}.${document.getElementById('mak')?.value || ''}`;
   const isKKP = (document.getElementById('metodePembayaran')?.value || document.getElementById('lk_metodePembayaran')?.value || 'LS') === 'KKP';
@@ -803,7 +808,8 @@ function renderRekapRincian() {
     index: index + 1,
     biaya: hitungBiaya(emp),
     segs: typeof getEmpSegments === 'function' ? getEmpSegments(emp.id) : [],
-    days: typeof getEmpDays === 'function' ? getEmpDays(emp.id).days : 1
+    days: typeof getEmpDays === 'function' ? getEmpDays(emp.id).days : 1,
+    tujuan: typeof getEmpTujuanDisplay === 'function' ? getEmpTujuanDisplay(emp.id) : ''
   }));
   const satker = document.getElementById('cfg_satker')?.value || '';
   const kodeSatker = document.getElementById('cfg_kodeSatker')?.value || '';
@@ -956,7 +962,7 @@ function renderRekapRincian() {
               <td>${row.emp.nama}</td>
               <td class="rekap-rincian-center">${row.emp.gol}</td>
               <td class="rekap-rincian-center">${row.emp.nip}</td>
-              <td class="rekap-rincian-center">${tujuan}</td>
+              <td class="rekap-rincian-center">${row.tujuan || tujuan}</td>
               <td class="rekap-rincian-center">${formatTgl(row.segs.length ? row.segs[0].start : tanggalBerangkat)}</td>
               <td class="rekap-rincian-center">${formatTgl(row.segs.length ? row.segs[row.segs.length - 1].end : tanggalKembali)}</td>
               <td class="rekap-rincian-center">${row.days} hari</td>
@@ -1106,7 +1112,7 @@ function renderRekapSPT() {
                 </div>
               </td>
               <td class="rekap-spt-uraian-lbl">Perjalanan Dinas ke</td>
-              <td class="rekap-spt-center">${kotaTujuan}</td>
+              <td class="rekap-spt-center">${typeof getEmpTujuanDisplay === 'function' ? getEmpTujuanDisplay(emp.id) : kotaTujuan}</td>
               <td class="rekap-spt-center rekap-spt-cell-fit">${tanggalSPT}</td>
               <td class="rekap-spt-center rekap-spt-cell-fit">${nomorSPT}</td>
             </tr>
@@ -1182,7 +1188,14 @@ function renderNominatif() {
   const rows = selectedEmps.map((emp, idx) => {
     const b = hitungBiaya(emp);
     grandTotal += b.total;
-    return { emp, b, idx: idx + 1, segs: getEmpSegments(emp.id), days: getEmpDays(emp.id).days };
+    return {
+      emp,
+      b,
+      idx: idx + 1,
+      segs: getEmpSegments(emp.id),
+      days: getEmpDays(emp.id).days,
+      tujuan: typeof getEmpTujuanDisplay === 'function' ? getEmpTujuanDisplay(emp.id) : kotaTujuan
+    };
   });
   const multiSegRows = rows.filter(r => r.segs.length > 1);
   const formatNominatifTgl = (str) => {
@@ -1210,24 +1223,24 @@ function renderNominatif() {
       <div class="nominatif-wrapper">
         <table class="data-tbl nominatif-table">
           <colgroup>
-            <col style="width:3.5%"><col style="width:21%"><col style="width:4.5%"><col style="width:17.5%">
-            <col style="width:13%"><col style="width:10.5%"><col style="width:10.5%"><col style="width:7%"><col style="width:12.5%">
+            <col style="width:3.5%"><col style="width:15%"><col style="width:5%"><col style="width:18%">
+            <col style="width:15%"><col style="width:11.5%"><col style="width:11.5%"><col style="width:7.5%"><col style="width:13%">
           </colgroup>
           <thead>
             <tr>
-              <th rowspan="2">No</th>
-              <th rowspan="2">Nama Yang Ditugaskan</th>
-              <th rowspan="2">Gol</th>
-              <th rowspan="2">NIP</th>
-              <th rowspan="2">Tujuan</th>
-              <th colspan="2">Tanggal</th>
-              <th rowspan="2">Lama Tugas</th>
-              <th>JUMLAH</th>
+              <th rowspan="2" style="width:3.5%">No</th>
+              <th rowspan="2" style="width:15%">Nama Yang Ditugaskan</th>
+              <th rowspan="2" style="width:5%">Gol</th>
+              <th rowspan="2" style="width:18%">NIP</th>
+              <th rowspan="2" style="width:15%">Tujuan</th>
+              <th colspan="2" style="width:23%">Tanggal</th>
+              <th rowspan="2" style="width:7.5%">Lama Tugas</th>
+              <th style="width:13%">JUMLAH</th>
             </tr>
             <tr>
-              <th>Berangkat</th>
-              <th>Kembali</th>
-              <th>(Rp)</th>
+              <th style="width:11.5%">Berangkat</th>
+              <th style="width:11.5%">Kembali</th>
+              <th style="width:13%">(Rp)</th>
             </tr>
           </thead>
           <tbody>
@@ -1237,7 +1250,7 @@ function renderNominatif() {
                 <td>${r.emp.nama}</td>
                 <td class="tc">${r.emp.gol}</td>
                 <td class="tc nominatif-nip">${r.emp.nip}</td>
-                <td class="tc">${kotaTujuan}</td>
+                <td class="tc">${r.tujuan}</td>
                 <td class="tc nominatif-date-cell">${formatNominatifTgl(formatTgl(r.segs.length ? r.segs[0].start : tglBrkt))}</td>
                 <td class="tc nominatif-date-cell">${formatNominatifTgl(formatTgl(r.segs.length ? r.segs[r.segs.length - 1].end : tglKmb))}</td>
                 <td class="tc">${r.days} hari</td>
@@ -1274,14 +1287,35 @@ function renderNominatif() {
         </div>
       </div>
 
-      ${!sbm?'<div class="alert-warn" style="margin-top:16px">⚠️ Provinsi tujuan belum dipilih — biaya dihitung Rp 0. Kembali ke Input dan pilih provinsi.</div>':''}
+      ${(!sbm && !selectedEmps.some(emp => typeof getEmpSbm === 'function' && getEmpSbm(emp.id))) ? '<div class="alert-warn" style="margin-top:16px">⚠️ Provinsi tujuan belum dipilih — biaya dihitung Rp 0. Kembali ke Input dan pilih provinsi.</div>' : ''}
     </div>
   `;
+  syncNominatifUniformRowHeight();
+}
+
+function syncNominatifUniformRowHeight() {
+  const out = document.getElementById('nominatifOut');
+  if (!out || out.offsetParent === null) return;
+  const rows = Array.from(out.querySelectorAll('.nominatif-table tbody tr:not(.nominatif-total)'));
+  if (!rows.length) return;
+  rows.forEach(tr => { tr.style.height = ''; });
+  let maxH = 0;
+  rows.forEach(tr => {
+    const h = Math.ceil(tr.getBoundingClientRect().height || 0);
+    if (h > maxH) maxH = h;
+  });
+  if (maxH > 0) {
+    rows.forEach(tr => { tr.style.height = `${maxH}px`; });
+  }
 }
 
 function printNominatif() {
-  const clearPrintMode = () => document.body.classList.remove('print-nominatif');
+  const clearPrintMode = () => {
+    document.body.classList.remove('print-nominatif');
+    syncNominatifUniformRowHeight();
+  };
   document.body.classList.add('print-nominatif');
+  syncNominatifUniformRowHeight();
   window.addEventListener('afterprint', clearPrintMode, { once: true });
   window.print();
 }

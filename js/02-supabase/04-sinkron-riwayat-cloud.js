@@ -101,7 +101,7 @@ function mergeTripItemsCleanly(existing, incoming) {
 // KEBIJAKAN PENCAIRAN, SINKRONISASI SPT & TRACK RECORD BERKAS BBM (MAK 523121)
 // =====================================================================
 const BBM_CLOUD_STORAGE_KEY = 'perdinku_bbm_records_v1';
-const BBM_KDO_PLATES = ['B 2223 UKQ', 'B 2602 UYZ', 'B 2577 KRK'];
+const BBM_KDO_PLATES = ['B 2223 UKQ', 'B 2602 UYZ', 'B 2577 KRK', 'B 2223 URD'];
 const BBM_PERORANGAN_CUTOFF_DATE = '2026-12-01'; // Klaim perorangan hanya diperkenankan s.d. sebelum 1 Desember 2026
 
 function normalizePlateText(plate = '') {
@@ -226,10 +226,11 @@ function evaluateBbmPencairanPolicy(record = {}) {
   if (items.length > 0) {
     items.forEach(it => {
       const itemPlat = String(it?.platNomor || '').trim();
-      if (isOfficialKdoPlate(itemPlat) || (isKdoItemOrPlate(it, '') && !itemPlat)) {
+      const itemKat = String(it?.kategoriKendaraan || '').toLowerCase().trim();
+      if (isOfficialKdoPlate(itemPlat) || (itemKat === 'dinas' && !itemPlat) || (isKdoItemOrPlate(it, '') && !itemPlat && itemKat !== 'pribadi')) {
         kdoItems.push(it);
-      } else if (itemPlat && !isOfficialKdoPlate(itemPlat)) {
-        // Plat non-KDO jelas merupakan kendaraan perorangan
+      } else if (itemKat === 'pribadi' || (itemPlat && !isOfficialKdoPlate(itemPlat))) {
+        // Plat non-KDO atau baris eksplisit Pribadi merupakan kendaraan perorangan
         personalItems.push(it);
       } else if (kat === 'pribadi') {
         // Tanpa plat KDO dan mode form Perorangan -> Perorangan
@@ -318,9 +319,13 @@ function normalizeBbmRecordState(rawRecord) {
   const policy = evaluateBbmPencairanPolicy(rec);
   const nowIso = new Date().toISOString();
 
-  // Pastikan kategoriKendaraan konsisten dengan item plat aktual (mis. plat B 2577 KRK saja = dinas)
-  if (!policy.isPerorangan && rec.kategoriKendaraan === 'pribadi') {
+  // Pastikan kategoriKendaraan konsisten dengan item plat aktual (dinas, pribadi, atau campuran)
+  if (policy.isMixed) {
+    rec.kategoriKendaraan = 'campuran';
+  } else if (!policy.isPerorangan && (rec.kategoriKendaraan === 'pribadi' || rec.kategoriKendaraan === 'campuran')) {
     rec.kategoriKendaraan = 'dinas';
+  } else if (policy.isPerorangan && rec.kategoriKendaraan === 'campuran') {
+    rec.kategoriKendaraan = 'pribadi';
   }
   const uniquePlates = collectUniquePlatesFromRecord(rec);
   if (uniquePlates.length > 0) {

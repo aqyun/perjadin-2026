@@ -41,23 +41,46 @@ function getMixedUhDayCounts(cfg, totalDays) {
   return { daysKdo, daysSewa, daysFull };
 }
 
-function isTripToDki() {
+function isGlobalTripOnlyDkiNoUh() {
   const kotaTujuan = typeof document !== 'undefined' ? (document.getElementById('kotaTujuan')?.value || '') : '';
   const sekitar = typeof getSbmSekitarJakarta === 'function' ? getSbmSekitarJakarta(kotaTujuan) : null;
-  // Jika tujuan adalah salah satu daerah sekitar Jakarta (termasuk Kepulauan Seribu),
-  // maka bukan perjalanan dalam kota Jakarta flat Rp 170.000, melainkan tarif SBM Sekitar Jakarta (One Way x 2 = PP)
   if (sekitar) {
     return false;
   }
   if (typeof isMultiProvActive === 'function' && isMultiProvActive()) {
     const multi = typeof getMultiProvData === 'function' ? getMultiProvData() : null;
-    if (multi && ((multi.sbm1 && multi.sbm1.provinsi === 'DKI JAKARTA') || (multi.sbm2 && multi.sbm2.provinsi === 'DKI JAKARTA'))) {
+    const legs = multi?.legs || [];
+    if (legs.some(l => l && l.sbm && l.sbm.provinsi === 'DKI JAKARTA')) {
       return true;
     }
   }
   const id = parseInt(document.getElementById('provinsiTujuan')?.value);
   const sbm = (typeof sbmData !== 'undefined' && Array.isArray(sbmData)) ? (sbmData.find(s => s.id === id) || null) : null;
   return !!(sbm && sbm.provinsi === 'DKI JAKARTA');
+}
+
+function isTripToDki(empId) {
+  if (empId !== undefined && empId !== null && empId !== '') {
+    if (typeof isEmpOnlyDkiNoUh === 'function') {
+      return isEmpOnlyDkiNoUh(Number(empId));
+    }
+  }
+  if (typeof selectedEmpIds !== 'undefined' && selectedEmpIds && selectedEmpIds.size > 0 && typeof isEmpOnlyDkiNoUh === 'function') {
+    return [...selectedEmpIds].every(id => isEmpOnlyDkiNoUh(id));
+  }
+  return isGlobalTripOnlyDkiNoUh();
+}
+
+function hasEmpDkiDpr(empId) {
+  if (empId !== undefined && empId !== null && empId !== '') {
+    if (typeof isEmpHasDkiNoUh === 'function') {
+      return isEmpHasDkiNoUh(Number(empId));
+    }
+  }
+  if (typeof selectedEmpIds !== 'undefined' && selectedEmpIds && selectedEmpIds.size > 0 && typeof isEmpHasDkiNoUh === 'function') {
+    return [...selectedEmpIds].some(id => isEmpHasDkiNoUh(id));
+  }
+  return isGlobalTripOnlyDkiNoUh();
 }
 
 function openDkiTransportModal() {
@@ -141,8 +164,8 @@ function renderRincianTransportEditor(targetEmpId) {
     return;
   }
 
-  // Jika tujuan DKI JAKARTA: Transport otomatis tarif tetap DPR Rp 170.000
-  if (isTripToDki()) {
+  // Jika tujuan DKI JAKARTA (seluruh tujuan pegawai ini di dalam kota DKI): Transport otomatis tarif tetap DPR Rp 170.000
+  if (isTripToDki(empId)) {
     rowsContainer.innerHTML = `
       <div class="emp-trans-dki-notice" style="background: linear-gradient(135deg, rgba(37,99,235,0.06), rgba(59,130,246,0.12)); border: 1.5px solid rgba(59,130,246,0.35); border-radius: 12px; padding: 18px 20px; margin: 10px 0;">
         <div style="display: flex; align-items: flex-start; gap: 14px;">
@@ -169,7 +192,7 @@ function renderRincianTransportEditor(targetEmpId) {
   const list = getEmployeeTransports(empId);
   let total = 0;
 
-  const sbm = typeof getSBM === 'function' ? getSBM() : null;
+  const sbm = typeof getEmpSbm === 'function' ? getEmpSbm(empId) : (typeof getSBM === 'function' ? getSBM() : null);
   const isSekitar = sbm && sbm.isSekitarJakarta && sbm.sekitarJakarta;
   const sekitarBannerHtml = isSekitar ? `
     <div class="emp-trans-sekitar-banner">
@@ -257,8 +280,6 @@ function renderRincianTransportEditor(targetEmpId) {
 }
 
 function addSekitarJakartaTransportPreset() {
-  const sbm = typeof getSBM === 'function' ? getSBM() : null;
-  if (!sbm || !sbm.isSekitarJakarta) return;
   const select = document.getElementById('rincianPegawai');
   if (!select || select.value === '') {
     alert('Silakan pilih pegawai terlebih dahulu pada daftar pegawai di atas.');
@@ -266,6 +287,8 @@ function addSekitarJakartaTransportPreset() {
   }
   const empId = Number(select.value);
   if (isNaN(empId)) return;
+  const sbm = typeof getEmpSbm === 'function' ? getEmpSbm(empId) : (typeof getSBM === 'function' ? getSBM() : null);
+  if (!sbm || !sbm.isSekitarJakarta) return;
   const list = getEmployeeTransports(empId);
   const lastDate = (list.length > 0 && list[list.length - 1].date)
     ? list[list.length - 1].date
@@ -307,6 +330,7 @@ function onKotaTujuanChange() {
   }
   if (typeof updateSBMPreview === 'function') updateSBMPreview();
   if (typeof updateSbmWarnings === 'function') updateSbmWarnings();
+  if (typeof renderTripDates === 'function') renderTripDates();
   if (typeof renderRincianTransportEditor === 'function') {
     const sel = document.getElementById('rincianPegawai');
     if (sel && sel.value) renderRincianTransportEditor(sel.value);
@@ -316,10 +340,6 @@ function onKotaTujuanChange() {
 }
 
 function addEmployeeTransportPreset(presetName) {
-  if (isTripToDki()) {
-    openDkiTransportModal();
-    return;
-  }
   const select = document.getElementById('rincianPegawai');
   if (!select || select.value === '') {
     alert('Silakan pilih pegawai terlebih dahulu pada daftar pegawai di atas.');
@@ -328,16 +348,16 @@ function addEmployeeTransportPreset(presetName) {
   const empId = Number(select.value);
   if (isNaN(empId)) {
     alert('Silakan pilih pegawai terlebih dahulu pada daftar pegawai di atas.');
+    return;
+  }
+  if (isTripToDki(empId)) {
+    openDkiTransportModal();
     return;
   }
   addEmployeeTransportRow(presetName);
 }
 
 function addEmployeeTransportRow(presetName = '') {
-  if (isTripToDki()) {
-    openDkiTransportModal();
-    return;
-  }
   const select = document.getElementById('rincianPegawai');
   if (!select || select.value === '') {
     alert('Silakan pilih pegawai terlebih dahulu pada daftar pegawai di atas.');
@@ -346,6 +366,10 @@ function addEmployeeTransportRow(presetName = '') {
   const empId = Number(select.value);
   if (isNaN(empId)) {
     alert('Silakan pilih pegawai terlebih dahulu pada daftar pegawai di atas.');
+    return;
+  }
+  if (isTripToDki(empId)) {
+    openDkiTransportModal();
     return;
   }
   const list = getEmployeeTransports(empId);
@@ -407,7 +431,7 @@ function onEmployeeTransportRowChange(el, idx, isBlur = false) {
   list[idx].amount = amountVal;
   setEmployeeTransports(empId, list);
 
-  const sbm = typeof getSBM === 'function' ? getSBM() : null;
+  const sbm = typeof getEmpSbm === 'function' ? getEmpSbm(empId) : (typeof getSBM === 'function' ? getSBM() : null);
 
   if (isBlur) {
     if (sbm && sbm.dpr > 0) {
@@ -460,8 +484,47 @@ function getHotelRate(sbm, gol) {
   return sbm.h3; // Gol III, IX, VIII, VII, dll → rate Eselon IV/Gol III
 }
 
+function buildMultiLegUhTitle(leg, jenisKeg, uhPercent, uhAlasan60) {
+  const provShort = leg.sbm ? (typeof getProvShortName === 'function' ? getProvShortName(leg.sbm.provinsi) : leg.sbm.provinsi) : '';
+  if (leg.isDkiNoUh) {
+    return provShort ? `Uang Harian (${provShort}) — Tidak Dibayarkan` : 'Uang Harian (DKI Jakarta) — Tidak Dibayarkan';
+  }
+  let base = 'Uang Harian';
+  if (jenisKeg === 'diklat') base = 'Uang Harian Diklat';
+  else if (jenisKeg === 'fullboard') base = 'Uang Harian Fullboard';
+  else if (Number(uhPercent) === 0.6 && uhAlasan60 !== 'Menggunakan Kendaraan Dinas Operasional') base = 'Uang Harian 60%';
+  return provShort ? `${base} (${provShort})` : base;
+}
+
+function groupUhLegsByProvince(legs) {
+  const groups = [];
+  const keyIndex = new Map();
+  legs.forEach(leg => {
+    if (!leg || !leg.sbm) return;
+    const key = `${leg.sbm.id}|${leg.isKepSeribu ? 'kep' : ''}|${leg.isDkiNoUh ? 'dki0' : ''}`;
+    if (keyIndex.has(key)) {
+      const target = groups[keyIndex.get(key)];
+      target.days += (leg.days || 0);
+      if (leg.kota && !target.kotas.includes(leg.kota)) target.kotas.push(leg.kota);
+    } else {
+      keyIndex.set(key, groups.length);
+      groups.push({
+        sbm: leg.sbm,
+        kota: leg.kota || '',
+        kotas: leg.kota ? [leg.kota] : [],
+        days: leg.days || 0,
+        isKepSeribu: !!leg.isKepSeribu,
+        isDki: !!leg.isDki,
+        isDkiNoUh: !!leg.isDkiNoUh
+      });
+    }
+  });
+  return groups;
+}
+
 function hitungBiaya(emp) {
-  const sbm = getSBM();
+  const legs = typeof getEmpDestinationLegs === 'function' ? getEmpDestinationLegs(emp.id) : [];
+  const sbm = typeof getEmpSbm === 'function' ? getEmpSbm(emp.id) : getSBM();
   const cfg = getEmployeeCostConfig(emp.id);
 
   // Tickets for this employee
@@ -497,16 +560,20 @@ function hitungBiaya(emp) {
     dropoff: item.dropoff
   })).filter(c => c.amount > 0);
 
-  const isDkiTarget = typeof isTripToDki === 'function' ? isTripToDki() : (sbm && sbm.provinsi === 'DKI JAKARTA');
-  const allowedTransports = isDkiTarget ? [] : indTransports;
-  const allowedGlobals = isDkiTarget ? globalCustomCosts.filter(c => !c.isTransport) : globalCustomCosts;
+  const isKepSeribuPrimary = sbm ? (typeof isKepulauanSeribuTarget === 'function' ? isKepulauanSeribuTarget(sbm, legs[0]?.kota) : !!(sbm.isKepulauanSeribu || (sbm.sekitarJakarta && sbm.sekitarJakarta.id === 'kep_seribu'))) : false;
+  const isDkiJakartaPrimary = !!(sbm && sbm.provinsi === 'DKI JAKARTA');
+  const isEmpOnlyDki = legs.length > 0 ? legs.every(l => l.isDkiNoUh) : (isDkiJakartaPrimary && !isKepSeribuPrimary);
+  const isEmpHasDki = legs.length > 0 ? legs.some(l => l.isDkiNoUh) : isEmpOnlyDki;
+
+  const allowedTransports = isEmpOnlyDki ? [] : indTransports;
+  const allowedGlobals = isEmpOnlyDki ? globalCustomCosts.filter(c => !c.isTransport) : globalCustomCosts;
 
   const customCosts = [...allowedGlobals, ...employeeTickets, ...allowedTransports];
   const customTotal = customCosts.reduce((total, item) => total + item.amount, 0);
 
   const jenisKeg = cfg.jenisKeg || document.getElementById('jenisKegiatan')?.value || 'biasa';
 
-  if (!sbm) {
+  if (!sbm && !legs.some(l => l.sbm)) {
     return {
       uh: 0,
       uhGross: 0,
@@ -537,9 +604,9 @@ function hitungBiaya(emp) {
   const cbHotel = cfg.hotelActive;
   const uhPercent = cfg.uhPercent ?? (document.getElementById('uhPersentase')?.value || 1);
   const isMixedUh = (uhPercent === 'custom');
-  const isDkiJakarta = sbm.provinsi === 'DKI JAKARTA';
-  const isKepSeribu = typeof isKepulauanSeribuTarget === 'function' ? isKepulauanSeribuTarget(sbm) : !!(sbm.isKepulauanSeribu || (sbm.sekitarJakarta && sbm.sekitarJakarta.id === 'kep_seribu'));
-  const isDkiNoUh = isDkiJakarta && !isKepSeribu;
+  const isDkiJakarta = isEmpOnlyDki;
+  const isKepSeribu = isKepSeribuPrimary;
+  const isDkiNoUh = isEmpOnlyDki;
 
   let uhBaseRate = 0;
   let uhTitle = '';
@@ -560,15 +627,15 @@ function hitungBiaya(emp) {
     uhTitle = 'Uang Harian DKI (Tidak Dibayarkan)';
     effectivePercent = 0;
   } else if (jenisKeg === 'diklat') {
-    uhBaseRate = sbm.diklat || 110000;
+    uhBaseRate = sbm ? (sbm.diklat || 110000) : 110000;
     uhTitle = 'Uang Harian Diklat';
     effectivePercent = 1;
   } else if (jenisKeg === 'fullboard') {
-    uhBaseRate = sbm.fullboard || 130000;
+    uhBaseRate = sbm ? (sbm.fullboard || 130000) : 130000;
     uhTitle = 'Uang Harian Fullboard';
     effectivePercent = 1;
   } else {
-    uhBaseRate = isKepSeribu ? 210000 : sbm.uh;
+    uhBaseRate = isKepSeribu ? 210000 : (sbm ? sbm.uh : 0);
     if (isMixedUh) {
       const mixedDays = getMixedUhDayCounts(cfg, days);
       uhDaysKdo = mixedDays.daysKdo;
@@ -599,38 +666,35 @@ function hitungBiaya(emp) {
     }
   }
 
-  const multiProv = typeof getMultiProvData === 'function' ? getMultiProvData() : null;
-  const isMultiProv = !!multiProv;
-  let uhGross1 = 0, uhGross2 = 0;
-  let uhRate1 = 0, uhRate2 = 0;
-  let days1 = 0, days2 = 0;
-  let sbm1 = null, sbm2 = null;
+  const groupedUhLegs = groupUhLegsByProvince(legs);
+  const effectiveSingleDays = groupedUhLegs.length === 1 ? Math.max(days, groupedUhLegs[0].days) : days;
+  const isMultiProv = groupedUhLegs.length >= 2;
+  let multiLegs = [];
 
   if (isMultiProv) {
-    sbm1 = multiProv.sbm1;
-    sbm2 = multiProv.sbm2;
-    days1 = multiProv.days1;
-    days2 = multiProv.days2;
+    const legRates = groupedUhLegs.map(leg => {
+      if (!leg.sbm || leg.isDkiNoUh) return 0;
+      if (jenisKeg === 'diklat') return leg.sbm.diklat || 110000;
+      if (jenisKeg === 'fullboard') return leg.sbm.fullboard || 130000;
+      if (leg.isKepSeribu) return 210000;
+      return leg.sbm.uh || 0;
+    });
+    const legBaseGrosses = groupedUhLegs.map((leg, idx) => Math.round(legRates[idx] * leg.days));
+    const baseGross = legBaseGrosses.reduce((sum, v) => sum + v, 0);
+    const supportsFacilityRule = jenisKeg !== 'diklat' && jenisKeg !== 'fullboard';
 
-    const isDki1 = sbm1 && sbm1.provinsi === 'DKI JAKARTA' && !(typeof isKepulauanSeribuTarget === 'function' ? isKepulauanSeribuTarget(sbm1) : false);
-    const isDki2 = sbm2 && sbm2.provinsi === 'DKI JAKARTA' && !(typeof isKepulauanSeribuTarget === 'function' ? isKepulauanSeribuTarget(sbm2) : false);
+    let legActualGrosses = groupedUhLegs.map(() => 0);
+    let legAppliedRates = [...legRates];
 
-    if (jenisKeg === 'diklat') {
-      uhRate1 = isDki1 ? 0 : (sbm1.diklat || 110000);
-      uhRate2 = isDki2 ? 0 : (sbm2.diklat || 110000);
-    } else if (jenisKeg === 'fullboard') {
-      uhRate1 = isDki1 ? 0 : (sbm1.fullboard || 130000);
-      uhRate2 = isDki2 ? 0 : (sbm2.fullboard || 130000);
-    } else {
-      uhRate1 = isDki1 ? 0 : (sbm1.uh || 0);
-      uhRate2 = isDki2 ? 0 : (sbm2.uh || 0);
-    }
     if (cbUH) {
-      const baseGross = Math.round(uhRate1 * days1) + Math.round(uhRate2 * days2);
-      const supportsFacilityRule = jenisKeg !== 'diklat' && jenisKeg !== 'fullboard';
       if (isMixedUh && supportsFacilityRule) {
-        const totalDays = days1 + days2;
-        const averageRate = totalDays > 0 ? baseGross / totalDays : 0;
+        const totalLegDays = groupedUhLegs.reduce((sum, l) => sum + l.days, 0);
+        const mixedDays = getMixedUhDayCounts(cfg, totalLegDays);
+        uhDaysKdo = mixedDays.daysKdo;
+        uhDaysSewa = mixedDays.daysSewa;
+        uhDaysFull = mixedDays.daysFull;
+
+        const averageRate = totalLegDays > 0 ? baseGross / totalLegDays : 0;
         uhRateKdo = getUhFacilityRate(averageRate, 'kdo');
         uhRateSewa = getUhFacilityRate(averageRate, 'sewa');
         uhRateFull = averageRate;
@@ -639,25 +703,40 @@ function hitungBiaya(emp) {
         uhGrossFull = Math.round(uhRateFull * uhDaysFull);
         const mixedGross = uhGrossKdo + uhGrossSewa + uhGrossFull;
         effectivePercent = baseGross > 0 ? mixedGross / baseGross : 0;
-        uhGross1 = Math.round(uhRate1 * days1 * effectivePercent);
-        uhGross2 = mixedGross - uhGross1;
+
+        let allocated = 0;
+        legActualGrosses = groupedUhLegs.map((leg, idx) => {
+          if (idx === groupedUhLegs.length - 1) return Math.max(0, mixedGross - allocated);
+          const part = Math.round(legBaseGrosses[idx] * effectivePercent);
+          allocated += part;
+          return part;
+        });
       } else {
         const facility = supportsFacilityRule && Number(uhPercent) === 0.6 ? (cfg.uhAlasan60 || 'Sewa Kendaraan') : null;
-        const rate1 = facility ? getUhFacilityRate(uhRate1, facility) : uhRate1;
-        const rate2 = facility ? getUhFacilityRate(uhRate2, facility) : uhRate2;
-        uhGross1 = Math.round(rate1 * days1);
-        uhGross2 = Math.round(rate2 * days2);
-        const actualGross = uhGross1 + uhGross2;
+        legAppliedRates = legRates.map(r => (facility ? getUhFacilityRate(r, facility) : r));
+        legActualGrosses = groupedUhLegs.map((leg, idx) => Math.round(legAppliedRates[idx] * leg.days));
+        const actualGross = legActualGrosses.reduce((sum, v) => sum + v, 0);
         effectivePercent = baseGross > 0 ? actualGross / baseGross : 0;
       }
     }
+
+    multiLegs = groupedUhLegs.map((leg, idx) => ({
+      sbm: leg.sbm,
+      kota: leg.kotas.join(' & ') || leg.kota,
+      days: leg.days,
+      uhRate: leg.days > 0 ? Math.round(legActualGrosses[idx] / leg.days) : legAppliedRates[idx],
+      uhGross: legActualGrosses[idx],
+      title: buildMultiLegUhTitle(leg, jenisKeg, uhPercent, cfg.uhAlasan60 || 'Sewa Kendaraan')
+    }));
   }
 
   const uhGross = isMultiProv
-    ? (uhGross1 + uhGross2)
+    ? multiLegs.reduce((sum, item) => sum + (item.uhGross || 0), 0)
     : (cbUH && !isDkiNoUh ? (isMixedUh && jenisKeg !== 'diklat' && jenisKeg !== 'fullboard'
       ? (uhGrossKdo + uhGrossSewa + uhGrossFull)
-      : (uhGrossFacility !== null ? uhGrossFacility : Math.round(uhBaseRate * days * effectivePercent))) : 0);
+      : (uhGrossFacility !== null
+        ? Math.round(getUhFacilityRate(uhBaseRate, cfg.uhAlasan60 || 'Sewa Kendaraan') * effectiveSingleDays)
+        : Math.round(uhBaseRate * effectiveSingleDays * effectivePercent))) : 0);
 
   const hasKonsumsi = cbUH && cfg.hasKonsumsi;
   const isMealManual = cfg.mealMode === 'manual';
@@ -676,7 +755,7 @@ function hitungBiaya(emp) {
     mealRate = mealCount > 0 ? Math.round(mealRequested / mealCount) : 0;
   } else if (hasKonsumsi) {
     const rawManualMeal = (typeof parseNumber === 'function' ? parseNumber(document.getElementById('tarifMakan')?.value) : Number(document.getElementById('tarifMakan')?.value)) || 0;
-    mealRate = isMealManual ? Math.max(0, rawManualMeal) : (sbm?.makan || (isMultiProv ? sbm1?.makan : 0) || 0);
+    mealRate = isMealManual ? Math.max(0, rawManualMeal) : (sbm?.makan || (isMultiProv ? multiLegs[0]?.sbm?.makan : 0) || 0);
     const rawCount = Number(document.getElementById('jumlahMakan')?.value);
     mealCount = cfg.mealCount || ((!isNaN(rawCount) && rawCount > 0) ? rawCount : (isMealManual && rawManualMeal > 0 ? 1 : 0));
     const rawDays = Number(document.getElementById('hariMakan')?.value);
@@ -684,7 +763,7 @@ function hitungBiaya(emp) {
     mealRequested = mealRate * mealCount * mealDays;
   }
 
-  const snackRate = sbm?.snack || (isMultiProv ? sbm1?.snack : 0) || 0;
+  const snackRate = sbm?.snack || (isMultiProv ? multiLegs[0]?.sbm?.snack : 0) || 0;
   const snackCount = cfg.snackCount || 0;
   const snackDays = cfg.snackDays ?? cfg.mealDays ?? days;
   const snackRequested = (hasKonsumsi && snackCount > 0) ? snackRate * snackCount * snackDays : 0;
@@ -728,17 +807,19 @@ function hitungBiaya(emp) {
   }
 
   const isKepalaBiro = /kepala biro/i.test(emp.jabatan || '');
-  const representatifRate = isKepalaBiro ? (isDkiJakarta ? 75000 : 150000) : 0;
+  const representatifRate = isKepalaBiro ? (isEmpOnlyDki ? 75000 : 150000) : 0;
   const representatif = representatifRate * days;
 
   // DPR otomatis Rp 170.000 hanya jika tujuan DKI JAKARTA
-  const dprVal = isDkiTarget ? 170000 : 0;
-  const tiketVal = (document.getElementById('cbTiket')?.checked && sbm) ? sbm.tiket : 0;
+  const dprVal = isEmpHasDki ? 170000 : 0;
+  const maxLegTiket = legs.length > 0 ? Math.max(...legs.map(l => l.sbm?.tiket || 0)) : (sbm?.tiket || 0);
+  const tiketVal = document.getElementById('cbTiket')?.checked ? maxLegTiket : 0;
 
   return {
     uh,
     uhGross,
     uhBaseRate,
+    uhDays: effectiveSingleDays,
     uhTitle,
     effectivePercent,
     jenisKeg,
@@ -773,17 +854,18 @@ function hitungBiaya(emp) {
     uhGrossFull,
     uhAlasan60: cfg.uhAlasan60 || 'Sewa Kendaraan',
     isMultiProv,
-    multiProvData: isMultiProv ? {
-      sbm1,
-      sbm2,
-      days1,
-      days2,
-      uhRate1: days1 > 0 ? Math.round(uhGross1 / days1) : uhRate1,
-      uhRate2: days2 > 0 ? Math.round(uhGross2 / days2) : uhRate2,
-      uhGross1,
-      uhGross2,
-      title1: `Uang Harian ${typeof getProvShortName === 'function' ? getProvShortName(sbm1.provinsi) : sbm1.provinsi}`,
-      title2: `Uang Harian ${typeof getProvShortName === 'function' ? getProvShortName(sbm2.provinsi) : sbm2.provinsi}`
+    multiLegs,
+    multiProvData: (isMultiProv && multiLegs.length >= 2) ? {
+      sbm1: multiLegs[0].sbm,
+      sbm2: multiLegs[1].sbm,
+      days1: multiLegs[0].days,
+      days2: multiLegs[1].days,
+      uhRate1: multiLegs[0].uhRate,
+      uhRate2: multiLegs[1].uhRate,
+      uhGross1: multiLegs[0].uhGross,
+      uhGross2: multiLegs[1].uhGross,
+      title1: multiLegs[0].title,
+      title2: multiLegs[1].title
     } : null
   };
 }

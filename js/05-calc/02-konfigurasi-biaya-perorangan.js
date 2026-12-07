@@ -124,6 +124,8 @@ function renderRincianEmpPills() {
     const spdPrefix = typeof getSpdNumberPrefix === 'function' ? getSpdNumberPrefix(fullSpd) : fullSpd.split('/')[0];
     const spdLabel = spdPrefix ? `SPD: ${spdPrefix}` : 'SPD: Kosong';
     const spdClass = spdPrefix ? 'is-set' : 'is-empty';
+    const hasCustomDest = typeof empTripDestinations !== 'undefined' && empTripDestinations.has(emp.id);
+    const destText = hasCustomDest && typeof getEmpTujuanDisplay === 'function' ? getEmpTujuanDisplay(emp.id) : '';
 
     return `
       <button type="button" class="rincian-emp-chip ${isActive ? 'active' : ''}" onclick="switchRincianEmployee(${emp.id})">
@@ -134,7 +136,7 @@ function renderRincianEmpPills() {
             <span class="chip-spd-tag ${spdClass}">${spdLabel}</span>
           </div>
           <div class="emp-chip-row-bottom">
-            <span class="emp-chip-sub">Gol. ${typeof escHtml === 'function' ? escHtml(emp.gol || '-') : (emp.gol || '-')}</span>
+            <span class="emp-chip-sub">Gol. ${typeof escHtml === 'function' ? escHtml(emp.gol || '-') : (emp.gol || '-')}${destText ? ` &bull; ${typeof escHtml === 'function' ? escHtml(destText) : destText}` : ''}</span>
             <span class="emp-chip-total">${typeof rp === 'function' ? rp(b.total) : 'Rp ' + b.total}</span>
           </div>
         </div>
@@ -191,7 +193,7 @@ function renderRincianCockpit(targetEmpId) {
   if (!emp) return;
 
   const cfg = getEmployeeCostConfig(empId);
-  const sbm = getSBM();
+  const sbm = typeof getEmpSbm === 'function' ? getEmpSbm(empId) : getSBM();
   const { days, nights } = getEmpDays(empId);
   const b = hitungBiaya(emp);
 
@@ -207,7 +209,9 @@ function renderRincianCockpit(targetEmpId) {
 
   if (activeAvatarEl) activeAvatarEl.textContent = initials;
   if (activeNameEl) activeNameEl.textContent = emp.nama;
-  if (activeMetaEl) activeMetaEl.innerHTML = `Gol. <strong>${typeof escHtml === 'function' ? escHtml(emp.gol || '-') : (emp.gol || '-')}</strong> &bull; ${emp.nip ? 'NIP ' + (typeof escHtml === 'function' ? escHtml(emp.nip) : emp.nip) : (emp.jabatan ? (typeof escHtml === 'function' ? escHtml(emp.jabatan) : emp.jabatan) : 'Pegawai')}`;
+  const empTujuan = typeof getEmpTujuanDisplay === 'function' ? getEmpTujuanDisplay(empId) : '';
+  const empTujuanShort = empTujuan && empTujuan !== '-' ? ` &bull; ${typeof escHtml === 'function' ? escHtml(empTujuan) : empTujuan}` : '';
+  if (activeMetaEl) activeMetaEl.innerHTML = `Gol. <strong>${typeof escHtml === 'function' ? escHtml(emp.gol || '-') : (emp.gol || '-')}</strong> &bull; ${emp.nip ? 'NIP ' + (typeof escHtml === 'function' ? escHtml(emp.nip) : emp.nip) : (emp.jabatan ? (typeof escHtml === 'function' ? escHtml(emp.jabatan) : emp.jabatan) : 'Pegawai')}${empTujuanShort}`;
   if (activeTipEl) {
     activeTipEl.textContent = fullSpd ? `Format lengkap: ${fullSpd}` : `Format: [Nomor] + ${typeof getSpdSuffix === 'function' ? getSpdSuffix() : '/SPD/Birkom/...'}`;
   }
@@ -231,7 +235,14 @@ function renderRincianCockpit(targetEmpId) {
 
   if (uhActiveEl) uhActiveEl.checked = !!cfg.uhActive;
   if (uhBodyEl) uhBodyEl.style.display = cfg.uhActive ? 'block' : 'none';
-  if (uhRateEl) uhRateEl.textContent = `Tarif SBM: ${typeof rp === 'function' ? rp(sbm ? sbm.uh : 0) : 'Rp ' + (sbm ? sbm.uh : 0)} / hari (${days} hari)`;
+  if (uhRateEl) {
+    if (b.isMultiProv && Array.isArray(b.multiLegs) && b.multiLegs.length >= 2) {
+      const legsText = b.multiLegs.map(l => `${typeof rp === 'function' ? rp(l.uhRate) : 'Rp ' + l.uhRate} (${l.days}h)`).join(' + ');
+      uhRateEl.textContent = `Tarif SBM: ${legsText} (${days} hari)`;
+    } else {
+      uhRateEl.textContent = `Tarif SBM: ${typeof rp === 'function' ? rp(sbm ? sbm.uh : 0) : 'Rp ' + (sbm ? sbm.uh : 0)} / hari (${days} hari)`;
+    }
+  }
   if (jenisKegEl) jenisKegEl.value = cfg.jenisKeg || 'biasa';
   const supportsFacilityRule = cfg.jenisKeg !== 'diklat' && cfg.jenisKeg !== 'fullboard';
   if (uhPercentEl) {
@@ -702,7 +713,7 @@ function onCockpitManualMealChange(el, idx, isBlur = false) {
       alert(`Perhatian: Hari ${dayVal} untuk sesi ${sessionVal} sudah pernah diinput.`);
     }
 
-    const sbm = typeof getSBM === 'function' ? getSBM() : null;
+    const sbm = typeof getEmpSbm === 'function' ? getEmpSbm(empId) : (typeof getSBM === 'function' ? getSBM() : null);
     if (sbm && sbm.makan > 0 && priceVal > sbm.makan) {
       priceVal = sbm.makan;
       const priceInput = row.querySelector('.cockpit-meal-price');
@@ -785,7 +796,7 @@ function onCockpitHotelChange(isBlur = false, inputEl = null) {
   const empId = Number(select.value);
   if (isNaN(empId)) return;
 
-  const sbm = typeof getSBM === 'function' ? getSBM() : null;
+  const sbm = typeof getEmpSbm === 'function' ? getEmpSbm(empId) : (typeof getSBM === 'function' ? getSBM() : null);
   const emp = employees.find(e => e.id === empId);
   const cfg = getEmployeeCostConfig(empId);
   cfg.isCustomized = true;
@@ -945,7 +956,8 @@ function onCockpitTicketDirectionChange(selectEl, idx) {
   cfg.tickets[idx].direction = dir;
 
   const kotaAsal = document.getElementById('cfg_kotaAsal')?.value || 'Jakarta';
-  const kotaTujuan = document.getElementById('kotaTujuan')?.value || '';
+  const empTujuan = typeof getEmpTujuanDisplay === 'function' ? getEmpTujuanDisplay(empId) : '';
+  const kotaTujuan = (empTujuan && empTujuan !== '-') ? empTujuan : (document.getElementById('kotaTujuan')?.value || '');
 
   let newRoute = '';
   if (dir === 'pp') {
@@ -993,7 +1005,8 @@ function addCockpitTicketPreset(name, direction = 'pp') {
   if (!cfg.tickets) cfg.tickets = [];
 
   const kotaAsal = document.getElementById('cfg_kotaAsal')?.value || 'Jakarta';
-  const kotaTujuan = document.getElementById('kotaTujuan')?.value || '';
+  const empTujuan = typeof getEmpTujuanDisplay === 'function' ? getEmpTujuanDisplay(empId) : '';
+  const kotaTujuan = (empTujuan && empTujuan !== '-') ? empTujuan : (document.getElementById('kotaTujuan')?.value || '');
 
   let defaultRoute = '';
   if (direction === 'pergi') {
@@ -1029,7 +1042,8 @@ function addCockpitSeparateTicketsPreset(name = 'Tiket Kereta Api') {
   if (!cfg.tickets) cfg.tickets = [];
 
   const kotaAsal = document.getElementById('cfg_kotaAsal')?.value || 'Jakarta';
-  const kotaTujuan = document.getElementById('kotaTujuan')?.value || '';
+  const empTujuan = typeof getEmpTujuanDisplay === 'function' ? getEmpTujuanDisplay(empId) : '';
+  const kotaTujuan = (empTujuan && empTujuan !== '-') ? empTujuan : (document.getElementById('kotaTujuan')?.value || '');
 
   const rutePergi = (kotaAsal && kotaTujuan) ? `${kotaAsal} - ${kotaTujuan}` : '';
   const rutePulang = (kotaAsal && kotaTujuan) ? `${kotaTujuan} - ${kotaAsal}` : '';
@@ -1097,7 +1111,7 @@ function onCockpitTicketChange(inputEl, idx, isBlur = false) {
   cfg.tickets[idx].route = routeVal;
   cfg.tickets[idx].amount = amountVal;
 
-  const sbm = typeof getSBM === 'function' ? getSBM() : null;
+  const sbm = typeof getEmpSbm === 'function' ? getEmpSbm(empId) : (typeof getSBM === 'function' ? getSBM() : null);
 
   if (isBlur) {
     if (sbm) {

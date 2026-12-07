@@ -34,8 +34,10 @@ const EXCEL_TRIP_FIELDS = [
   ['Snack Disediakan per Hari', 'jumlahSnack', 'number'],
   ['Multi-Provinsi', 'cbMultiProvinsi', 'check'],
   ['Provinsi Tujuan 1', 'provinsiTujuan1', 'select'],
+  ['Kota Tujuan 1', 'kotaTujuan1', 'text'],
   ['Hari di Provinsi 1', 'hariProvinsi1', 'number'],
   ['Provinsi Tujuan 2', 'provinsiTujuan2', 'select'],
+  ['Kota Tujuan 2', 'kotaTujuan2', 'text'],
   ['Hari di Provinsi 2', 'hariProvinsi2', 'number'],
   ['Konsumsi Perjalanan Biasa', 'cbKonsumsiBiasa', 'check'],
   ['Tarif Makan Manual', 'cbTarifMakanManual', 'check'],
@@ -79,6 +81,7 @@ const EXCEL_SETTING_FIELDS = [
 ];
 
 const EXCEL_SEGMENT_SLOTS = 5;
+const EXCEL_DEST_SLOTS = 3;
 
 function excelPad2(n) {
   return String(n).padStart(2, '0');
@@ -230,9 +233,21 @@ function exportPerjadinExcel(mode = 'excel') {
     ['Dibuat', stamp],
     ['Cara pakai', 'Ubah isian pada sheet Perjalanan, Pegawai, Biaya Lain, dan Hotel, lalu simpan file ini. Buka kembali aplikasi dan klik "Muat Excel".'],
     ['Format tanggal', 'Gunakan YYYY-MM-DD (contoh 2026-11-14).'],
-    ['Pegawai', 'Hapus baris pegawai jika tidak ikut. Kosongkan tanggal per pegawai agar mengikuti tanggal global.'],
+    ['Pegawai', 'Hapus baris pegawai jika tidak ikut. Kosongkan tanggal & tujuan per pegawai agar mengikuti data global.'],
     ['Biaya Lain', 'Satu baris = satu pegawai. Nominal per pegawai diisi di kolom terakhir.']
   ], [22, 110]);
+
+  const extraGlobalLegs = typeof getExtraGlobalMultiDestLegs === 'function' ? getExtraGlobalMultiDestLegs() : [];
+  const extraTripRows = [];
+  extraGlobalLegs.forEach((leg, i) => {
+    const slot = i + 3;
+    const provText = leg && leg.provId
+      ? (typeof getProvinsiDisplayName === 'function' ? getProvinsiDisplayName(leg.provId) : String(leg.provId))
+      : '';
+    extraTripRows.push([`Provinsi Tujuan ${slot}`, provText]);
+    extraTripRows.push([`Kota Tujuan ${slot}`, leg.kota || '']);
+    extraTripRows.push([`Hari di Provinsi ${slot}`, leg.days || 1]);
+  });
 
   excelAddSheet(wb, 'Perjalanan', [
     ['Keterangan', 'Nilai'],
@@ -242,25 +257,39 @@ function exportPerjadinExcel(mode = 'excel') {
       if (type === 'check') return [label, el.checked ? 'Ya' : 'Tidak'];
       if (type === 'select') return [label, excelOptionText(el)];
       return [label, el.value];
-    })
+    }),
+    ...extraTripRows
   ], [42, 70]);
 
   // Pertahankan urutan pemilihan awal pegawai (jangan di-sort abjad/ID)
   const empIds = [...selectedEmpIds];
+  const destSlots = Math.max(EXCEL_DEST_SLOTS, ...empIds.map(id => (typeof empTripDestinations !== 'undefined' && empTripDestinations.get(id)?.length) || 0));
   const empHeader = ['No', 'Nama', 'NIP', 'Gol', 'Jabatan', 'Nomor SPD Pegawai'];
   for (let i = 1; i <= EXCEL_SEGMENT_SLOTS; i++) empHeader.push(`Tgl Berangkat ${i}`, `Tgl Kembali ${i}`);
+  for (let i = 1; i <= destSlots; i++) empHeader.push(`Provinsi Tujuan ${i}`, `Kota Tujuan ${i}`, `Hari Tujuan ${i}`);
   const empRows = empIds.map((id, index) => {
     const emp = employees.find(e => e.id === id);
     const segs = (empTripSegments.get(id) || []).filter(s => s.start && s.end).slice(0, EXCEL_SEGMENT_SLOTS);
+    const destLegs = (typeof empTripDestinations !== 'undefined' && empTripDestinations.get(id))
+      ? empTripDestinations.get(id).slice(0, destSlots)
+      : [];
     const row = [index + 1, emp?.nama || '', emp?.nip || '', emp?.gol || '', emp?.jabatan || '', spdPerEmployee[id] || ''];
     for (let i = 0; i < EXCEL_SEGMENT_SLOTS; i++) {
       const seg = segs[i];
       row.push(seg ? seg.start : '', seg ? seg.end : '');
     }
+    for (let i = 0; i < destSlots; i++) {
+      const leg = destLegs[i];
+      const provText = leg && leg.provId
+        ? (typeof getProvinsiDisplayName === 'function' ? getProvinsiDisplayName(leg.provId) : String(leg.provId))
+        : '';
+      row.push(provText, leg ? (leg.kota || '') : '', leg ? (leg.days || 1) : '');
+    }
     return row;
   });
   const empWidths = [5, 42, 22, 8, 52, 26];
   for (let i = 0; i < EXCEL_SEGMENT_SLOTS; i++) empWidths.push(14, 14);
+  for (let i = 0; i < destSlots; i++) empWidths.push(20, 26, 12);
   excelAddSheet(wb, 'Pegawai', [empHeader, ...empRows], empWidths);
 
   const costRows = [['No', 'Uraian Biaya', 'Jenis', 'Titik Jemput / Keberangkatan', 'Titik Antar / Kedatangan', 'Pegawai', 'Nominal (Rp)']];
@@ -372,10 +401,11 @@ function exportPerjadinSupabaseCsv() {
     }
   } catch (e) {}
 
+  const summaryTujuan = (typeof getTripSummaryTujuanDisplay === 'function' ? getTripSummaryTujuanDisplay() : '') || '';
   const headers = ['nomor_st', 'tujuan', 'agenda', 'tgl_berangkat', 'tgl_kembali', 'total_biaya', 'status_berkas', 'payload_json'];
   const row = [
     safeCsv(noST),
-    safeCsv(f.kotaTujuan || f.provinsiTujuan || ''),
+    safeCsv((summaryTujuan && summaryTujuan !== '-') ? summaryTujuan : (f.kotaTujuan || f.provinsiTujuan || '')),
     safeCsv(f.agenda || ''),
     safeCsv(f.tglBerangkat || ''),
     safeCsv(f.tglKembali || ''),
@@ -465,8 +495,17 @@ function generatePerjadinCsvString(wb, tripData) {
         rows.push([...baseCols, '""', '""', '""', '""', safe(totalBiayaVal), safe(statusBerkasVal)].join(','));
       } else {
         emps.forEach(emp => {
+          const empTujuan = (emp && emp.id && typeof getEmpTujuanDisplay === 'function') ? getEmpTujuanDisplay(emp.id) : '';
+          const rowTujuan = (empTujuan && empTujuan !== '-') ? empTujuan : tujuanVal;
           rows.push([
-            ...baseCols,
+            safe(noSTVal),
+            safe(tglSTVal),
+            safe(agendaVal),
+            safe(rowTujuan),
+            safe(tglBerangkatVal),
+            safe(tglKembaliVal),
+            safe(lamaTugasVal),
+            safe(makVal),
             safe(emp?.nama || ''),
             safe(emp?.nip || ''),
             safe(emp?.golongan || emp?.gol || ''),
@@ -794,14 +833,14 @@ async function exportPerjadinActivityFolder(wb, naming) {
   const fileList = [];
   fileList.push({ name: naming.excelFileName, blob: excelBlob, icon: '📊' });
 
-  const hasDpr = typeof isDPRAvailableForTrip === 'function' ? isDPRAvailableForTrip() : false;
-  const docsPerEmp = hasDpr ? 5 : 4;
   const rekapTasks = 5; // Rekap Kuitansi, Rekap Rincian, Nominatif, Lembar Kendali, Rekap SPT
-  const totalTasks = (emps.length * docsPerEmp) + rekapTasks;
+  const empHasDprList = emps.map(emp => (typeof isDPRAvailableForTrip === 'function' ? isDPRAvailableForTrip(emp.id) : false));
+  const totalTasks = empHasDprList.reduce((sum, hasDprFlag) => sum + (hasDprFlag ? 5 : 4), 0) + rekapTasks;
   let currentTask = 0;
 
   for (let i = 0; i < emps.length; i++) {
     const emp = emps[i];
+    const hasDpr = empHasDprList[i];
     const prefix = getEmployeeDocFilePrefix(emp, emps);
     const empPdfBlobs = [];
 
@@ -1106,6 +1145,7 @@ function applyPerjadinExcel(wb) {
 
   selectedEmpIds.clear();
   empTripSegments.clear();
+  if (typeof empTripDestinations !== 'undefined') empTripDestinations.clear();
   spdPerEmployee = {};
   document.getElementById('customCostList').innerHTML = '';
   document.getElementById('hotelList').innerHTML = '';
@@ -1133,6 +1173,33 @@ function applyPerjadinExcel(wb) {
     }
   });
 
+  if (typeof setGlobalMultiDestLegs === 'function') {
+    const extraGlobalLegs = [];
+    const resolveGlobalProv = (raw) => {
+      const s = String(raw ?? '').trim();
+      if (!s || typeof sbmData === 'undefined' || !Array.isArray(sbmData)) return '';
+      const byId = sbmData.find(x => String(x.id) === s);
+      if (byId) return String(byId.id);
+      const norm = typeof normalizeText === 'function' ? normalizeText(s) : s.toLowerCase();
+      const byName = sbmData.find(x => {
+        const pn = typeof normalizeText === 'function' ? normalizeText(x.provinsi) : String(x.provinsi).toLowerCase();
+        const pf = typeof formatProvinsi === 'function' ? (typeof normalizeText === 'function' ? normalizeText(formatProvinsi(x.provinsi)) : formatProvinsi(x.provinsi).toLowerCase()) : pn;
+        return pn === norm || pf === norm;
+      });
+      return byName ? String(byName.id) : '';
+    };
+    for (let slot = 3; slot <= 20; slot++) {
+      const rawP = tripMap.get(`Provinsi Tujuan ${slot}`);
+      const rawK = tripMap.get(`Kota Tujuan ${slot}`);
+      const rawH = tripMap.get(`Hari di Provinsi ${slot}`);
+      if (rawP === undefined && rawK === undefined && rawH === undefined) continue;
+      const provId = resolveGlobalProv(rawP);
+      const kota = String(rawK ?? '').trim();
+      const days = Math.max(1, excelNumber(rawH) || 1);
+      if (provId || kota) extraGlobalLegs.push({ provId, kota, days });
+    }
+    setGlobalMultiDestLegs(extraGlobalLegs, true);
+  }
   if (typeof toggleMultiProvinsi === 'function') toggleMultiProvinsi();
   if (typeof toggleUHFields === 'function') toggleUHFields();
   if (typeof toggleKonsumsiFields === 'function') toggleKonsumsiFields();
@@ -1186,6 +1253,25 @@ function applyPerjadinExcel(wb) {
     const k = col(`Tgl Kembali ${i}`);
     if (b >= 0 && k >= 0) pairs.push({ start: b, end: k });
   }
+  const destCols = [];
+  for (let i = 1; i <= 20; i++) {
+    const p = col(`Provinsi Tujuan ${i}`);
+    const k = col(`Kota Tujuan ${i}`);
+    const h = col(`Hari Tujuan ${i}`);
+    if (p >= 0 || k >= 0) destCols.push({ prov: p, kota: k, days: h });
+  }
+  const resolveProvIdFromExcel = (rawProv) => {
+    const text = String(rawProv ?? '').trim();
+    if (!text) return '';
+    if (/^\d+$/.test(text)) return text;
+    if (typeof sbmData !== 'undefined' && Array.isArray(sbmData)) {
+      const low = text.toLowerCase();
+      const found = sbmData.find(s => s.provinsi.toLowerCase() === low)
+        || sbmData.find(s => s.provinsi.toLowerCase().includes(low) || low.includes(s.provinsi.toLowerCase()));
+      if (found) return String(found.id);
+    }
+    return '';
+  };
   if (cols.nama >= 0) {
     empRows.slice(1).forEach(row => {
       const emp = excelFindEmployee(row[cols.nama], cols.nip >= 0 ? row[cols.nip] : '');
@@ -1206,6 +1292,22 @@ function applyPerjadinExcel(wb) {
         segs.push({ start, end });
       });
       if (segs.length) empTripSegments.set(emp.id, segs);
+      if (typeof empTripDestinations !== 'undefined' && destCols.length) {
+        const legs = [];
+        destCols.forEach(dc => {
+          const provVal = dc.prov >= 0 ? resolveProvIdFromExcel(row[dc.prov]) : '';
+          const kotaVal = dc.kota >= 0 ? String(row[dc.kota] ?? '').trim() : '';
+          const daysVal = dc.days >= 0 ? (excelNumber(row[dc.days]) || 1) : 1;
+          if (!provVal && !kotaVal) return;
+          let resolvedProv = provVal;
+          if (!resolvedProv && kotaVal && typeof findCityDestinationMatch === 'function') {
+            const m = findCityDestinationMatch(kotaVal);
+            if (m) resolvedProv = String(m.provId);
+          }
+          legs.push({ provId: resolvedProv, kota: kotaVal, days: daysVal });
+        });
+        if (legs.length) empTripDestinations.set(emp.id, legs);
+      }
       const noSpd = cols.spd >= 0 ? String(row[cols.spd] ?? '').trim() : '';
       if (noSpd) spdPerEmployee[emp.id] = noSpd;
     });

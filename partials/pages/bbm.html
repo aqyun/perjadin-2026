@@ -150,7 +150,7 @@
                 <span class="bbm-category-icon"><svg class="ico"><use href="#i-briefcase"></use></svg></span>
                 <span class="bbm-category-info">
                   <h5>Mobil Dinas Operasional</h5>
-                  <p>Pilih dari plat armada resmi biro (Masuk Pencairan)</p>
+                  <p>Plat armada resmi KDO biro (Masuk Pencairan)</p>
                 </span>
               </button>
               <button type="button" class="bbm-category-card" id="bbm_cat_card_pribadi" role="radio" aria-checked="false" onclick="setBbmKategori('pribadi')">
@@ -158,6 +158,13 @@
                 <span class="bbm-category-info">
                   <h5>Mobil Pribadi Penugasan (Perorangan)</h5>
                   <p>Masuk pencairan hanya s.d. sebelum 1 Des 2026</p>
+                </span>
+              </button>
+              <button type="button" class="bbm-category-card" id="bbm_cat_card_campuran" role="radio" aria-checked="false" onclick="setBbmKategori('campuran')">
+                <span class="bbm-category-icon"><svg class="ico"><use href="#i-files"></use></svg></span>
+                <span class="bbm-category-info">
+                  <h5>Gabungan KDO &amp; Pribadi</h5>
+                  <p>Gabung struk KDO &amp; kendaraan pribadi dalam 1 berkas</p>
                 </span>
               </button>
             </div>
@@ -255,8 +262,9 @@
                   <thead>
                     <tr>
                       <th style="width: 44px;" class="tc">No</th>
+                      <th style="width: 112px;">Kategori</th>
                       <th style="width: 190px;">Pelaku BBM (Pegawai)</th>
-                      <th style="width: 110px;">Jenis Kendaraan</th>
+                      <th style="width: 105px;">Jenis Kendaraan</th>
                       <th style="width: 150px;">Nopol</th>
                       <th style="width: 130px;">Tanggal Struk</th>
                       <th style="width: 140px;">Jenis BBM</th>
@@ -273,6 +281,12 @@
               <div class="bbm-table-footer">
                 <button type="button" id="btnBbmAddItemRow" class="btn btn-secondary btn-sm" onclick="addBbmItemRow()">
                   <svg class="ico"><use href="#i-plus"></use></svg> Tambah Struk BBM
+                </button>
+                <button type="button" id="btnBbmAddKdoRow" class="btn btn-secondary btn-sm" onclick="addBbmItemRow('dinas')" title="Tambah baris struk menggunakan Kendaraan Dinas Operasional (KDO)">
+                  <svg class="ico"><use href="#i-briefcase"></use></svg> + Struk KDO
+                </button>
+                <button type="button" id="btnBbmAddPribadiRow" class="btn btn-secondary btn-sm" onclick="addBbmItemRow('pribadi')" title="Tambah baris struk menggunakan Kendaraan Pribadi dalam berkas ini">
+                  <svg class="ico"><use href="#i-user"></use></svg> + Struk Pribadi
                 </button>
               </div>
             </div>

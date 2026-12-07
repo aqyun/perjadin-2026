@@ -536,6 +536,33 @@ MODE GELAP — layar saja; kertas dokumen & cetak tetap putih
     color: #c3d3ea;
   }
 
+  html[data-theme="dark"] .trip-days-pill,
+  html[data-theme="dark"] .trip-dest-tag {
+    background: rgba(31,111,242,.15);
+    color: #8fb8ff;
+  }
+
+  html[data-theme="dark"] .trip-sub-label,
+  html[data-theme="dark"] .trip-dest-days-wrap {
+    color: #7489a8;
+  }
+
+  html[data-theme="dark"] .trip-dest-prov,
+  html[data-theme="dark"] .trip-dest-kota,
+  html[data-theme="dark"] .trip-dest-days {
+    background: var(--surface-2);
+    border-color: #2c4262;
+    color: #c3d3ea;
+  }
+
+  html[data-theme="dark"] .trip-dest-days-note.is-ok {
+    color: #34d399;
+  }
+
+  html[data-theme="dark"] .trip-dest-days-note.is-warn {
+    color: #fbbf24;
+  }
+
   html[data-theme="dark"] .trip-follow, html[data-theme="dark"] .trip-sep {
     color: #7489a8;
   }

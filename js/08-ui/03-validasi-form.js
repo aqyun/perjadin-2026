@@ -20,26 +20,49 @@ let valToastTimer = null;
 function validateTripForm() {
   const missing = [];
 
+  const allEmpsHaveCustomDest = typeof selectedEmpIds !== 'undefined' && selectedEmpIds && selectedEmpIds.size > 0
+    && typeof empTripDestinations !== 'undefined'
+    && [...selectedEmpIds].every(id => {
+      const legs = empTripDestinations.get(id);
+      return Array.isArray(legs) && legs.length > 0 && legs.every(l => String(l.provId || '').trim() && String(l.kota || '').trim());
+    });
+
+  const globalMultiLegs = (typeof isMultiProvActive === 'function' && isMultiProvActive() && typeof getGlobalMultiDestLegsRaw === 'function')
+    ? getGlobalMultiDestLegsRaw()
+    : [];
+  const allGlobalMultiHaveKota = globalMultiLegs.length >= 2 && globalMultiLegs.every(l => String(l.kota || '').trim());
+
   REQUIRED_FIELDS.forEach(f => {
+    if ((f.id === 'provinsiTujuan' || f.id === 'kotaTujuan') && allEmpsHaveCustomDest) {
+      const el = document.getElementById(f.id);
+      const group = el?.closest('.form-group');
+      if (group) group.classList.remove('has-error');
+      return;
+    }
+
+    if (f.id === 'kotaTujuan' && allGlobalMultiHaveKota) {
+      const el = document.getElementById(f.id);
+      const group = el?.closest('.form-group');
+      if (group) group.classList.remove('has-error');
+      return;
+    }
+
     if (f.id === 'provinsiTujuan' && typeof isMultiProvActive === 'function' && isMultiProvActive()) {
-      const p1 = document.getElementById('provinsiTujuan1');
-      const p2 = document.getElementById('provinsiTujuan2');
-      const g1 = p1?.closest('.form-group');
-      const g2 = p2?.closest('.form-group');
-      const v1 = (p1?.value || '').trim();
-      const v2 = (p2?.value || '').trim();
-      if (!v1) {
-        if (g1) g1.classList.add('has-error');
-        missing.push({ el: p1, label: 'Provinsi Tujuan 1', id: 'provinsiTujuan1' });
-      } else if (g1) {
-        g1.classList.remove('has-error');
-      }
-      if (!v2) {
-        if (g2) g2.classList.add('has-error');
-        missing.push({ el: p2, label: 'Provinsi Tujuan 2', id: 'provinsiTujuan2' });
-      } else if (g2) {
-        g2.classList.remove('has-error');
-      }
+      const legsToCheck = globalMultiLegs.length
+        ? globalMultiLegs
+        : [{ slotIdx: 1 }, { slotIdx: 2 }];
+      legsToCheck.forEach(l => {
+        const idx = l.slotIdx;
+        const pEl = document.getElementById(`provinsiTujuan${idx}`);
+        const gEl = pEl?.closest('.form-group');
+        const val = (pEl?.value || '').trim();
+        if (!val) {
+          if (gEl) gEl.classList.add('has-error');
+          missing.push({ el: pEl, label: `Provinsi Tujuan ${idx}`, id: `provinsiTujuan${idx}` });
+        } else if (gEl) {
+          gEl.classList.remove('has-error');
+        }
+      });
       return;
     }
 
@@ -54,6 +77,39 @@ function validateTripForm() {
       if (group) group.classList.remove('has-error');
     }
   });
+
+  // Cek tujuan per pegawai jika ada yang diatur khusus
+  if (typeof selectedEmpIds !== 'undefined' && selectedEmpIds && typeof empTripDestinations !== 'undefined') {
+    [...selectedEmpIds].forEach(id => {
+      const legs = empTripDestinations.get(id);
+      if (!Array.isArray(legs) || legs.length === 0) return;
+      const emp = (typeof employees !== 'undefined' && Array.isArray(employees)) ? employees.find(e => e.id === id) : null;
+      const empShort = emp ? emp.nama.split(',')[0] : `Pegawai #${id}`;
+      legs.forEach((leg, idx) => {
+        const legEl = document.querySelector(`.trip-dest-leg[data-emp-id="${id}"][data-leg-idx="${idx}"]`);
+        const provOk = !!String(leg.provId || '').trim();
+        const kotaOk = !!String(leg.kota || '').trim();
+        if (legEl) legEl.classList.toggle('has-error', !provOk || !kotaOk);
+        if (!provOk) {
+          missing.push({ el: legEl, label: `Provinsi tujuan ${legs.length > 1 ? idx + 1 + ' ' : ''}(${empShort})`, customError: true });
+        }
+        if (!kotaOk) {
+          missing.push({ el: legEl, label: `Kota tujuan ${legs.length > 1 ? idx + 1 + ' ' : ''}(${empShort})`, customError: true });
+        }
+      });
+      if (legs.length > 1) {
+        const empDays = (typeof getEmpDays === 'function' ? getEmpDays(id).days : 0) || (typeof getDays === 'function' ? getDays().days : 0) || 1;
+        const sumDays = legs.reduce((s, l) => s + (parseInt(l.days, 10) || 0), 0);
+        if (empDays > 1 && sumDays !== empDays) {
+          missing.push({
+            el: document.getElementById(`tripDestDaysNote_${id}`),
+            label: `Pembagian hari tujuan ${empShort} (${sumDays} hr) harus sama dengan durasi (${empDays} hr)`,
+            customError: true
+          });
+        }
+      }
+    });
+  }
 
   // Cek tanggal kembali >= tanggal berangkat
   const tgl1 = document.getElementById('tglBerangkat')?.value;
@@ -71,15 +127,21 @@ function validateTripForm() {
     dateMismatch = true;
   }
 
-  // Cek multi-provinsi pembagian hari
+  // Cek multi-provinsi pembagian hari (mendukung 2, 3, ... tujuan global)
   if (typeof isMultiProvActive === 'function' && isMultiProvActive()) {
     const totalDays = (typeof getDays === 'function' ? getDays().days : 0) || 1;
-    const h1 = parseInt(document.getElementById('hariProvinsi1')?.value) || 0;
-    const h2 = parseInt(document.getElementById('hariProvinsi2')?.value) || 0;
-    if (totalDays > 1 && (h1 <= 0 || h2 <= 0 || (h1 + h2 !== totalDays))) {
+    const rawLegs = typeof getGlobalMultiDestLegsRaw === 'function'
+      ? getGlobalMultiDestLegsRaw()
+      : [
+          { slotIdx: 1, days: parseInt(document.getElementById('hariProvinsi1')?.value, 10) || 0 },
+          { slotIdx: 2, days: parseInt(document.getElementById('hariProvinsi2')?.value, 10) || 0 }
+        ];
+    const sumDays = rawLegs.reduce((s, l) => s + (parseInt(l.days, 10) || 0), 0);
+    const hasInvalidLeg = rawLegs.some(l => (parseInt(l.days, 10) || 0) <= 0);
+    if (totalDays > 1 && (hasInvalidLeg || sumDays !== totalDays)) {
       missing.push({
         el: document.getElementById('hariProvinsi1'),
-        label: `Pembagian hari (${h1} hr + ${h2} hr) harus sesuai total lama tugas (${totalDays} Hari)`,
+        label: `Pembagian hari (${rawLegs.map(l => `${l.days} hr`).join(' + ')} = ${sumDays} hr) harus sesuai total lama tugas (${totalDays} Hari)`,
         id: 'hariProvinsi1',
         customError: true
       });

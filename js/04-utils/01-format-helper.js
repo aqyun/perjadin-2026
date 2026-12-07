@@ -200,10 +200,12 @@ function getPerjadinNamingInfo() {
   const nominalStr = (typeof rp === 'function') ? rp(grandTotal) : `Rp ${grandTotal}`;
   const pelakuStr = getNamaPelakuPerjadin(empIds);
 
+  const summaryTujuan = typeof getTripSummaryTujuanDisplay === 'function' ? getTripSummaryTujuanDisplay() : '';
   const kotaTeks = (document.getElementById('kotaTujuan')?.value || '').trim();
   const provRaw = (document.getElementById('provinsiTujuan')?.value || '').trim();
   const provTeks = getProvinsiDisplayName(provRaw);
-  const lokasi = (kotaTeks || provTeks || 'DINAS').toUpperCase();
+  const rawLokasi = (summaryTujuan && summaryTujuan !== '-') ? summaryTujuan : (kotaTeks || provTeks || 'DINAS');
+  const lokasi = (rawLokasi.length > 60 ? rawLokasi.slice(0, 60).trim() : rawLokasi).toUpperCase();
 
   // Format Excel: PERJADIN/PERJADIN KKP_tanggal kegiatan_Nominal_nama pelaku perjadin
   const rawExcelBase = `${prefix}_${tglKegiatan}_${nominalStr}_${pelakuStr}`;

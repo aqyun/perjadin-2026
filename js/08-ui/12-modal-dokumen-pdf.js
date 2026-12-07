@@ -144,18 +144,19 @@ function openTripPdfModal(tripId, e) {
         </div>
       `;
     } else {
-      const hasDpr = typeof isDPRAvailableForTrip === 'function' ? isDPRAvailableForTrip() : false;
-
       empContainer.innerHTML = tripEmps.map((emp) => {
+        const hasDpr = typeof isDPRAvailableForTrip === 'function' ? isDPRAvailableForTrip(emp.id) : false;
         const initial = (emp.nama || 'P').charAt(0).toUpperCase();
         const nipTeks = emp.nip ? `NIP. ${emp.nip}` : 'NIP -';
         const golTeks = emp.golongan ? `Gol. ${emp.golongan}` : (emp.jabatan || '');
+        const empTujuan = typeof getEmpTujuanDisplay === 'function' ? getEmpTujuanDisplay(emp.id) : '';
         const biaya = typeof hitungBiaya === 'function' ? hitungBiaya(emp) : { total: 0 };
         const costEmp = biaya.total > 0 ? ((typeof rp === 'function') ? rp(biaya.total) : 'Rp ' + Number(biaya.total).toLocaleString('id-ID')) : 'Rp 0';
 
         const safeName = (typeof escapeHtml === 'function') ? escapeHtml(emp.nama || 'Pegawai') : (emp.nama || 'Pegawai');
         const safeNip = (typeof escapeHtml === 'function') ? escapeHtml(nipTeks) : nipTeks;
         const safeGol = (typeof escapeHtml === 'function') ? escapeHtml(golTeks) : golTeks;
+        const safeTujuan = (empTujuan && empTujuan !== '-') ? ((typeof escapeHtml === 'function') ? escapeHtml(empTujuan) : empTujuan) : '';
 
         return `
           <div class="trip-pdf-emp-card">
@@ -167,6 +168,7 @@ function openTripPdfModal(tripId, e) {
                   <div class="trip-pdf-emp-sub">
                     <span>${safeNip}</span>
                     ${safeGol ? `<span>&bull;</span><span>${safeGol}</span>` : ''}
+                    ${safeTujuan ? `<span>&bull;</span><span>${safeTujuan}</span>` : ''}
                   </div>
                 </div>
               </div>
@@ -254,7 +256,7 @@ async function getEmpMergedPdfBlob(empId) {
            || masterEmps.find(e => Number(e.id) === Number(empId));
   if (!emp) throw new Error('Data pegawai tidak ditemukan.');
 
-  const hasDpr = typeof isDPRAvailableForTrip === 'function' ? isDPRAvailableForTrip() : false;
+  const hasDpr = typeof isDPRAvailableForTrip === 'function' ? isDPRAvailableForTrip(emp.id) : false;
   const kuitansiHtml = typeof buildKuitansiHtml === 'function' ? buildKuitansiHtml(emp) : '';
   const rincianHtml = typeof buildRincianHtml === 'function' ? buildRincianHtml(emp) : '';
   const dprHtml = (hasDpr && typeof buildDPRHtml === 'function') ? buildDPRHtml(emp) : '';

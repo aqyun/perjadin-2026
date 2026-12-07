@@ -6,7 +6,7 @@
  */
 
 window.currentBbmRecord = null;
-const BBM_KDO_NOPOL_OPTIONS = ['B 2223 UKQ', 'B 2602 UYZ', 'B 2577 KRK'];
+const BBM_KDO_NOPOL_OPTIONS = ['B 2223 UKQ', 'B 2602 UYZ', 'B 2577 KRK', 'B 2223 URD'];
 
 const BBM_STORAGE_KEY = 'perdinku_bbm_records_v1';
 
@@ -180,22 +180,70 @@ function resolveBbmPelaksanaIdentity(rawNama, fallbackNip) {
   };
 }
 
-function setBbmKategori(val, preserveItemPlates = false) {
-  const kategori = val === 'pribadi' ? 'pribadi' : 'dinas';
-  const isPribadi = kategori === 'pribadi';
-  const selKat = document.getElementById('bbm_kategoriKendaraan');
-  if (selKat) selKat.value = kategori;
+function isKdoPlatValue(plat) {
+  const clean = String(plat || '').trim();
+  if (!clean) return false;
+  if (typeof isOfficialKdoPlate === 'function') return isOfficialKdoPlate(clean);
+  const norm = clean.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return BBM_KDO_NOPOL_OPTIONS.some(p => norm.includes(p.toUpperCase().replace(/[^A-Z0-9]/g, '')));
+}
 
-  const cardDinas = document.getElementById('bbm_cat_card_dinas');
-  const cardPribadi = document.getElementById('bbm_cat_card_pribadi');
-  if (cardDinas) {
-    cardDinas.classList.toggle('active', !isPribadi);
-    cardDinas.setAttribute('aria-checked', String(!isPribadi));
+function resolveBbmItemKategori(item = {}, fallbackKat = '') {
+  const explicit = String(item?.kategoriKendaraan || '').toLowerCase().trim();
+  if (explicit === 'dinas' || explicit === 'pribadi') return explicit;
+  const plat = String(item?.platNomor || '').trim();
+  if (isKdoPlatValue(plat)) return 'dinas';
+  const pel = String(item?.pelaksanaNama || '').toLowerCase();
+  if (pel.includes('kdo') || pel.includes('operasional')) return 'dinas';
+  if (plat) return 'pribadi';
+  return fallbackKat === 'pribadi' ? 'pribadi' : 'dinas';
+}
+
+function syncBbmTopKategoriCardsUI(kategori) {
+  const kat = ['dinas', 'pribadi', 'campuran'].includes(kategori) ? kategori : 'dinas';
+  const selKat = document.getElementById('bbm_kategoriKendaraan');
+  if (selKat) selKat.value = kat;
+  const map = {
+    dinas: document.getElementById('bbm_cat_card_dinas'),
+    pribadi: document.getElementById('bbm_cat_card_pribadi'),
+    campuran: document.getElementById('bbm_cat_card_campuran')
+  };
+  Object.keys(map).forEach(k => {
+    const el = map[k];
+    if (!el) return;
+    const isAct = k === kat;
+    el.classList.toggle('active', isAct);
+    el.setAttribute('aria-checked', String(isAct));
+  });
+}
+
+function syncBbmTopKategoriFromRows() {
+  const rows = Array.from(document.querySelectorAll('#bbm_items_body tr.bbm-item-row'));
+  if (!rows.length) return;
+  let hasKdo = false;
+  let hasPribadi = false;
+  rows.forEach(tr => {
+    const katSel = tr.querySelector('.bbm-item-kategori');
+    const rowKat = katSel
+      ? (katSel.value === 'pribadi' ? 'pribadi' : 'dinas')
+      : resolveBbmItemKategori({
+          platNomor: tr.querySelector('.bbm-item-plat')?.value || '',
+          pelaksanaNama: tr.querySelector('.bbm-item-pelaksana')?.value || ''
+        });
+    if (rowKat === 'pribadi') hasPribadi = true;
+    else hasKdo = true;
+  });
+  const curTop = document.getElementById('bbm_kategoriKendaraan')?.value || 'dinas';
+  if (hasKdo && hasPribadi) {
+    syncBbmTopKategoriCardsUI('campuran');
+  } else if (curTop !== 'campuran') {
+    syncBbmTopKategoriCardsUI(hasPribadi ? 'pribadi' : 'dinas');
   }
-  if (cardPribadi) {
-    cardPribadi.classList.toggle('active', isPribadi);
-    cardPribadi.setAttribute('aria-checked', String(isPribadi));
-  }
+}
+
+function setBbmKategori(val, preserveItemPlates = false) {
+  const kategori = ['dinas', 'pribadi', 'campuran'].includes(val) ? val : 'dinas';
+  syncBbmTopKategoriCardsUI(kategori);
 
   const hasValidSpt = (typeof validateBbmParentSpt === 'function')
     ? validateBbmParentSpt(window.currentBbmRecord).valid
@@ -209,25 +257,33 @@ function setBbmKategori(val, preserveItemPlates = false) {
   }
 
   let currentItems = collectBbmFormData().items;
-  if (!preserveItemPlates && Array.isArray(currentItems)) {
-    const isKdoPlateFn = (typeof isOfficialKdoPlate === 'function')
-      ? isOfficialKdoPlate
-      : (p => BBM_KDO_NOPOL_OPTIONS.includes(String(p || '').toUpperCase().trim()));
-    currentItems = currentItems.map(it => {
-      const next = { ...it };
-      if (isPribadi && isKdoPlateFn(next.platNomor)) {
-        // Beralih ke Mobil Pribadi: bersihkan nopol KDO agar tidak terbaca sebagai kendaraan dinas biro
-        next.platNomor = '';
-        if (String(next.pelaksanaNama || '').toLowerCase().includes('kdo')) {
-          next.pelaksanaNama = '';
+  if (!preserveItemPlates && kategori !== 'campuran' && Array.isArray(currentItems) && currentItems.length > 0) {
+    const rowTypes = new Set(currentItems.map(it => resolveBbmItemKategori(it, kategori)));
+    const hasEnteredValues = currentItems.some(it =>
+      (Number(it.jumlah) || 0) > 0 ||
+      (Number(it.liter) || 0) > 0 ||
+      (it.platNomor && !isKdoPlatValue(it.platNomor) && kategori === 'dinas')
+    );
+    const isMixedExisting = rowTypes.size > 1;
+    // Hanya konversi otomatis jika baru ada 1 baris kosong/default dan belum bercampur; jangan pernah menghapus input KDO/Pribadi yang sudah diisi
+    if (!isMixedExisting && !hasEnteredValues && currentItems.length === 1) {
+      const targetPribadi = kategori === 'pribadi';
+      currentItems = currentItems.map(it => {
+        const next = { ...it, kategoriKendaraan: kategori };
+        if (targetPribadi && isKdoPlatValue(next.platNomor)) {
+          next.platNomor = '';
+          if (String(next.pelaksanaNama || '').toLowerCase().includes('kdo')) {
+            next.pelaksanaNama = '';
+          }
+        } else if (!targetPribadi && !isKdoPlatValue(next.platNomor)) {
+          next.platNomor = 'B 2577 KRK';
         }
-      } else if (!isPribadi && !isKdoPlateFn(next.platNomor)) {
-        next.platNomor = 'B 2577 KRK';
-      }
-      return next;
-    });
+        return next;
+      });
+    }
   }
   renderBbmItemRows(currentItems);
+  syncBbmTopKategoriFromRows();
 
   checkBbmDecemberRule();
   updateBbmUraianOtomatis();
@@ -509,8 +565,10 @@ function setBbmFormEnabledState(hasValidSpt) {
       if (el) el.value = '';
     });
   }
-  const addBtn = document.getElementById('btnBbmAddItemRow');
-  if (addBtn) addBtn.disabled = !hasValidSpt;
+  ['btnBbmAddItemRow', 'btnBbmAddKdoRow', 'btnBbmAddPribadiRow'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) btn.disabled = !hasValidSpt;
+  });
   const formCard = document.querySelector('#tab-bbm .bbm-form-card');
   if (formCard) formCard.classList.toggle('is-locked-no-spt', !hasValidSpt);
 }
@@ -777,8 +835,9 @@ function checkBbmDecemberRule() {
   const badgeKategori = document.getElementById('bbm_kategori_badge');
 
   const items = [];
-  document.querySelectorAll('#bbm_items_body tr').forEach(tr => {
+  document.querySelectorAll('#bbm_items_body tr.bbm-item-row').forEach(tr => {
     items.push({
+      kategoriKendaraan: tr.querySelector('.bbm-item-kategori')?.value || '',
       pelaksanaNama: (tr.querySelector('.bbm-item-pelaksana')?.value || '').trim(),
       platNomor: (tr.querySelector('.bbm-item-plat')?.value || '').trim(),
       tanggal: (tr.querySelector('.bbm-item-tanggal')?.value || '').trim()
@@ -792,7 +851,8 @@ function checkBbmDecemberRule() {
         items
       })
     : {
-        isPerorangan: kat === 'pribadi',
+        isPerorangan: kat === 'pribadi' || items.some(i => i.kategoriKendaraan === 'pribadi'),
+        isMixed: items.some(i => i.kategoriKendaraan === 'dinas') && items.some(i => i.kategoriKendaraan === 'pribadi'),
         eligiblePencairan: kat !== 'pribadi' || !items.some(i => i.tanggal >= '2026-12-01'),
         badgeLabel: kat === 'pribadi' ? 'Perorangan' : 'KDO Dinas'
       };
@@ -809,7 +869,9 @@ function checkBbmDecemberRule() {
   if (!policy.eligiblePencairan) {
     if (banner) banner.style.display = 'block';
     if (badgeKategori) {
-      badgeKategori.textContent = 'Perorangan ≥ 1 Des 2026 (Tidak Masuk Pencairan)';
+      badgeKategori.textContent = policy.isMixed
+        ? 'Gabungan KDO + Perorangan ≥ 1 Des 2026 (Tidak Masuk Pencairan)'
+        : 'Perorangan ≥ 1 Des 2026 (Tidak Masuk Pencairan)';
       badgeKategori.className = 'badge badge-danger';
     }
     return false;
@@ -817,8 +879,10 @@ function checkBbmDecemberRule() {
 
   if (banner) banner.style.display = 'none';
   if (badgeKategori) {
-    badgeKategori.textContent = 'Perorangan s.d. 30 Nov 2026 (Masuk Pencairan)';
-    badgeKategori.className = 'badge badge-warning';
+    badgeKategori.textContent = policy.isMixed
+      ? 'Gabungan KDO + Perorangan ≤ 30 Nov 2026 (Masuk Pencairan)'
+      : 'Perorangan s.d. 30 Nov 2026 (Masuk Pencairan)';
+    badgeKategori.className = policy.isMixed ? 'badge badge-success' : 'badge badge-warning';
   }
   return true;
 }
@@ -827,8 +891,8 @@ function checkBbmDecemberRule() {
  * Dapatkan daftar personil pegawai yang tersedia untuk menjadi pelaku pembelian BBM
  * HANYA personil yang terdaftar pada Surat Perintah Tugas (SPT) aktif
  */
-function getAvailablePelakuList() {
-  const katVal = document.getElementById('bbm_kategoriKendaraan')?.value || window.currentBbmRecord?.kategoriKendaraan || 'dinas';
+function getAvailablePelakuList(rowKategori = null) {
+  const katVal = rowKategori || document.getElementById('bbm_kategoriKendaraan')?.value || window.currentBbmRecord?.kategoriKendaraan || 'dinas';
   const isPribadi = katVal === 'pribadi';
   const list = [];
   const seen = new Set();
@@ -898,7 +962,7 @@ function updateBbmUraianOtomatis() {
 
   const parentTrip = curCheck.trip;
   const tab1Spt = (!parentTrip && curCheck.source === 'tab1') ? curCheck.tab1Spt : null;
-  const isPribadi = document.getElementById('bbm_kategoriKendaraan')?.value === 'pribadi';
+  const curKat = document.getElementById('bbm_kategoriKendaraan')?.value || 'dinas';
   const tglAwal = parentTrip?.tglBerangkat || window.currentBbmRecord?.tanggalBerangkat || tab1Spt?.tglBerangkat || firstRow?.querySelector('.bbm-item-tanggal')?.value || '';
   const tglAkhir = parentTrip?.tglKembali || window.currentBbmRecord?.tanggalKembali || tab1Spt?.tglKembali || tglAwal;
   const uraianData = {
@@ -908,7 +972,7 @@ function updateBbmUraianOtomatis() {
     tanggalKembali: tglAkhir,
     kendaraan: kend,
     platNomor: plat,
-    kategoriKendaraan: isPribadi ? 'pribadi' : 'dinas',
+    kategoriKendaraan: curKat,
     namaAkun: document.getElementById('bbm_namaAkun')?.value || window.currentBbmRecord?.namaAkun || 'Belanja Pemeliharaan Peralatan dan Mesin'
   };
 
@@ -1013,9 +1077,13 @@ function loadBbmRecordIntoForm(rec) {
 
   const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = (v ?? ''); };
 
-  const kat = rec.kategoriKendaraan === 'pribadi' ? 'pribadi' : 'dinas';
-  const selKat = document.getElementById('bbm_kategoriKendaraan');
-  if (selKat) selKat.value = kat;
+  const recPolicy = (typeof evaluateBbmPencairanPolicy === 'function')
+    ? evaluateBbmPencairanPolicy(rec)
+    : null;
+  const kat = recPolicy?.isMixed
+    ? 'campuran'
+    : ((recPolicy ? recPolicy.isPerorangan : rec.kategoriKendaraan === 'pribadi') ? 'pribadi' : 'dinas');
+  syncBbmTopKategoriCardsUI(kat);
 
   const parentCheck = validateBbmParentSpt(rec);
   const hasValidSpt = parentCheck.valid;
@@ -1103,7 +1171,7 @@ function renderBbmItemRows(items) {
   if (!hasValidSpt) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="9" class="tc bbm-empty-state">
+        <td colspan="10" class="tc bbm-empty-state">
           Belum ada SPT Induk aktif. Rincian pembelian BBM kosong dan akan aktif otomatis setelah terhubung ke SPT Perjalanan Dinas (Non-DKI).
         </td>
       </tr>
@@ -1111,10 +1179,12 @@ function renderBbmItemRows(items) {
     return;
   }
 
-  const isPribadi = document.getElementById('bbm_kategoriKendaraan')?.value === 'pribadi';
-  const defaultPelaku = isPribadi ? (getAvailablePelakuList()[0]?.nama || '') : 'Kendaraan Dinas Operasional (KDO)';
+  const formKat = document.getElementById('bbm_kategoriKendaraan')?.value || 'dinas';
+  const isPribadi = formKat === 'pribadi';
+  const defaultPelaku = isPribadi ? (getAvailablePelakuList('pribadi')[0]?.nama || '') : 'Kendaraan Dinas Operasional (KDO)';
   const list = (items && items.length) ? items : [
     {
+      kategoriKendaraan: isPribadi ? 'pribadi' : 'dinas',
       pelaksanaNama: defaultPelaku,
       kendaraan: 'Mobil',
       platNomor: isPribadi ? '' : 'B 2577 KRK',
@@ -1130,43 +1200,57 @@ function renderBbmItemRows(items) {
   });
 }
 
+function buildBbmPlatControlHtml(rowKat, rawPlat = '') {
+  if (rowKat === 'pribadi') {
+    const platVal = isKdoPlatValue(rawPlat) ? '' : String(rawPlat || '').replace(/"/g, '&quot;');
+    return `<input type="text" class="form-control bbm-item-plat font-mono font-bold" value="${platVal}" placeholder="Ketik Nopol" oninput="onBbmRowFieldChange()">`;
+  }
+  const platVal = BBM_KDO_NOPOL_OPTIONS.includes(rawPlat) ? rawPlat : 'B 2577 KRK';
+  return `<select class="form-control bbm-item-plat font-mono font-bold" onchange="onBbmRowFieldChange()">
+    ${BBM_KDO_NOPOL_OPTIONS.map(plat => `<option value="${plat}" ${plat === platVal ? 'selected' : ''}>${plat}</option>`).join('')}
+  </select>`;
+}
+
+function buildBbmPelakuOptionsHtml(rowKat, requestedNama = '') {
+  const pelakuList = getAvailablePelakuList(rowKat);
+  const req = String(requestedNama || '').trim();
+  const matchedPelaku = pelakuList.find(p => p.nama.toLowerCase() === req.toLowerCase());
+  const currentPelaku = matchedPelaku ? matchedPelaku.nama : (pelakuList[0]?.nama || '');
+  const optHtml = pelakuList.length
+    ? pelakuList.map(p => `<option value="${p.nama}" data-nip="${p.nip || ''}" ${p.nama === currentPelaku ? 'selected' : ''}>${p.nama}</option>`).join('')
+    : '<option value="" selected>Pilih pegawai dari SPT</option>';
+  return { optHtml, currentPelaku, matchedPelaku };
+}
+
 function appendBbmItemRowHtml(item = {}, idx = 0) {
   const tbody = document.getElementById('bbm_items_body');
   if (!tbody) return;
 
   const kendVal = normalizeBbmJenisKendaraan(item.kendaraan || 'Mobil');
-  const isPribadi = document.getElementById('bbm_kategoriKendaraan')?.value === 'pribadi';
-  const platVal = isPribadi ? (item.platNomor || '') : (BBM_KDO_NOPOL_OPTIONS.includes(item.platNomor) ? item.platNomor : 'B 2577 KRK');
-  const platControl = isPribadi
-    ? `<input type="text" class="form-control bbm-item-plat font-mono font-bold" value="${platVal}" placeholder="Ketik Nopol" oninput="onBbmRowFieldChange()">`
-    : `<select class="form-control bbm-item-plat font-mono font-bold" onchange="onBbmRowFieldChange()">
-        ${BBM_KDO_NOPOL_OPTIONS.map(plat => `<option value="${plat}" ${plat === platVal ? 'selected' : ''}>${plat}</option>`).join('')}
-      </select>`;
+  const formKat = document.getElementById('bbm_kategoriKendaraan')?.value || 'dinas';
+  const rowKat = resolveBbmItemKategori(item, formKat === 'pribadi' ? 'pribadi' : 'dinas');
+  const platControl = buildBbmPlatControlHtml(rowKat, item.platNomor || '');
 
-  const pelakuList = getAvailablePelakuList();
-  const requestedPelaku = (item.pelaksanaNama || '').trim();
-  // Pilihan pelaku BBM HANYA personil yang terdaftar pada SPT aktif (tidak menyuntikkan nama di luar SPT)
-  const matchedPelaku = pelakuList.find(p => p.nama.toLowerCase() === requestedPelaku.toLowerCase());
-  const currentPelaku = matchedPelaku ? matchedPelaku.nama : (pelakuList[0]?.nama || '');
+  const pelakuInfo = buildBbmPelakuOptionsHtml(rowKat, item.pelaksanaNama || '');
   if (item) {
-    item.pelaksanaNama = currentPelaku;
-    if (matchedPelaku && matchedPelaku.nip) item.pelaksanaNip = matchedPelaku.nip;
+    item.kategoriKendaraan = rowKat;
+    item.pelaksanaNama = pelakuInfo.currentPelaku;
+    if (pelakuInfo.matchedPelaku && pelakuInfo.matchedPelaku.nip) item.pelaksanaNip = pelakuInfo.matchedPelaku.nip;
   }
-
-  const optHtml = pelakuList.length
-    ? pelakuList.map(p => {
-      const isSel = p.nama === currentPelaku;
-      return `<option value="${p.nama}" data-nip="${p.nip || ''}" ${isSel ? 'selected' : ''}>${p.nama}</option>`;
-    }).join('')
-    : '<option value="" selected>Pilih pegawai dari SPT</option>';
 
   const tr = document.createElement('tr');
   tr.className = 'bbm-item-row';
   tr.innerHTML = `
     <td class="tc bbm-row-no bbm-td-no font-bold" data-label="No">${tbody.children.length + 1}</td>
+    <td class="bbm-td-kategori" data-label="Kategori">
+      <select class="form-control bbm-item-kategori font-bold" onchange="onBbmItemKategoriChange(this)">
+        <option value="dinas" ${rowKat === 'dinas' ? 'selected' : ''}>KDO (Dinas)</option>
+        <option value="pribadi" ${rowKat === 'pribadi' ? 'selected' : ''}>Pribadi</option>
+      </select>
+    </td>
     <td class="bbm-td-pelaku" data-label="Pelaku BBM (Pegawai)">
       <select class="form-control bbm-item-pelaksana font-bold" onchange="onBbmRowFieldChange()">
-        ${optHtml}
+        ${pelakuInfo.optHtml}
       </select>
     </td>
     <td class="bbm-td-kendaraan" data-label="Jenis Kendaraan">
@@ -1210,19 +1294,48 @@ function appendBbmItemRowHtml(item = {}, idx = 0) {
   tbody.appendChild(tr);
 }
 
+function onBbmItemKategoriChange(selectEl) {
+  const tr = selectEl?.closest('tr');
+  if (!tr) return;
+  const newKat = selectEl.value === 'pribadi' ? 'pribadi' : 'dinas';
+
+  const tdNopol = tr.querySelector('.bbm-td-nopol');
+  const prevPlat = tr.querySelector('.bbm-item-plat')?.value || '';
+  if (tdNopol) {
+    tdNopol.innerHTML = buildBbmPlatControlHtml(newKat, prevPlat);
+  }
+
+  const selPelaku = tr.querySelector('.bbm-item-pelaksana');
+  if (selPelaku) {
+    const prevPelaku = newKat === 'dinas' ? 'Kendaraan Dinas Operasional (KDO)' : selPelaku.value;
+    const pelakuInfo = buildBbmPelakuOptionsHtml(newKat, prevPelaku);
+    selPelaku.innerHTML = pelakuInfo.optHtml;
+  }
+
+  syncBbmTopKategoriFromRows();
+  recalcBbmTotal();
+  checkBbmDecemberRule();
+  updateBbmUraianOtomatis();
+}
+
 /**
- * Tambah Baris Struk BBM Baru (Mendukung Banyak Struk)
+ * Tambah Baris Struk BBM Baru (Mendukung Campuran KDO & Kendaraan Pribadi)
  */
-function addBbmItemRow() {
+function addBbmItemRow(preferredKat = null) {
   if (!validateBbmParentSpt(window.currentBbmRecord).valid) {
     alert('Belum ada SPT Induk Perjalanan Dinas (Non-DKI) yang aktif. Silakan isi atau pilih SPT terlebih dahulu di Input Perjalanan atau Riwayat Perjalanan.');
     return;
   }
-  const isPribadi = document.getElementById('bbm_kategoriKendaraan')?.value === 'pribadi';
-  const pelakuList = getAvailablePelakuList();
+  const topKat = document.getElementById('bbm_kategoriKendaraan')?.value || 'dinas';
+  const targetKat = (preferredKat === 'dinas' || preferredKat === 'pribadi')
+    ? preferredKat
+    : (topKat === 'pribadi' ? 'pribadi' : 'dinas');
+  const isPribadi = targetKat === 'pribadi';
+  const pelakuList = getAvailablePelakuList(targetKat);
   const defPelaku = pelakuList[0]?.nama || (isPribadi ? '' : 'Kendaraan Dinas Operasional (KDO)');
 
   appendBbmItemRowHtml({
+    kategoriKendaraan: targetKat,
     pelaksanaNama: defPelaku,
     kendaraan: 'Mobil',
     platNomor: isPribadi ? '' : 'B 2577 KRK',
@@ -1231,6 +1344,8 @@ function addBbmItemRow() {
     liter: '',
     jumlah: ''
   });
+  syncBbmTopKategoriFromRows();
+  checkBbmDecemberRule();
   recalcBbmTotal();
 }
 
@@ -1244,6 +1359,8 @@ function removeBbmItemRow(btn) {
       const tdNo = r.querySelector('.bbm-row-no');
       if (tdNo) tdNo.textContent = i + 1;
     });
+    syncBbmTopKategoriFromRows();
+    checkBbmDecemberRule();
     recalcBbmTotal();
   } else {
     alert('Minimal harus ada 1 baris pembelian BBM.');
@@ -1305,7 +1422,7 @@ function collectBbmFormData() {
 
   const items = [];
   let sum = 0;
-  document.querySelectorAll('#bbm_items_body tr').forEach((tr, i) => {
+  document.querySelectorAll('#bbm_items_body tr.bbm-item-row').forEach((tr, i) => {
     const rawJumlah = tr.querySelector('.bbm-item-jumlah')?.value.replace(/[^0-9]/g, '');
     const jumlah = parseInt(rawJumlah, 10) || 0;
     sum += jumlah;
@@ -1313,15 +1430,20 @@ function collectBbmFormData() {
     const pelaksanaNama = (tr.querySelector('.bbm-item-pelaksana')?.value || '').trim();
     const kendItem = normalizeBbmJenisKendaraan(tr.querySelector('.bbm-item-kendaraan')?.value);
     const platItem = tr.querySelector('.bbm-item-plat')?.value.trim() || '';
+    const rowKatSel = tr.querySelector('.bbm-item-kategori')?.value;
+    const rowKat = (rowKatSel === 'pribadi' || rowKatSel === 'dinas')
+      ? rowKatSel
+      : resolveBbmItemKategori({ platNomor: platItem, pelaksanaNama }, document.getElementById('bbm_kategoriKendaraan')?.value);
     const kendPlat = platItem ? `${kendItem} ${platItem}` : kendItem;
     const tgl = tr.querySelector('.bbm-item-tanggal')?.value || new Date().toISOString().slice(0, 10);
     const jenisBbm = tr.querySelector('.bbm-item-jenis')?.value || 'Pertamina Dex';
     const liter = parseFloat(tr.querySelector('.bbm-item-liter')?.value) || 0;
 
     let uraian = '';
-    const isKdo = pelaksanaNama.toLowerCase().includes('kdo') ||
-                  pelaksanaNama.toLowerCase().includes('operasional') ||
-                  (!pelaksanaNama && (platItem === 'B 2577 KRK' || platItem === 'B 2223 UKQ' || platItem === 'B 2602 UYZ'));
+    const isKdo = rowKat === 'dinas' ||
+                  isKdoPlatValue(platItem) ||
+                  pelaksanaNama.toLowerCase().includes('kdo') ||
+                  pelaksanaNama.toLowerCase().includes('operasional');
 
     if (isKdo) {
       uraian = `Pengisian Bahan Bakar Minyak (BBM) ${jenisBbm} Kendaraan Dinas Operasional (KDO) - ${kendPlat}`;
@@ -1331,6 +1453,7 @@ function collectBbmFormData() {
 
     items.push({
       id: i + 1,
+      kategoriKendaraan: rowKat,
       pelaksanaNama: pelaksanaNama,
       kendaraanPlat: kendPlat,
       kendaraan: kendItem,
@@ -1381,6 +1504,12 @@ function collectBbmFormData() {
     ? collectUniquePlatesFromRecord({ items, platNomor: firstItem.platNomor || '' })
     : [];
 
+  const hasKdoRows = items.some(it => it.kategoriKendaraan === 'dinas');
+  const hasPribadiRows = items.some(it => it.kategoriKendaraan === 'pribadi');
+  const resolvedTopKategori = (hasKdoRows && hasPribadiRows)
+    ? 'campuran'
+    : (hasPribadiRows ? 'pribadi' : (document.getElementById('bbm_kategoriKendaraan')?.value || 'dinas'));
+
   const rawRecord = {
     id: prevRec.id || ('bbm_' + Date.now()),
     cloudId: prevRec.cloudId || null,
@@ -1388,7 +1517,7 @@ function collectBbmFormData() {
     tripId: linkedTrip?.id || prevRec.tripId || null,
     tripCloudId: linkedTrip?.cloudId || prevRec.tripCloudId || null,
     isCloud: Boolean(prevRec.isCloud || prevRec.cloudId || prevRec.fallbackTripCloudId),
-    kategoriKendaraan: document.getElementById('bbm_kategoriKendaraan')?.value || 'dinas',
+    kategoriKendaraan: resolvedTopKategori,
     tanggalMasuk: '',
     tanggalBukti: receipt.tanggalBukti,
     bulanPengerjaan: receipt.bulanPengerjaan,
@@ -1816,6 +1945,9 @@ function getBbmBuktiPelaksanaNames(item) {
       if (!n && it.uraian) {
         const m = it.uraian.match(/an\.\s+([^,\-]+(?:,\s*[A-Za-z.]+)?)/i);
         if (m) n = m[1].trim();
+      }
+      if (!n && (it.kategoriKendaraan === 'dinas' || isKdoPlatValue(it.platNomor))) {
+        n = 'Kendaraan Dinas Operasional (KDO)';
       }
 
       if (n && !seen.has(n.toLowerCase())) {

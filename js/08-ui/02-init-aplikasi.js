@@ -21,6 +21,21 @@ function bootPerdinKu() {
         sel.appendChild(opt);
       });
     });
+    // Populate datalist kota tujuan dari master kota SBM
+    const kotaDatalist = document.getElementById('listKotaTujuan');
+    if (kotaDatalist && typeof daftarKotaSbm !== 'undefined' && Array.isArray(daftarKotaSbm)) {
+      const existingVals = new Set([...kotaDatalist.querySelectorAll('option')].map(o => o.value.toLowerCase()));
+      daftarKotaSbm.forEach(c => {
+        const provLabel = typeof formatProvinsi === 'function' ? formatProvinsi(c.provName) : c.provName;
+        const val = `${c.nama}, ${provLabel}`;
+        if (existingVals.has(val.toLowerCase())) return;
+        existingVals.add(val.toLowerCase());
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = c.catatan ? `${c.nama} (${c.catatan})` : `${c.nama} — ${provLabel}`;
+        kotaDatalist.appendChild(opt);
+      });
+    }
     if (typeof renderEmployeeList === 'function') renderEmployeeList();
     const datePill = document.getElementById('datePill');
     if (datePill) {
