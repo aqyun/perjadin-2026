@@ -189,5 +189,108 @@ function closeSidebar() {
   if (btn) btn.setAttribute('aria-expanded', 'false');
 }
 
+const ALAT_ANGKUT_LABELS = {
+  darat: 'Transportasi Darat',
+  laut: 'Transportasi Laut',
+  udara: 'Transportasi Udara'
+};
+
+function getAutoAlatAngkutLabel(empId) {
+  const numId = empId !== undefined && empId !== null && empId !== '' ? Number(empId) : null;
+  if (document.getElementById('cbTiket')?.checked) return ALAT_ANGKUT_LABELS.udara;
+
+  if (numId !== null && !isNaN(numId) && typeof getEmployeeCostConfig === 'function') {
+    const cfg = getEmployeeCostConfig(numId);
+    const hasEmpFlight = (cfg?.tickets || []).some(t => t && Number(t.amount) > 0 && /pesawat|udara|flight/i.test(t.name || ''));
+    if (hasEmpFlight) return ALAT_ANGKUT_LABELS.udara;
+  }
+
+  const customList = typeof getCustomCosts === 'function' ? getCustomCosts() : [];
+  const hasCustomFlight = customList.some(c => {
+    const isFlightName = /pesawat|udara/i.test(c.name || '') || (c.kind === 'tiket' && /pesawat/i.test(c.name || ''));
+    if (!isFlightName) return false;
+    if (numId !== null && !isNaN(numId) && c.amounts) {
+      return Number(c.amounts[numId]) > 0;
+    }
+    return true;
+  });
+  return hasCustomFlight ? ALAT_ANGKUT_LABELS.udara : ALAT_ANGKUT_LABELS.darat;
+}
+
+function parseAlatAngkutModeKey(rawVal) {
+  const txt = String(rawVal || '').toLowerCase();
+  if (/\budara\b|\bpesawat\b/.test(txt)) return 'udara';
+  if (/\blaut\b|\bkapal\b/.test(txt)) return 'laut';
+  if (/\bdarat\b/.test(txt)) return 'darat';
+  return '';
+}
+
+function normalizeAlatAngkutText(rawVal) {
+  const raw = String(rawVal || '').trim();
+  if (!raw || raw.toLowerCase() === 'auto') return '';
+  const modeKey = parseAlatAngkutModeKey(raw);
+  if (modeKey && ALAT_ANGKUT_LABELS[modeKey]) return ALAT_ANGKUT_LABELS[modeKey];
+  return raw;
+}
+
+function getGlobalAlatAngkutEffective(empId) {
+  const raw = (document.getElementById('alatAngkut')?.value || '').trim();
+  const normalized = normalizeAlatAngkutText(raw);
+  return normalized || getAutoAlatAngkutLabel(empId);
+}
+
+function getSppdAlatAngkutText(empId) {
+  const numId = empId !== undefined && empId !== null && empId !== '' ? Number(empId) : null;
+  if (numId !== null && !isNaN(numId) && typeof empTripAlatAngkut !== 'undefined' && empTripAlatAngkut.has(numId)) {
+    const empRaw = empTripAlatAngkut.get(numId);
+    const empNorm = normalizeAlatAngkutText(empRaw);
+    if (empNorm) return empNorm;
+  }
+  return getGlobalAlatAngkutEffective(numId);
+}
+
+function syncAlatAngkutUI() {
+  const hiddenEl = document.getElementById('alatAngkut');
+  const barEl = document.getElementById('alatAngkutBar');
+  if (!hiddenEl || !barEl) return;
+
+  const raw = (hiddenEl.value || '').trim();
+  const normalized = normalizeAlatAngkutText(raw);
+  if (raw && normalized && raw !== normalized) {
+    hiddenEl.value = normalized;
+  }
+  const activeKey = normalized ? (parseAlatAngkutModeKey(normalized) || 'darat') : 'auto';
+
+  barEl.querySelectorAll('.alat-angkut-pill').forEach(btn => {
+    btn.classList.toggle('is-active', btn.dataset.angkut === activeKey);
+  });
+
+  const previewEl = document.getElementById('alatAngkutPreview');
+  if (previewEl) {
+    previewEl.textContent = `Default ST: ${getGlobalAlatAngkutEffective()} (bisa diatur per pegawai di bawah)`;
+  }
+}
+
+function applyAlatAngkutChange() {
+  syncAlatAngkutUI();
+  if (typeof renderTripDates === 'function') renderTripDates();
+  if (typeof markPerjadinUnsaved === 'function') markPerjadinUnsaved(true);
+  if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
+  if (document.getElementById('tab-sppd-perorangan')?.classList.contains('active') && typeof renderSPPDPerorangan === 'function') {
+    renderSPPDPerorangan();
+  }
+}
+
+function selectAlatAngkutPreset(preset) {
+  const hiddenEl = document.getElementById('alatAngkut');
+  if (!hiddenEl) return;
+  if (preset === 'auto') {
+    hiddenEl.value = '';
+  } else if (ALAT_ANGKUT_LABELS[preset]) {
+    hiddenEl.value = ALAT_ANGKUT_LABELS[preset];
+  }
+  applyAlatAngkutChange();
+}
+
 syncSidebarDocGroupsVisibility();
 

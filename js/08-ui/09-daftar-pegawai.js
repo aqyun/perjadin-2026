@@ -74,6 +74,13 @@ function getGlobalTujuanPreviewText() {
   return (txt && txt !== '-') ? txt : 'belum diisi';
 }
 
+function getEmpInitials(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return 'PG';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
 function renderTripDates() {
   const block = document.getElementById('tripDatesBlock');
   const list = document.getElementById('tripDatesList');
@@ -84,56 +91,92 @@ function renderTripDates() {
   const g2 = document.getElementById('tglKembali').value;
   const globalText = g1 && g2 ? `${formatTgl(g1)} – ${formatTgl(g2)}` : 'belum diisi';
   const globalTujuanText = getGlobalTujuanPreviewText();
+  const safeEsc = s => (typeof escHtml === 'function' ? escHtml(s) : String(s || ''));
 
   list.innerHTML = [...selectedEmpIds].map(id => {
     const e = employees.find(x => x.id === id);
     if (!e) return '';
     const name = e.nama.split(',')[0];
+    const initials = getEmpInitials(name);
     const empDaysObj = typeof getEmpDays === 'function' ? getEmpDays(id) : { days: 1 };
     const empTotalDays = Math.max(1, empDaysObj.days || (typeof getDays === 'function' ? getDays().days : 1) || 1);
 
-    // 1. Bagian Tanggal
     const segs = empTripSegments.get(id) || [];
+    const customLegs = (typeof empTripDestinations !== 'undefined') ? (empTripDestinations.get(id) || []) : [];
+    const empAngkutRaw = (typeof empTripAlatAngkut !== 'undefined') ? (empTripAlatAngkut.get(id) || '') : '';
+    const hasCustomDates = segs.length > 0;
+    const hasCustomDest = customLegs.length > 0;
+    const hasCustomAngkut = !!empAngkutRaw;
+    const isAnyCustom = hasCustomDates || hasCustomDest || hasCustomAngkut;
+
+    let statusBadgeText = 'Ikut global';
+    let statusBadgeClass = 'is-global';
+    const customParts = [];
+    if (hasCustomDates) customParts.push('jadwal');
+    if (hasCustomDest) customParts.push(customLegs.length > 1 ? `${customLegs.length} kota` : 'tujuan');
+    if (hasCustomAngkut) customParts.push('alat angkut');
+    if (customParts.length) {
+      const cap = customParts[0][0].toUpperCase() + customParts[0].slice(1);
+      statusBadgeText = customParts.length === 1
+        ? `${cap} khusus`
+        : `${cap}${customParts.length > 2 ? ', ' + customParts[1] : ''} & ${customParts[customParts.length - 1]} khusus`;
+      statusBadgeClass = 'is-custom';
+    }
+
+    // 1. Bagian Tanggal
     let dateSectionHtml = '';
     if (!segs.length) {
       dateSectionHtml = `
         <div class="trip-subrow">
           <span class="trip-sub-label">Tanggal</span>
-          <div class="trip-follow">Ikut tanggal global (${globalText})</div>
-          <div class="trip-actions">
-            <button type="button" class="trip-btn" onclick="setEmpDates(${id})">Atur tanggal</button>
+          <div class="trip-follow-bar">
+            <span class="trip-follow-chip">
+              <span class="trip-follow-dot" aria-hidden="true"></span>
+              <span>Ikut global</span>
+              <strong>${safeEsc(globalText)}</strong>
+            </span>
+            <div class="trip-actions">
+              <button type="button" class="trip-btn trip-btn-soft" onclick="setEmpDates(${id})">+ Atur tanggal</button>
+            </div>
           </div>
         </div>`;
     } else {
       const segHtml = segs.map((s, i) => `
         <span class="trip-seg">
-          <input type="date" value="${s.start}" onchange="updateEmpSegment(${id},${i},'start',this.value)">
+          <input type="date" value="${s.start}" onchange="updateEmpSegment(${id},${i},'start',this.value)" aria-label="Tanggal berangkat ${name} rentang ${i + 1}">
           <span class="trip-sep">s.d.</span>
-          <input type="date" value="${s.end}" onchange="updateEmpSegment(${id},${i},'end',this.value)">
-          <button type="button" class="trip-seg-rm" title="Hapus tanggal" onclick="removeEmpSegment(${id},${i})">×</button>
+          <input type="date" value="${s.end}" onchange="updateEmpSegment(${id},${i},'end',this.value)" aria-label="Tanggal kembali ${name} rentang ${i + 1}">
+          <button type="button" class="trip-seg-rm" title="Hapus rentang tanggal" onclick="removeEmpSegment(${id},${i})">×</button>
         </span>`).join('');
       dateSectionHtml = `
         <div class="trip-subrow">
           <span class="trip-sub-label">Tanggal</span>
-          <div class="trip-segs">${segHtml}</div>
-          <div class="trip-actions">
-            <button type="button" class="trip-btn" onclick="addEmpSegment(${id})">+ Tanggal</button>
-            <button type="button" class="trip-btn trip-btn-reset" onclick="resetEmpDates(${id})">Ikut global</button>
+          <div class="trip-sub-content trip-sub-content--inline">
+            <div class="trip-segs">${segHtml}</div>
+            <div class="trip-actions">
+              <button type="button" class="trip-btn trip-btn-soft" onclick="addEmpSegment(${id})">+ Tanggal</button>
+              <button type="button" class="trip-btn trip-btn-reset" onclick="resetEmpDates(${id})">Ikut global</button>
+            </div>
           </div>
         </div>`;
     }
 
     // 2. Bagian Kota & Provinsi Tujuan
-    const customLegs = (typeof empTripDestinations !== 'undefined') ? (empTripDestinations.get(id) || []) : [];
     let destSectionHtml = '';
     if (!customLegs.length) {
       destSectionHtml = `
         <div class="trip-subrow">
           <span class="trip-sub-label">Tujuan</span>
-          <div class="trip-follow">Ikut tujuan global (${typeof escHtml === 'function' ? escHtml(globalTujuanText) : globalTujuanText})</div>
-          <div class="trip-actions">
-            <button type="button" class="trip-btn" onclick="setEmpDestination(${id}, 1)">1 Kota</button>
-            <button type="button" class="trip-btn" onclick="setEmpDestination(${id}, 2)">Multi Kota (2+)</button>
+          <div class="trip-follow-bar">
+            <span class="trip-follow-chip">
+              <span class="trip-follow-dot" aria-hidden="true"></span>
+              <span>Ikut global</span>
+              <strong>${safeEsc(globalTujuanText)}</strong>
+            </span>
+            <div class="trip-actions">
+              <button type="button" class="trip-btn trip-btn-soft" onclick="setEmpDestination(${id}, 1)">1 Kota</button>
+              <button type="button" class="trip-btn trip-btn-accent" onclick="setEmpDestination(${id}, 2)">Multi Kota (2+)</button>
+            </div>
           </div>
         </div>`;
     } else {
@@ -141,12 +184,12 @@ function renderTripDates() {
       const sumDays = customLegs.reduce((sum, l) => sum + (parseInt(l.days, 10) || 0), 0);
       const isDaysValid = !isMultiLeg || empTotalDays <= 1 || sumDays === empTotalDays;
       const legsHtml = customLegs.map((leg, i) => `
-        <div class="trip-dest-leg" data-emp-id="${id}" data-leg-idx="${i}">
+        <div class="trip-dest-leg ${isMultiLeg ? 'is-multi' : 'is-single'}" data-emp-id="${id}" data-leg-idx="${i}">
           ${isMultiLeg ? `<span class="trip-dest-tag">Kota ${i + 1}</span>` : ''}
-          <select class="trip-dest-prov" onchange="updateEmpDestLeg(${id},${i},'provId',this.value,true)" aria-label="Provinsi tujuan ${i + 1} untuk ${name}">
+          <select class="trip-dest-prov" onchange="updateEmpDestLeg(${id},${i},'provId',this.value,true)" aria-label="Provinsi tujuan ${i + 1} untuk ${safeEsc(name)}">
             ${buildProvOptionsHtml(leg.provId)}
           </select>
-          <input type="text" class="trip-dest-kota" placeholder="Kota/Kabupaten tujuan..." value="${typeof escHtml === 'function' ? escHtml(leg.kota || '') : (leg.kota || '')}" list="listKotaTujuan" oninput="updateEmpDestLeg(${id},${i},'kota',this.value,false)" onchange="updateEmpDestLeg(${id},${i},'kota',this.value,true)" aria-label="Kota tujuan ${i + 1} untuk ${name}">
+          <input type="text" class="trip-dest-kota" placeholder="Kota/Kabupaten tujuan..." value="${safeEsc(leg.kota || '')}" list="listKotaTujuan" oninput="updateEmpDestLeg(${id},${i},'kota',this.value,false)" onchange="updateEmpDestLeg(${id},${i},'kota',this.value,true)" aria-label="Kota tujuan ${i + 1} untuk ${safeEsc(name)}">
           ${isMultiLeg ? `
             <label class="trip-dest-days-wrap" title="Jumlah hari di tujuan ini">
               <input type="number" class="trip-dest-days" min="1" step="1" value="${leg.days || 1}" oninput="updateEmpDestLegDays(${id},${i},this.value)">
@@ -160,28 +203,68 @@ function renderTripDates() {
         ? `<div class="trip-dest-days-note ${isDaysValid ? 'is-ok' : 'is-warn'}" id="tripDestDaysNote_${id}">${isDaysValid ? `✓ Total ${sumDays}/${empTotalDays} hari sesuai` : `⚠️ Total ${sumDays} hari (durasi pegawai ${empTotalDays} hari)`}</div>`
         : '';
 
-      destSectionHtml = `
-        <div class="trip-subrow">
-          <span class="trip-sub-label">Tujuan</span>
-          <div class="trip-dest-list">
-            ${legsHtml}
-            ${daysNoteHtml}
-          </div>
-          <div class="trip-actions">
-            <button type="button" class="trip-btn" onclick="addEmpDestLeg(${id})">+ Tambah Kota</button>
-            <button type="button" class="trip-btn trip-btn-reset" onclick="resetEmpDestination(${id})">Ikut global</button>
-          </div>
-        </div>`;
+      if (isMultiLeg) {
+        destSectionHtml = `
+          <div class="trip-subrow">
+            <span class="trip-sub-label">Tujuan</span>
+            <div class="trip-sub-content trip-sub-content--stack">
+              <div class="trip-dest-list">
+                ${legsHtml}
+              </div>
+              <div class="trip-dest-footer">
+                ${daysNoteHtml}
+                <div class="trip-actions">
+                  <button type="button" class="trip-btn trip-btn-soft" onclick="addEmpDestLeg(${id})">+ Tambah Kota</button>
+                  <button type="button" class="trip-btn trip-btn-reset" onclick="resetEmpDestination(${id})">Ikut global</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      } else {
+        destSectionHtml = `
+          <div class="trip-subrow">
+            <span class="trip-sub-label">Tujuan</span>
+            <div class="trip-sub-content trip-sub-content--inline">
+              <div class="trip-dest-list">
+                ${legsHtml}
+              </div>
+              <div class="trip-actions">
+                <button type="button" class="trip-btn trip-btn-soft" onclick="addEmpDestLeg(${id})">+ Tambah Kota</button>
+                <button type="button" class="trip-btn trip-btn-reset" onclick="resetEmpDestination(${id})">Ikut global</button>
+              </div>
+            </div>
+          </div>`;
+      }
     }
 
-    return `<div class="trip-row" data-emp-row="${id}">
+    const empAngkutKey = typeof parseAlatAngkutModeKey === 'function' ? parseAlatAngkutModeKey(empAngkutRaw) : '';
+    const globalAngkutLabel = typeof getGlobalAlatAngkutEffective === 'function' ? getGlobalAlatAngkutEffective(id) : 'Transportasi Darat';
+    const angkutSectionHtml = `
+      <div class="trip-subrow">
+        <span class="trip-sub-label">Angkutan</span>
+        <div class="trip-angkut-bar">
+          <div class="trip-angkut-seg" role="group" aria-label="Pilih alat angkut untuk ${safeEsc(name)}">
+            <button type="button" class="trip-angkut-pill ${!empAngkutKey ? 'is-active' : ''}" onclick="setEmpAlatAngkut(${id}, '')">Ikut global (${safeEsc(globalAngkutLabel)})</button>
+            <button type="button" class="trip-angkut-pill ${empAngkutKey === 'darat' ? 'is-active' : ''}" onclick="setEmpAlatAngkut(${id}, 'darat')">Transportasi Darat</button>
+            <button type="button" class="trip-angkut-pill ${empAngkutKey === 'laut' ? 'is-active' : ''}" onclick="setEmpAlatAngkut(${id}, 'laut')">Transportasi Laut</button>
+            <button type="button" class="trip-angkut-pill ${empAngkutKey === 'udara' ? 'is-active' : ''}" onclick="setEmpAlatAngkut(${id}, 'udara')">Transportasi Udara</button>
+          </div>
+        </div>
+      </div>`;
+
+    return `<div class="trip-row ${isAnyCustom ? 'is-custom' : 'is-global'}" data-emp-row="${id}">
       <div class="trip-row-head">
-        <div class="trip-name" title="${e.nama}">${name}</div>
+        <div class="trip-row-person">
+          <span class="trip-emp-avatar" aria-hidden="true">${safeEsc(initials)}</span>
+          <span class="trip-name" title="${safeEsc(e.nama)}">${safeEsc(name)}</span>
+          <span class="trip-status-badge ${statusBadgeClass}">${statusBadgeText}</span>
+        </div>
         <span class="trip-days-pill">${empTotalDays} hari</span>
       </div>
       <div class="trip-row-body">
         ${dateSectionHtml}
         ${destSectionHtml}
+        ${angkutSectionHtml}
       </div>
     </div>`;
   }).join('');
@@ -393,10 +476,32 @@ function resetEmpDates(id) {
   if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
 }
 
+function setEmpAlatAngkut(id, modeKey) {
+  if (typeof empTripAlatAngkut === 'undefined') return;
+  const numId = Number(id);
+  const labels = {
+    darat: 'Transportasi Darat',
+    laut: 'Transportasi Laut',
+    udara: 'Transportasi Udara'
+  };
+  if (!modeKey || !labels[modeKey]) {
+    empTripAlatAngkut.delete(numId);
+  } else {
+    empTripAlatAngkut.set(numId, labels[modeKey]);
+  }
+  renderTripDates();
+  if (document.getElementById('tab-sppd-perorangan')?.classList.contains('active') && typeof renderSPPDPerorangan === 'function') {
+    renderSPPDPerorangan();
+  }
+  if (typeof markPerjadinUnsaved === 'function') markPerjadinUnsaved(true);
+  if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
+}
+
 function clearAll() {
   selectedEmpIds.clear();
   empTripSegments.clear();
   if (typeof empTripDestinations !== 'undefined') empTripDestinations.clear();
+  if (typeof empTripAlatAngkut !== 'undefined') empTripAlatAngkut.clear();
   renderEmployeeList();
   renderSelectedTags();
   renderTripDates();

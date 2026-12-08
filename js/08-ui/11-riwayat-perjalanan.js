@@ -446,8 +446,8 @@ function saveCurrentTripToHistory(isManual = false, customCsvData = null) {
       }
       const uniqueProvs = [...new Set(provList.filter(Boolean))];
       provTeks = uniqueProvs.length <= 2
-        ? uniqueProvs.join(' & ')
-        : `${uniqueProvs.slice(0, -1).join(', ')} & ${uniqueProvs[uniqueProvs.length - 1]}`;
+        ? uniqueProvs.join(' dan ')
+        : `${uniqueProvs.slice(0, -1).join(', ')} dan ${uniqueProvs[uniqueProvs.length - 1]}`;
     } else {
       provTeks = (typeof getProvinsiDisplayName === 'function') ? getProvinsiDisplayName(prov) : prov;
     }
@@ -1059,6 +1059,14 @@ function renderDashboardModule(passedList = null) {
   if (elPillBBM) elPillBBM.textContent = `BBM: ${countBBM} Berkas`;
   const elPillKKP = document.getElementById('dashPillKKP');
   if (elPillKKP) elPillKKP.textContent = `KKP: ${countKKP} Non-Tunai`;
+
+  // Update Widget Dribbble Overview (Obsidian Hero Balance, Dark Holdings Breakdown, Donut Ring)
+  if (typeof updateDribbbleDashboardWidgets === 'function') {
+    updateDribbbleDashboardWidgets({
+      list, totalAll, totalDiproses, totalDicairkan, pct,
+      sumNominalDicairkan, countLS, countBBM, countKKP
+    });
+  }
 
   // Render recent 5 entries on dashboard (termasuk Berkas BBM & Perdin)
   const recentContainer = document.getElementById('dashboardRecentList');

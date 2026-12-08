@@ -18,26 +18,29 @@
           </div>
         </div>
 
-        <div class="card-body">
+        <div class="card-body history-page-body">
           <div id="historyRoleNotice" class="history-role-banner banner-guest" style="display:none;"></div>
-          
-          <div class="history-filter-pill-row">
-            <button type="button" class="btn-filter-pill active" id="btnFilterAll" data-filter="all" onclick="setTripStatusFilter('all')">Semua Berkas (<span id="filterCountAll">0</span>)</button>
-            <button type="button" class="btn-filter-pill filter-pill-ls" id="btnFilterLs" data-filter="ls" onclick="setTripStatusFilter('ls')">Berkas LS (<span id="filterCountLs">0</span>)</button>
-            <button type="button" class="btn-filter-pill filter-pill-kkp" id="btnFilterKkp" data-filter="kkp" onclick="setTripStatusFilter('kkp')">Berkas KKP (<span id="filterCountKkp">0</span>)</button>
-            <button type="button" class="btn-filter-pill filter-pill-bbm" id="btnFilterBbm" data-filter="bbm" onclick="setTripStatusFilter('bbm')">Berkas BBM (<span id="filterCountBbm">0</span>)</button>
-            <button type="button" class="btn-filter-pill filter-pill-diproses" id="btnFilterDiproses" data-filter="diproses" onclick="setTripStatusFilter('diproses')">Sedang Diproses (<span id="filterCountDiproses">0</span>)</button>
-            <button type="button" class="btn-filter-pill filter-pill-dicairkan" id="btnFilterDicairkan" data-filter="dicairkan" onclick="setTripStatusFilter('dicairkan')">Selesai / Dicairkan (<span id="filterCountDicairkan">0</span>)</button>
-          </div>
 
-          <div class="history-toolbar">
-            <div class="history-search-wrap">
-              <svg class="ico search-ico"><use href="#i-search"></use></svg>
-              <input type="text" id="historySearchInput" placeholder="Cari nomor ST, nama pegawai, agenda, atau tujuan..." oninput="filterTripHistory()">
-              <button type="button" class="history-search-clear" onclick="clearHistorySearch()" title="Bersihkan pencarian">×</button>
+          <div class="history-console-bar">
+            <div class="history-filter-pill-row">
+              <button type="button" class="btn-filter-pill active" id="btnFilterAll" data-filter="all" onclick="setTripStatusFilter('all')">Semua Berkas (<span id="filterCountAll">0</span>)</button>
+              <button type="button" class="btn-filter-pill filter-pill-ls" id="btnFilterLs" data-filter="ls" onclick="setTripStatusFilter('ls')">Berkas LS (<span id="filterCountLs">0</span>)</button>
+              <button type="button" class="btn-filter-pill filter-pill-kkp" id="btnFilterKkp" data-filter="kkp" onclick="setTripStatusFilter('kkp')">Berkas KKP (<span id="filterCountKkp">0</span>)</button>
+              <button type="button" class="btn-filter-pill filter-pill-bbm" id="btnFilterBbm" data-filter="bbm" onclick="setTripStatusFilter('bbm')">Berkas BBM (<span id="filterCountBbm">0</span>)</button>
+              <span class="history-filter-sep" aria-hidden="true"></span>
+              <button type="button" class="btn-filter-pill filter-pill-diproses" id="btnFilterDiproses" data-filter="diproses" onclick="setTripStatusFilter('diproses')">Sedang Diproses (<span id="filterCountDiproses">0</span>)</button>
+              <button type="button" class="btn-filter-pill filter-pill-dicairkan" id="btnFilterDicairkan" data-filter="dicairkan" onclick="setTripStatusFilter('dicairkan')">Selesai / Dicairkan (<span id="filterCountDicairkan">0</span>)</button>
             </div>
-            <div class="history-stats">
-              <span id="historyCountBadge" class="badge">0 Riwayat Tersimpan</span>
+
+            <div class="history-toolbar">
+              <div class="history-search-wrap">
+                <svg class="ico search-ico"><use href="#i-search"></use></svg>
+                <input type="text" id="historySearchInput" placeholder="Cari nomor ST, nama pegawai, agenda, atau tujuan..." oninput="filterTripHistory()">
+                <button type="button" class="history-search-clear" onclick="clearHistorySearch()" title="Bersihkan pencarian">×</button>
+              </div>
+              <div class="history-stats">
+                <span id="historyCountBadge" class="badge">0 Riwayat Tersimpan</span>
+              </div>
             </div>
           </div>
 

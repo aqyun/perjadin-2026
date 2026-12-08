@@ -58,6 +58,7 @@ function bootPerdinKu() {
     if (typeof initDashboardExecutive === 'function') initDashboardExecutive();
     if (typeof renderTripHistory === 'function') renderTripHistory();
     if (typeof updateKKPBadgesAndNav === 'function') updateKKPBadgesAndNav();
+    if (typeof syncAlatAngkutUI === 'function') syncAlatAngkutUI();
     if (typeof updateAllSpdSuffixLabels === 'function') updateAllSpdSuffixLabels();
     if (typeof syncJenisPerjalananFromMak === 'function') syncJenisPerjalananFromMak();
     if (typeof updateStSuffixOptions === 'function') updateStSuffixOptions();

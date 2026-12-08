@@ -454,8 +454,8 @@ function formatMultiDestLegsDisplay(legs = []) {
       return idx > 0 ? c.slice(0, idx).trim() : c;
     });
     const joined = cityNames.length === 2
-      ? `${cityNames[0]} & ${cityNames[1]}`
-      : `${cityNames.slice(0, -1).join(', ')} & ${cityNames[cityNames.length - 1]}`;
+      ? `${cityNames[0]} dan ${cityNames[1]}`
+      : `${cityNames.slice(0, -1).join(', ')} dan ${cityNames[cityNames.length - 1]}`;
     return `${joined}, ${prov}`;
   }
 
@@ -467,8 +467,8 @@ function formatMultiDestLegsDisplay(legs = []) {
   });
   if (!displays.length) return '-';
   if (displays.length === 1) return displays[0];
-  if (displays.length === 2) return `${displays[0]} & ${displays[1]}`;
-  return `${displays.slice(0, -1).join(', ')} & ${displays[displays.length - 1]}`;
+  if (displays.length === 2) return `${displays[0]} dan ${displays[1]}`;
+  return `${displays.slice(0, -1).join(', ')} dan ${displays[displays.length - 1]}`;
 }
 
 function getTujuanDisplay(kotaTeks) {
@@ -487,8 +487,8 @@ function getTujuanDisplay(kotaTeks) {
       }
     });
     const provText = uniqueProvs.length <= 2
-      ? uniqueProvs.join(' & ')
-      : `${uniqueProvs.slice(0, -1).join(', ')} & ${uniqueProvs[uniqueProvs.length - 1]}`;
+      ? uniqueProvs.join(' dan ')
+      : `${uniqueProvs.slice(0, -1).join(', ')} dan ${uniqueProvs[uniqueProvs.length - 1]}`;
     if (text) return `${text} (${provText})`;
     return provText || '-';
   }
@@ -671,8 +671,8 @@ function getTripSummaryProvDisplay() {
           if (p && !provs.includes(p)) provs.push(p);
         }
       });
-      if (provs.length <= 2) return provs.join(' & ');
-      return `${provs.slice(0, -1).join(', ')} & ${provs[provs.length - 1]}`;
+      if (provs.length <= 2) return provs.join(' dan ');
+      return `${provs.slice(0, -1).join(', ')} dan ${provs[provs.length - 1]}`;
     }
     const prov = typeof document !== 'undefined' ? (document.getElementById('provinsiTujuan')?.value || '').trim() : '';
     return typeof getProvinsiDisplayName === 'function' ? getProvinsiDisplayName(prov) : prov;
@@ -1651,8 +1651,8 @@ function updateSBMPreview() {
         uhParts.push(`${rp(uhRate)} (${getProvShortName(l.sbm.provinsi)})`);
       });
       elUH.textContent = uhParts.length <= 2
-        ? uhParts.join(' & ')
-        : `${uhParts.slice(0, -1).join(', ')} & ${uhParts[uhParts.length - 1]}`;
+        ? uhParts.join(' dan ')
+        : `${uhParts.slice(0, -1).join(', ')} dan ${uhParts[uhParts.length - 1]}`;
     } else if (isKepSeribu) {
       elUH.textContent = rp(210000);
     } else {

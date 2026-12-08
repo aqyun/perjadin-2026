@@ -359,10 +359,16 @@ function buildRincianHtml(emp) {
     rincianRows += `<tr class="rincian-ket-row" data-merge-ket-up="true"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">Biaya Representatif<br><span style="padding-left:12px">${days} hari &nbsp; X &nbsp; ${rp(b.representatifRate)}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(b.representatif)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${representatifKet}</td></tr>`;
   }
   if (cbHotel && b.hotel > 0) {
-    if (b.hotelDetails.length) {
-      b.hotelDetails.forEach(item => {
-        rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">Penginapan/Hotel<br><span style="padding-left:12px">${item.nights} malam &nbsp; X &nbsp; ${rp(item.price)}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(item.total)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${escHtml(item.name)}</td></tr>`;
-      });
+    if (b.hotelDetails.length > 1) {
+      const totalHotelRows = b.hotelDetails.length;
+      rincianRows += b.hotelDetails.map((item, idx) => {
+        const isFirst = idx === 0;
+        const isLast = idx === totalHotelRows - 1;
+        return `<tr class="rincian-item-${isFirst ? 'main has-sub' : 'sub'}${isLast ? ' rincian-item-last' : ''}">${isFirst ? `<td class="tc rincian-no-cell" rowspan="${totalHotelRows}">${no++}</td>` : ''}<td class="live-editable" contenteditable="true">Penginapan/Hotel<br><span style="padding-left:12px">${item.nights} malam &nbsp; X &nbsp; ${rp(item.price)}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">${rp(item.total)}</td><td class="live-editable" contenteditable="true" style="vertical-align:bottom;">${escHtml(item.name)}</td></tr>`;
+      }).join('');
+    } else if (b.hotelDetails.length === 1) {
+      const item = b.hotelDetails[0];
+      rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">Penginapan/Hotel<br><span style="padding-left:12px">${item.nights} malam &nbsp; X &nbsp; ${rp(item.price)}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(item.total)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${escHtml(item.name)}</td></tr>`;
     } else {
       rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">Penginapan/Hotel<br><span style="padding-left:12px">${nights} malam &nbsp; X &nbsp; ${rp(getHotelRate(sbm,emp.gol))}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(b.hotel)}</td><td class="rincian-ket-cell live-editable" contenteditable="true"></td></tr>`;
     }

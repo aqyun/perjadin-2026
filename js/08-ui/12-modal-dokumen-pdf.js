@@ -178,37 +178,34 @@ function openTripPdfModal(tripId, e) {
               </div>
             </div>
 
-            <div class="trip-pdf-doc-pills">
-              <span class="doc-pill">✓ Kuitansi Perorangan</span>
-              <span class="doc-pill">✓ Rincian Biaya Riil</span>
-              <span class="doc-pill">✓ SPPD Perorangan</span>
-              ${hasDpr ? '<span class="doc-pill">✓ DPR Perorangan</span>' : ''}
-            </div>
-
             <div class="trip-pdf-emp-actions">
               <div class="trip-pdf-quick-links">
                 <button type="button" class="btn-mini-doc" onclick="downloadSingleDocFromModal(${emp.id}, 'kuitansi')" title="Unduh file Kuitansi saja">
-                  <span>🧾 Kuitansi</span>
+                  <svg class="ico"><use href="#i-save"></use></svg>
+                  <span>Kuitansi</span>
                 </button>
                 <button type="button" class="btn-mini-doc" onclick="downloadSingleDocFromModal(${emp.id}, 'rincian')" title="Unduh file Rincian Biaya saja">
-                  <span>📋 Rincian</span>
+                  <svg class="ico"><use href="#i-save"></use></svg>
+                  <span>Rincian</span>
                 </button>
                 <button type="button" class="btn-mini-doc" onclick="downloadSingleDocFromModal(${emp.id}, 'sppd')" title="Unduh file SPPD saja">
-                  <span>📑 SPPD</span>
+                  <svg class="ico"><use href="#i-save"></use></svg>
+                  <span>SPPD</span>
                 </button>
                 ${hasDpr ? `
                 <button type="button" class="btn-mini-doc" onclick="downloadSingleDocFromModal(${emp.id}, 'dpr')" title="Unduh file DPR saja">
-                  <span>📝 DPR</span>
+                  <svg class="ico"><use href="#i-save"></use></svg>
+                  <span>DPR</span>
                 </button>` : ''}
               </div>
 
-              <div style="display:flex; gap:8px;">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="previewCompleteEmpPdfFromModal(${emp.id}, this)" title="Lihat dan cetak dokumen lengkap pegawai ini">
-                  <svg class="ico"><use href="#i-receipt"></use></svg>
+              <div class="trip-pdf-emp-cta">
+                <button type="button" class="btn btn-secondary btn-sm trip-pdf-btn-preview" onclick="previewCompleteEmpPdfFromModal(${emp.id}, this)" title="Lihat dan cetak dokumen lengkap pegawai ini">
+                  <svg class="ico"><use href="#i-print"></use></svg>
                   <span>Pratinjau / Cetak</span>
                 </button>
                 <button type="button" class="btn btn-primary btn-sm trip-pdf-btn-bundle" onclick="downloadCompleteEmpPdfFromModal(${emp.id}, this)" title="Unduh berkas PDF gabungan lengkap (Kuitansi + Rincian + DPR + SPPD)">
-                  <svg class="ico"><use href="#i-load"></use></svg>
+                  <svg class="ico"><use href="#i-save"></use></svg>
                   <span>Unduh PDF Lengkap</span>
                 </button>
               </div>
