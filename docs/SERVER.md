@@ -6,7 +6,7 @@ bukan Supabase lagi. Aplikasi, API (`/api/`), dan dashboard admin (`/_/`) ada di
 
 Jika akses internet atau domain publik bermasalah saat berada di jaringan kantor, gunakan
 alamat cadangan **http://10.100.3.202:8085/**. Aplikasi yang dibuka melalui alamat ini
-terhubung ke PocketBase pada origin lokal yang sama; akses hanya tersedia dari jaringan kantor.
+tetap memakai database cloud yang sama; akses hanya tersedia dari jaringan kantor.
 Karena alamat cadangan ini masih menggunakan HTTP, gunakan hanya pada jaringan kantor tepercaya.
 
 ## Gambaran singkat
