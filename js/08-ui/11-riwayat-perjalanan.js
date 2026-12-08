@@ -1240,21 +1240,49 @@ function renderTripHistory(filterText = '') {
 
   const list = getUnifiedPencairanEntries();
 
-  // Hitung metrik KPI real-time untuk Dashboard & Filter Pills (termasuk Berkas BBM yang masuk pencairan)
-  const totalAll = list.length;
-  const lsItems = list.filter(x => {
+  // Sinkronkan data ke Dashboard
+  renderDashboardModule(list);
+
+  const q = String(filterText || document.getElementById('historySearchInput')?.value || '').trim().toLowerCase();
+  const searchFiltered = list.filter(item => {
+    if (!q) return true;
+
+    const isBbmEntry = item.recordType === 'bbm';
+    const rawMetode = item.metodePembayaran || item.draft?.fields?.metodePembayaran || item.draft?.fields?.lk_metodePembayaran || 'LS';
+    const isKKP = !isBbmEntry && String(rawMetode).trim().toUpperCase() === 'KKP';
+    const provDisplay = (typeof getProvinsiDisplayName === 'function')
+      ? getProvinsiDisplayName(item.provinsiTujuan)
+      : (item.provinsiTujuan || '');
+    const itemMetode = isBbmEntry ? 'bbm bensin' : (isKKP ? 'kkp' : 'ls');
+    const searchTarget = [
+      item.noST,
+      itemMetode,
+      item.agenda,
+      provDisplay,
+      item.kotaTujuan,
+      item.mak,
+      item.policyBadgeLabel || '',
+      item.status_berkas || 'diproses',
+      ...(item.employees || []).map(e => e.nama || '')
+    ].join(' ').toLowerCase();
+    return searchTarget.includes(q);
+  });
+
+  // Hitung angka filter dari hasil pencarian (termasuk Berkas BBM).
+  const totalAll = searchFiltered.length;
+  const lsItems = searchFiltered.filter(x => {
     if (x.recordType === 'bbm') return false;
     const raw = x.metodePembayaran || x.draft?.fields?.metodePembayaran || x.draft?.fields?.lk_metodePembayaran || 'LS';
     return String(raw).trim().toUpperCase() !== 'KKP';
   });
-  const kkpItems = list.filter(x => {
+  const kkpItems = searchFiltered.filter(x => {
     if (x.recordType === 'bbm') return false;
     const raw = x.metodePembayaran || x.draft?.fields?.metodePembayaran || x.draft?.fields?.lk_metodePembayaran || 'LS';
     return String(raw).trim().toUpperCase() === 'KKP';
   });
-  const bbmItems = list.filter(x => x.recordType === 'bbm');
-  const diprosesItems = list.filter(x => (x.status_berkas || 'diproses') !== 'dicairkan');
-  const dicairkanItems = list.filter(x => x.status_berkas === 'dicairkan');
+  const bbmItems = searchFiltered.filter(x => x.recordType === 'bbm');
+  const diprosesItems = searchFiltered.filter(x => (x.status_berkas || 'diproses') !== 'dicairkan');
+  const dicairkanItems = searchFiltered.filter(x => x.status_berkas === 'dicairkan');
 
   const totalLs = lsItems.length;
   const totalKkp = kkpItems.length;
@@ -1275,12 +1303,7 @@ function renderTripHistory(filterText = '') {
   const elPillDicairkan = document.getElementById('filterCountDicairkan');
   if (elPillDicairkan) elPillDicairkan.textContent = totalDicairkan;
 
-  // Sinkronkan data ke Dashboard
-  renderDashboardModule(list);
-
-  const q = String(filterText || document.getElementById('historySearchInput')?.value || '').trim().toLowerCase();
-
-  const filtered = list.filter(item => {
+  const filtered = searchFiltered.filter(item => {
     const isBbmEntry = item.recordType === 'bbm';
     const status = item.status_berkas || 'diproses';
     const rawMetode = item.metodePembayaran || item.draft?.fields?.metodePembayaran || item.draft?.fields?.lk_metodePembayaran || 'LS';
@@ -1291,28 +1314,11 @@ function renderTripHistory(filterText = '') {
     if (currentTripStatusFilter === 'bbm' && !isBbmEntry) return false;
     if (currentTripStatusFilter === 'diproses' && status === 'dicairkan') return false;
     if (currentTripStatusFilter === 'dicairkan' && status !== 'dicairkan') return false;
-
-    if (!q) return true;
-    const provDisplay = (typeof getProvinsiDisplayName === 'function')
-      ? getProvinsiDisplayName(item.provinsiTujuan)
-      : (item.provinsiTujuan || '');
-    const itemMetode = isBbmEntry ? 'bbm bensin' : (isKKP ? 'kkp' : 'ls');
-    const searchTarget = [
-      item.noST,
-      itemMetode,
-      item.agenda,
-      provDisplay,
-      item.kotaTujuan,
-      item.mak,
-      item.policyBadgeLabel || '',
-      item.status_berkas || 'diproses',
-      ...(item.employees || []).map(e => e.nama || '')
-    ].join(' ').toLowerCase();
-    return searchTarget.includes(q);
+    return true;
   });
 
   if (countBadge) {
-    countBadge.textContent = `${list.length} Berkas Tersimpan`;
+    countBadge.textContent = `${filtered.length} ${q ? 'Berkas Ditemukan' : 'Berkas Tersimpan'}`;
   }
 
   const searchWrap = document.querySelector('.history-search-wrap');
