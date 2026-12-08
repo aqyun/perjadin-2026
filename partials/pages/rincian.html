@@ -369,6 +369,32 @@
                   </div>
                 </div>
               </div>
+
+              <div class="rincian-subbox rincian-subbox-refund">
+                <div class="rincian-subbox-head">
+                  <label class="rincian-switch-label" for="rc_hasHotelRefund">
+                    <input type="checkbox" id="rc_hasHotelRefund" class="rincian-switch-input" onchange="onCockpitHotelRefundToggle()">
+                    <span class="rincian-slider"></span>
+                    <span class="rincian-switch-text">
+                      <strong>Ada Refund / Potongan Penginapan (Hotel)</strong>
+                      <small>Aktifkan jika ada pengembalian biaya hotel; nominal bisa input langsung atau pakai rumus Excel (mis. <code>=1200000-450000</code>).</small>
+                    </span>
+                  </label>
+                </div>
+                <div id="rc_hotelRefundBody" class="rincian-subbox-body" style="display:none;">
+                  <div id="rc_hotelRefundList" class="rincian-refund-list"></div>
+                  <div class="rincian-refund-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="addCockpitRefundRow('hotel')">
+                      <svg class="ico"><use href="#i-plus"></use></svg> Tambah Baris Refund Hotel
+                    </button>
+                  </div>
+                  <div id="rc_hotelRefundSummary" class="rincian-deduction-summary-pro">
+                    <div class="deduction-tag-gross"><span>Gross Penginapan:</span> <strong id="rc_hotelGrossVal">Rp 0</strong></div>
+                    <div class="deduction-tag-neg"><span>Total Potongan Refund:</span> <strong id="rc_hotelRefundNeg">- Rp 0</strong></div>
+                    <div class="deduction-tag-net"><span>Net Penginapan:</span> <strong id="rc_hotelNetVal">Rp 0</strong></div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -400,6 +426,32 @@
               </button>
               <div id="rc_ticketTotalBadge" class="rincian-foot-badge">
                 Total Tiket: <strong>Rp 0</strong>
+              </div>
+            </div>
+
+            <div class="rincian-subbox rincian-subbox-refund">
+              <div class="rincian-subbox-head">
+                <label class="rincian-switch-label" for="rc_hasTicketRefund">
+                  <input type="checkbox" id="rc_hasTicketRefund" class="rincian-switch-input" onchange="onCockpitTicketRefundToggle()">
+                  <span class="rincian-slider"></span>
+                  <span class="rincian-switch-text">
+                    <strong>Ada Refund / Potongan Tiket Perjalanan</strong>
+                    <small>Aktifkan jika ada refund tiket pesawat/kereta; input nominal secara manual atau dengan rumus Excel (mis. <code>=1116000*0.5</code>).</small>
+                  </span>
+                </label>
+              </div>
+              <div id="rc_ticketRefundBody" class="rincian-subbox-body" style="display:none;">
+                <div id="rc_ticketRefundList" class="rincian-refund-list"></div>
+                <div class="rincian-refund-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="addCockpitRefundRow('ticket')">
+                    <svg class="ico"><use href="#i-plus"></use></svg> Tambah Baris Refund Tiket
+                  </button>
+                </div>
+                <div id="rc_ticketRefundSummary" class="rincian-deduction-summary-pro">
+                  <div class="deduction-tag-gross"><span>Gross Tiket:</span> <strong id="rc_ticketGrossVal">Rp 0</strong></div>
+                  <div class="deduction-tag-neg"><span>Total Potongan Refund:</span> <strong id="rc_ticketRefundNeg">- Rp 0</strong></div>
+                  <div class="deduction-tag-net"><span>Net Tiket:</span> <strong id="rc_ticketNetVal">Rp 0</strong></div>
+                </div>
               </div>
             </div>
           </div>

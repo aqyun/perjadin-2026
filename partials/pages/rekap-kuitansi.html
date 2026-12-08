@@ -36,6 +36,15 @@
                 <option>Desember</option>
               </select>
             </div>
+            <div class="form-group">
+              <label for="rk_metodePembayaran">Jenis Kuitansi / Pembayaran</label>
+              <select id="rk_metodePembayaran" onchange="onMetodePembayaranChange(this.value)">
+                <option value="UM">UM (Uang Muka)</option>
+                <option value="UP">UP (Uang Persediaan)</option>
+                <option value="LS" selected>LS (Pembayaran Langsung)</option>
+                <option value="KKP">KKP (Kartu Kredit Pemerintah)</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>

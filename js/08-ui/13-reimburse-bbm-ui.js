@@ -1027,7 +1027,8 @@ function syncLinkedPerjadinTripToForm(linkedTrip) {
   }
 
   const rawMetode = linkedTrip.metodePembayaran || linkedTrip.draft?.fields?.metodePembayaran || linkedTrip.draft?.fields?.lk_metodePembayaran || 'LS';
-  const itemMetode = String(rawMetode).trim().toUpperCase() === 'KKP' ? 'KKP' : 'LS';
+  const upperMetode = String(rawMetode).trim().toUpperCase();
+  const itemMetode = ['UM', 'UP', 'LS', 'KKP'].includes(upperMetode) ? upperMetode : 'LS';
   const itemMak = linkedTrip.mak || linkedTrip.draft?.fields?.mak || '';
 
   window._activeEditingTrip = {

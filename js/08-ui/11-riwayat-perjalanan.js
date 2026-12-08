@@ -271,7 +271,8 @@ function getTripCompositeDedupeKey(itemOrNoST, makParam, metodeParam) {
   if (lowST === 'tanpa nomor st' || lowST === 'tanpa no st' || lowST === '-') return '';
 
   const cleanMak = String(mak || '').replace(/[^0-9a-zA-Z]/g, '').toLowerCase();
-  const cleanMetode = String(metode || 'LS').trim().toUpperCase() === 'KKP' ? 'KKP' : 'LS';
+  const upperMetode = String(metode || 'LS').trim().toUpperCase();
+  const cleanMetode = ['UM', 'UP', 'LS', 'KKP'].includes(upperMetode) ? upperMetode : 'LS';
 
   return `${lowST}__${cleanMetode}__${cleanMak}`;
 }
@@ -444,7 +445,8 @@ function saveCurrentTripToHistory(isManual = false, customCsvData = null) {
     || (document.getElementById('metodePembayaran')?.value)
     || (document.getElementById('lk_metodePembayaran')?.value)
     || 'LS';
-  const metodePembayaran = String(rawMetode).trim().toUpperCase() === 'KKP' ? 'KKP' : 'LS';
+  const upperMetode = String(rawMetode).trim().toUpperCase();
+  const metodePembayaran = ['UM', 'UP', 'LS', 'KKP'].includes(upperMetode) ? upperMetode : 'LS';
   const mak = String(draft.fields.mak || document.getElementById('mak')?.value || '').trim();
 
   // Composite Key: Nomor ST boleh sama asal beda metode (LS/KKP) atau beda MAK
@@ -738,7 +740,8 @@ function loadTripFromHistory(id, event = null) {
   }
 
   const rawMetode = item.metodePembayaran || item.draft?.fields?.metodePembayaran || item.draft?.fields?.lk_metodePembayaran || 'LS';
-  const itemMetode = String(rawMetode).trim().toUpperCase() === 'KKP' ? 'KKP' : 'LS';
+  const upperItemMetode = String(rawMetode).trim().toUpperCase();
+  const itemMetode = ['UM', 'UP', 'LS', 'KKP'].includes(upperItemMetode) ? upperItemMetode : 'LS';
   const itemMak = item.mak || item.draft?.fields?.mak || '';
 
   window._activeEditingTrip = {
@@ -1303,11 +1306,13 @@ function renderTripHistory(filterText = '') {
 
     const isBbmEntry = item.recordType === 'bbm';
     const rawMetode = item.metodePembayaran || item.draft?.fields?.metodePembayaran || item.draft?.fields?.lk_metodePembayaran || 'LS';
-    const isKKP = !isBbmEntry && String(rawMetode).trim().toUpperCase() === 'KKP';
+    const normMetode = (typeof normalizeMetodePembayaran === 'function')
+      ? normalizeMetodePembayaran(rawMetode)
+      : (['UM', 'UP', 'LS', 'KKP'].includes(String(rawMetode).trim().toUpperCase()) ? String(rawMetode).trim().toUpperCase() : 'LS');
     const provDisplay = (typeof getProvinsiDisplayName === 'function')
       ? getProvinsiDisplayName(item.provinsiTujuan)
       : (item.provinsiTujuan || '');
-    const itemMetode = isBbmEntry ? 'bbm bensin' : (isKKP ? 'kkp' : 'ls');
+    const itemMetode = isBbmEntry ? 'bbm bensin' : normMetode.toLowerCase();
     const searchTarget = [
       item.noST,
       itemMetode,
@@ -1645,8 +1650,10 @@ function renderTripHistory(filterText = '') {
     })() : '';
 
     const rawMetode = item.metodePembayaran || (item.draft && item.draft.fields && (item.draft.fields.metodePembayaran || item.draft.fields.lk_metodePembayaran)) || 'LS';
-    const isKKP = String(rawMetode).trim().toUpperCase() === 'KKP';
-    const metodeLabel = isKKP ? 'KKP' : 'LS';
+    const metodeLabel = (typeof normalizeMetodePembayaran === 'function')
+      ? normalizeMetodePembayaran(rawMetode)
+      : (['UM', 'UP', 'LS', 'KKP'].includes(String(rawMetode).trim().toUpperCase()) ? String(rawMetode).trim().toUpperCase() : 'LS');
+    const isKKP = metodeLabel === 'KKP';
 
     const status = item.status_berkas || 'diproses';
     const isDicairkan = status === 'dicairkan';
@@ -1728,12 +1735,13 @@ function renderTripHistory(filterText = '') {
       </div>
     `;
 
+    const metodeDescMap = { UM: 'Uang Muka (UM)', UP: 'Uang Persediaan (UP)', LS: 'Pembayaran Langsung (LS)', KKP: 'Kartu Kredit Pemerintah (KKP)' };
     return `
       <div class="history-card ${isKKP ? 'card-method-kkp' : 'card-method-ls'}" data-trip-id="${item.id}" onclick="handleTripCardClick(event, '${item.id}')" title="Klik untuk membuka dokumen PDF lengkap perjalanan ini">
         <div class="history-card-top">
           <div class="history-card-st">
             <span class="history-st-badge">${safeNoST}</span>
-            <span class="history-metode-pill ${isKKP ? 'is-kkp' : 'is-ls'}" title="Metode Pembayaran: ${isKKP ? 'Kartu Kredit Pemerintah (KKP)' : 'Pembayaran Langsung (LS)'}">${metodeLabel}</span>
+            <span class="history-metode-pill ${isKKP ? 'is-kkp' : 'is-ls'}" title="Metode Pembayaran: ${metodeDescMap[metodeLabel] || metodeLabel}">${metodeLabel}</span>
             ${safeMak ? `<span class="history-mak-pill" title="Mata Anggaran Kegiatan (MAK)">MAK: ${safeMak}</span>` : ''}
             ${statusBadge}
             ${storagePill}
@@ -1797,7 +1805,10 @@ async function toggleTripStatus(tripId, e) {
   if (!item) return;
 
   const rawMetode = item.metodePembayaran || item.draft?.fields?.metodePembayaran || item.draft?.fields?.lk_metodePembayaran || 'LS';
-  const isKKP = String(rawMetode).trim().toUpperCase() === 'KKP';
+  const metodeLabel = (typeof normalizeMetodePembayaran === 'function')
+    ? normalizeMetodePembayaran(rawMetode)
+    : (['UM', 'UP', 'LS', 'KKP'].includes(String(rawMetode).trim().toUpperCase()) ? String(rawMetode).trim().toUpperCase() : 'LS');
+  const isKKP = metodeLabel === 'KKP';
 
   const currentStatus = item.status_berkas || 'diproses';
   const newStatus = (currentStatus === 'dicairkan') ? 'diproses' : 'dicairkan';
@@ -1832,7 +1843,7 @@ async function toggleTripStatus(tripId, e) {
       isKKP
         ? (newStatus === 'dicairkan' ? 'Berkas KKP Selesai' : 'Status KKP Kembali Diproses')
         : (newStatus === 'dicairkan' ? 'Berkas Telah Dicairkan' : 'Status Kembali Diproses'),
-      `Status berkas "${item.noST}" [${isKKP ? 'KKP' : 'LS'}] diubah ke [${newLabel}] oleh ${actor.nama} (${actor.roleLabel}).`
+      `Status berkas "${item.noST}" [${metodeLabel}] diubah ke [${newLabel}] oleh ${actor.nama} (${actor.roleLabel}).`
     );
   }
 

@@ -358,17 +358,31 @@ function buildRincianHtml(emp) {
     const representatifKet = (typeof isEmpOnlyDkiNoUh === 'function' ? isEmpOnlyDkiNoUh(emp.id) : (sbm && sbm.provinsi === 'DKI JAKARTA')) ? 'Dalam kota' : 'Luar kota';
     rincianRows += `<tr class="rincian-ket-row" data-merge-ket-up="true"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">Biaya Representatif<br><span style="padding-left:12px">${days} hari &nbsp; X &nbsp; ${rp(b.representatifRate)}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(b.representatif)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${representatifKet}</td></tr>`;
   }
-  if (cbHotel && b.hotel > 0) {
-    if (b.hotelDetails.length > 1) {
-      const totalHotelRows = b.hotelDetails.length;
-      rincianRows += b.hotelDetails.map((item, idx) => {
-        const isFirst = idx === 0;
-        const isLast = idx === totalHotelRows - 1;
-        return `<tr class="rincian-item-${isFirst ? 'main has-sub' : 'sub'}${isLast ? ' rincian-item-last' : ''}">${isFirst ? `<td class="tc rincian-no-cell" rowspan="${totalHotelRows}">${no++}</td>` : ''}<td class="live-editable" contenteditable="true">Penginapan/Hotel<br><span style="padding-left:12px">${item.nights} malam &nbsp; X &nbsp; ${rp(item.price)}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">${rp(item.total)}</td><td class="live-editable" contenteditable="true" style="vertical-align:bottom;">${escHtml(item.name)}</td></tr>`;
-      }).join('');
-    } else if (b.hotelDetails.length === 1) {
-      const item = b.hotelDetails[0];
-      rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">Penginapan/Hotel<br><span style="padding-left:12px">${item.nights} malam &nbsp; X &nbsp; ${rp(item.price)}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(item.total)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${escHtml(item.name)}</td></tr>`;
+  const hotelGrossVal = (b.hotelGross !== undefined ? b.hotelGross : b.hotel) || 0;
+  const hotelRefundVal = b.hotelRefund || 0;
+  const hotelRefundItems = (Array.isArray(b.hotelRefundItems) && b.hotelRefundItems.length > 0)
+    ? b.hotelRefundItems
+    : (hotelRefundVal > 0 ? [{ note: b.hotelRefundNote || '', amount: hotelRefundVal }] : []);
+  if (cbHotel && (hotelGrossVal > 0 || b.hotel > 0)) {
+    const hasHotelRefund = hotelRefundItems.length > 0;
+    const hotelRefundRowHtml = hotelRefundItems.map((item, idx) => {
+      const isLastRefund = idx === hotelRefundItems.length - 1;
+      return `<tr class="rincian-item-sub${isLastRefund ? ' rincian-item-last' : ''}"><td class="live-editable" contenteditable="true" style="padding-left:14px;font-style:italic;">* Potongan / Refund Penginapan</td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">- ${rp(item.amount)}</td><td class="live-editable" contenteditable="true" style="vertical-align:bottom;">${escHtml(item.note || '')}</td></tr>`;
+    }).join('');
+    if (b.hotelDetails.length > 0) {
+      const totalHotelRows = b.hotelDetails.length + hotelRefundItems.length;
+      if (totalHotelRows > 1) {
+        rincianRows += b.hotelDetails.map((item, idx) => {
+          const isFirst = idx === 0;
+          const isLast = !hasHotelRefund && idx === b.hotelDetails.length - 1;
+          return `<tr class="rincian-item-${isFirst ? 'main has-sub' : 'sub'}${isLast ? ' rincian-item-last' : ''}">${isFirst ? `<td class="tc rincian-no-cell" rowspan="${totalHotelRows}">${no++}</td>` : ''}<td class="live-editable" contenteditable="true">Penginapan/Hotel<br><span style="padding-left:12px">${item.nights} malam &nbsp; X &nbsp; ${rp(item.price)}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">${rp(item.total)}</td><td class="live-editable" contenteditable="true" style="vertical-align:bottom;">${escHtml(item.name)}</td></tr>`;
+        }).join('') + hotelRefundRowHtml;
+      } else {
+        const item = b.hotelDetails[0];
+        rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">Penginapan/Hotel<br><span style="padding-left:12px">${item.nights} malam &nbsp; X &nbsp; ${rp(item.price)}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(item.total)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${escHtml(item.name)}</td></tr>`;
+      }
+    } else if (hasHotelRefund) {
+      rincianRows += `<tr class="rincian-item-main has-sub"><td class="tc rincian-no-cell" rowspan="${1 + hotelRefundItems.length}">${no++}</td><td class="live-editable" contenteditable="true">Penginapan/Hotel<br><span style="padding-left:12px">${nights} malam &nbsp; X &nbsp; ${rp(getHotelRate(sbm,emp.gol))}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">${rp(hotelGrossVal)}</td><td class="live-editable" contenteditable="true" style="vertical-align:bottom;"></td></tr>` + hotelRefundRowHtml;
     } else {
       rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">Penginapan/Hotel<br><span style="padding-left:12px">${nights} malam &nbsp; X &nbsp; ${rp(getHotelRate(sbm,emp.gol))}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(b.hotel)}</td><td class="rincian-ket-cell live-editable" contenteditable="true"></td></tr>`;
     }
@@ -386,6 +400,23 @@ function buildRincianHtml(emp) {
     const route = [item.pickup, item.dropoff].filter(Boolean).join(' - ');
     rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">${escHtml(item.name)}</td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(item.amount)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${escHtml(route)}</td></tr>`;
   });
+  const ticketRefundItems = (Array.isArray(b.ticketRefundItems) && b.ticketRefundItems.length > 0)
+    ? b.ticketRefundItems
+    : ((b.ticketRefund || 0) > 0 ? [{ note: b.ticketRefundNote || '', amount: b.ticketRefund }] : []);
+  if (ticketRefundItems.length === 1) {
+    const refItem = ticketRefundItems[0];
+    rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true" style="font-style:italic;">Potongan / Refund Tiket</td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">- ${rp(refItem.amount)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${escHtml(refItem.note || '')}</td></tr>`;
+  } else if (ticketRefundItems.length > 1) {
+    const totalTR = ticketRefundItems.length;
+    rincianRows += ticketRefundItems.map((refItem, idx) => {
+      const isFirst = idx === 0;
+      const isLast = idx === totalTR - 1;
+      const labelHtml = isFirst
+        ? `Potongan / Refund Tiket`
+        : `<span style="padding-left:12px;font-style:italic;">* Refund Tiket #${idx + 1}</span>`;
+      return `<tr class="rincian-item-${isFirst ? 'main has-sub' : 'sub'}${isLast ? ' rincian-item-last' : ''}">${isFirst ? `<td class="tc rincian-no-cell" rowspan="${totalTR}">${no++}</td>` : ''}<td class="live-editable" contenteditable="true" style="font-style:italic;">${labelHtml}</td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">- ${rp(refItem.amount)}</td><td class="live-editable" contenteditable="true" style="vertical-align:bottom;">${escHtml(refItem.note || '')}</td></tr>`;
+    }).join('');
+  }
   otherCosts.forEach(item => {
     const route = [item.pickup, item.dropoff].filter(Boolean).join(' - ');
     rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">${escHtml(item.name)}</td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(item.amount)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${escHtml(route)}</td></tr>`;

@@ -91,10 +91,13 @@ function switchTabPanel(name) {
   const meta = tabMeta[name] || ['Perjalanan Dinas', 'Menu'];
   const titleEl = document.getElementById('pageTitle');
   const eyebrowEl = document.getElementById('pageEyebrow');
-  const isKKP = (document.getElementById('metodePembayaran')?.value || document.getElementById('lk_metodePembayaran')?.value || 'LS') === 'KKP';
+  const metode = typeof getActiveMetodePembayaran === 'function'
+    ? getActiveMetodePembayaran()
+    : (document.getElementById('metodePembayaran')?.value || document.getElementById('lk_metodePembayaran')?.value || document.getElementById('rk_metodePembayaran')?.value || 'LS');
+  const isKKP = metode === 'KKP';
   if (titleEl) {
     if (name === 'dpr' && isKKP) titleEl.textContent = 'DPR KKP Perorangan';
-    else if (name === 'rekap-kuitansi' && isKKP) titleEl.textContent = 'Rekap Kuitansi KKP';
+    else if (name === 'rekap-kuitansi' && metode !== 'LS') titleEl.textContent = `Rekap Kuitansi ${metode}`;
     else if (name === 'kuitansi-perorangan' && isKKP) titleEl.textContent = 'Kuitansi KKP Perorangan';
     else titleEl.textContent = meta[0];
   }
@@ -126,22 +129,32 @@ function switchTabPanel(name) {
 }
 
 function onMetodePembayaranChange(val) {
+  const normalized = typeof normalizeMetodePembayaran === 'function'
+    ? normalizeMetodePembayaran(val)
+    : (['UM', 'UP', 'LS', 'KKP'].includes(String(val || 'LS').trim().toUpperCase()) ? String(val).trim().toUpperCase() : 'LS');
   const f1 = document.getElementById('metodePembayaran');
   const f2 = document.getElementById('lk_metodePembayaran');
-  if (f1 && f1.value !== val) f1.value = val;
-  if (f2 && f2.value !== val) f2.value = val;
+  const f3 = document.getElementById('rk_metodePembayaran');
+  if (f1 && f1.value !== normalized) f1.value = normalized;
+  if (f2 && f2.value !== normalized) f2.value = normalized;
+  if (f3 && f3.value !== normalized) f3.value = normalized;
   updateKKPBadgesAndNav();
+  const activeTab = document.querySelector('.tab-content.active');
+  if (activeTab) {
+    const tabId = activeTab.id.replace(/^tab-/, '');
+    const titleEl = document.getElementById('pageTitle');
+    if (titleEl && tabId === 'rekap-kuitansi') {
+      titleEl.textContent = normalized === 'LS' ? 'Rekap Kuitansi' : `Rekap Kuitansi ${normalized}`;
+    }
+  }
   if (typeof renderCurrentTab === 'function') {
     renderCurrentTab();
-  } else {
-    const activeTab = document.querySelector('.tab-content.active');
-    if (activeTab) {
-      const tabId = activeTab.id.replace(/^tab-/, '');
-      if (tabId === 'lembar-kendali' && typeof renderLembarKendali === 'function') renderLembarKendali();
-      if (tabId === 'rekap-kuitansi' && typeof renderRekapKuitansi === 'function') renderRekapKuitansi();
-      if (tabId === 'kuitansi-perorangan' && typeof renderKuitansiPerorangan === 'function') renderKuitansiPerorangan();
-      if (tabId === 'dpr' && typeof renderDPR === 'function') renderDPR();
-    }
+  } else if (activeTab) {
+    const tabId = activeTab.id.replace(/^tab-/, '');
+    if (tabId === 'lembar-kendali' && typeof renderLembarKendali === 'function') renderLembarKendali();
+    if (tabId === 'rekap-kuitansi' && typeof renderRekapKuitansi === 'function') renderRekapKuitansi();
+    if (tabId === 'kuitansi-perorangan' && typeof renderKuitansiPerorangan === 'function') renderKuitansiPerorangan();
+    if (tabId === 'dpr' && typeof renderDPR === 'function') renderDPR();
   }
 }
 

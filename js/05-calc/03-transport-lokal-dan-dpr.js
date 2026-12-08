@@ -573,8 +573,28 @@ function hitungBiaya(emp) {
   const customTotal = customCosts.reduce((total, item) => total + item.amount, 0);
 
   const jenisKeg = cfg.jenisKeg || document.getElementById('jenisKegiatan')?.value || 'biasa';
+  const resolveRefundAllocation = (activeKey, listKey, amountKey, noteKey, maxBudget) => {
+    if (!cfg[activeKey] || maxBudget <= 0) return { total: 0, items: [], note: '' };
+    const list = Array.isArray(cfg[listKey]) && cfg[listKey].length > 0
+      ? cfg[listKey]
+      : (Number(cfg[amountKey]) > 0 ? [{ note: cfg[noteKey] || '', amount: Number(cfg[amountKey]) || 0 }] : []);
+    let remaining = Math.max(0, maxBudget);
+    const items = [];
+    list.forEach(entry => {
+      if (remaining <= 0) return;
+      const amt = Math.min(remaining, Math.max(0, Number(entry.amount) || 0));
+      if (amt <= 0) return;
+      items.push({ note: String(entry.note || '').trim(), amount: amt });
+      remaining -= amt;
+    });
+    const total = items.reduce((sum, item) => sum + item.amount, 0);
+    const note = items.map(item => item.note).filter(Boolean).join(', ');
+    return { total, items, note };
+  };
 
   if (!sbm && !legs.some(l => l.sbm)) {
+    const ticketGrossOnly = customCosts.filter(c => c.isTicket).reduce((sum, c) => sum + (c.amount || 0), 0);
+    const ticketRef = resolveRefundAllocation('ticketRefundActive', 'ticketRefunds', 'ticketRefundAmount', 'ticketRefundNote', ticketGrossOnly);
     return {
       uh: 0,
       uhGross: 0,
@@ -590,13 +610,22 @@ function hitungBiaya(emp) {
       snackRate: 0,
       snackCount: 0,
       hotel: 0,
+      hotelGross: 0,
+      hotelRefund: 0,
+      hotelRefundItems: [],
+      hotelRefundNote: '',
       hotelDetails: [],
       representatif: 0,
       representatifRate: 0,
       dpr: 0,
       tiket: 0,
+      ticketGross: ticketGrossOnly,
+      ticketRefund: ticketRef.total,
+      ticketRefundItems: ticketRef.items,
+      ticketNet: Math.max(0, ticketGrossOnly - ticketRef.total),
+      ticketRefundNote: ticketRef.note,
       customCosts,
-      total: customTotal
+      total: Math.max(0, customTotal - ticketRef.total)
     };
   }
 
@@ -818,6 +847,14 @@ function hitungBiaya(emp) {
     }
   }
 
+  const hotelGross = hotel;
+  const hotelRef = (cbHotel && !isDkiNoUh)
+    ? resolveRefundAllocation('hotelRefundActive', 'hotelRefunds', 'hotelRefundAmount', 'hotelRefundNote', hotelGross)
+    : { total: 0, items: [], note: '' };
+  const hotelRefund = hotelRef.total;
+  const hotelNet = Math.max(0, hotelGross - hotelRefund);
+  const hotelRefundNote = hotelRef.note;
+
   const isKepalaBiro = /kepala biro/i.test(emp.jabatan || '');
   const representatifRate = isKepalaBiro ? (isEmpOnlyDki ? 75000 : 150000) : 0;
   const representatif = representatifRate * days;
@@ -826,6 +863,12 @@ function hitungBiaya(emp) {
   const dprVal = isEmpHasDki ? 170000 : 0;
   const maxLegTiket = legs.length > 0 ? Math.max(...legs.map(l => l.sbm?.tiket || 0)) : (sbm?.tiket || 0);
   const tiketVal = document.getElementById('cbTiket')?.checked ? maxLegTiket : 0;
+  const ticketCustomTotal = customCosts.filter(c => c.isTicket).reduce((sum, c) => sum + (c.amount || 0), 0);
+  const ticketGross = tiketVal + ticketCustomTotal;
+  const ticketRef = resolveRefundAllocation('ticketRefundActive', 'ticketRefunds', 'ticketRefundAmount', 'ticketRefundNote', ticketGross);
+  const ticketRefund = ticketRef.total;
+  const ticketNet = Math.max(0, ticketGross - ticketRefund);
+  const effectiveTicketRefundNote = ticketRef.note;
 
   return {
     uh,
@@ -846,14 +889,23 @@ function hitungBiaya(emp) {
     snackRate,
     snackCount,
     snackDays,
-    hotel,
+    hotel: hotelNet,
+    hotelGross,
+    hotelRefund,
+    hotelRefundItems: hotelRef.items,
+    hotelRefundNote,
     hotelDetails,
     representatif,
     representatifRate,
     dpr: dprVal,
     tiket: tiketVal,
+    ticketGross,
+    ticketRefund,
+    ticketRefundItems: ticketRef.items,
+    ticketNet,
+    ticketRefundNote: effectiveTicketRefundNote,
     customCosts,
-    total: uh + hotel + representatif + dprVal + tiketVal + customTotal,
+    total: Math.max(0, uh + hotelNet + representatif + dprVal + tiketVal + customTotal - ticketRefund),
     isMixedUh: isMixedUh && !isDkiNoUh && jenisKeg !== 'diklat' && jenisKeg !== 'fullboard',
     uhDaysKdo,
     uhDaysSewa,
