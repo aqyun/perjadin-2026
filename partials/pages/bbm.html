@@ -369,7 +369,7 @@
 
       <!-- SUB-VIEW 3: ARSIP RIWAYAT BBM -->
       <div id="bbm_sub_history" class="bbm-sub-view-pane" style="display: none;">
-        <div class="card">
+        <div class="card bbm-history-shell">
           <div class="card-head history-card-head bbm-history-head">
             <div class="history-head-info">
               <h2 class="card-title">
@@ -389,7 +389,7 @@
               </span>
             </div>
           </div>
-          <div class="card-body">
+          <div class="card-body bbm-history-body">
             <div id="bbmHistoryRoleNotice" class="history-role-banner banner-guest" style="display:none; margin-bottom: 14px;"></div>
 
             <!-- Alert apabila ada data berkas bensin lokal yang belum masuk ke Database Cloud -->
@@ -420,25 +420,27 @@
               </div>
             </div>
 
-            <!-- Filter Pill Pencairan BBM -->
-            <div class="bbm-hist-filter-row">
-              <button type="button" class="btn-filter-pill bbm-hist-filter-pill active" data-filter="all" onclick="setBbmHistoryFilter('all')">Semua (<span id="bbmFilterCountAll">0</span>)</button>
-              <button type="button" class="btn-filter-pill bbm-hist-filter-pill filter-pill-bbm" data-filter="pencairan" onclick="setBbmHistoryFilter('pencairan')">Masuk Pencairan (<span id="bbmFilterCountPencairan">0</span>)</button>
-              <button type="button" class="btn-filter-pill bbm-hist-filter-pill" data-filter="dinas" onclick="setBbmHistoryFilter('dinas')">KDO Dinas (<span id="bbmFilterCountDinas">0</span>)</button>
-              <button type="button" class="btn-filter-pill bbm-hist-filter-pill" data-filter="perorangan" onclick="setBbmHistoryFilter('perorangan')">Perorangan ≤ 30 Nov (<span id="bbmFilterCountPerorangan">0</span>)</button>
-              <button type="button" class="btn-filter-pill bbm-hist-filter-pill filter-pill-diproses" data-filter="diproses" onclick="setBbmHistoryFilter('diproses')">Diproses Satker (<span id="bbmFilterCountDiproses">0</span>)</button>
-              <button type="button" class="btn-filter-pill bbm-hist-filter-pill filter-pill-dicairkan" data-filter="dicairkan" onclick="setBbmHistoryFilter('dicairkan')">Sudah Dicairkan (<span id="bbmFilterCountDicairkan">0</span>)</button>
-              <button type="button" class="btn-filter-pill bbm-hist-filter-pill" data-filter="non_pencairan" onclick="setBbmHistoryFilter('non_pencairan')">Non-Pencairan ≥ 1 Des (<span id="bbmFilterCountNonPencairan">0</span>)</button>
-            </div>
-            
-            <div class="history-toolbar bbm-history-toolbar">
-              <div class="history-search-wrap" id="bbmSearchWrap">
-                <svg class="ico search-ico"><use href="#i-search"></use></svg>
-                <input type="text" id="bbmHistorySearch" placeholder="Cari nomor SPT, nama pelaksana bukti BBM, atau agenda..." oninput="onBbmSearchInput(this.value)">
-                <button type="button" class="history-search-clear" onclick="clearBbmHistorySearch()" title="Bersihkan pencarian">×</button>
+            <!-- Filter Pill Pencairan & Search Console BBM -->
+            <div class="bbm-history-console">
+              <div class="bbm-hist-filter-row">
+                <button type="button" class="btn-filter-pill bbm-hist-filter-pill active" data-filter="all" onclick="setBbmHistoryFilter('all')">Semua (<span id="bbmFilterCountAll">0</span>)</button>
+                <button type="button" class="btn-filter-pill bbm-hist-filter-pill filter-pill-bbm" data-filter="pencairan" onclick="setBbmHistoryFilter('pencairan')">Masuk Pencairan (<span id="bbmFilterCountPencairan">0</span>)</button>
+                <button type="button" class="btn-filter-pill bbm-hist-filter-pill" data-filter="dinas" onclick="setBbmHistoryFilter('dinas')">KDO Dinas (<span id="bbmFilterCountDinas">0</span>)</button>
+                <button type="button" class="btn-filter-pill bbm-hist-filter-pill" data-filter="perorangan" onclick="setBbmHistoryFilter('perorangan')">Perorangan ≤ 30 Nov (<span id="bbmFilterCountPerorangan">0</span>)</button>
+                <button type="button" class="btn-filter-pill bbm-hist-filter-pill filter-pill-diproses" data-filter="diproses" onclick="setBbmHistoryFilter('diproses')">Diproses Satker (<span id="bbmFilterCountDiproses">0</span>)</button>
+                <button type="button" class="btn-filter-pill bbm-hist-filter-pill filter-pill-dicairkan" data-filter="dicairkan" onclick="setBbmHistoryFilter('dicairkan')">Sudah Dicairkan (<span id="bbmFilterCountDicairkan">0</span>)</button>
+                <button type="button" class="btn-filter-pill bbm-hist-filter-pill" data-filter="non_pencairan" onclick="setBbmHistoryFilter('non_pencairan')">Non-Pencairan ≥ 1 Des (<span id="bbmFilterCountNonPencairan">0</span>)</button>
               </div>
-              <div class="history-stats">
-                <span id="bbmHistoryTotalCount" class="badge">0 Berkas BBM</span>
+              
+              <div class="history-toolbar bbm-history-toolbar">
+                <div class="history-search-wrap" id="bbmSearchWrap">
+                  <svg class="ico search-ico"><use href="#i-search"></use></svg>
+                  <input type="text" id="bbmHistorySearch" placeholder="Cari nomor SPT, nama pelaksana bukti BBM, atau agenda..." oninput="onBbmSearchInput(this.value)">
+                  <button type="button" class="history-search-clear" onclick="clearBbmHistorySearch()" title="Bersihkan pencarian">×</button>
+                </div>
+                <div class="history-stats">
+                  <span id="bbmHistoryTotalCount" class="badge">0 Berkas BBM</span>
+                </div>
               </div>
             </div>
 
