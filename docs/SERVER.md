@@ -76,9 +76,9 @@ selalu kosong sampai admin memberi peran lewat **Kelola Pengguna Tim** di aplika
 
 ## Penting diketahui
 
-- Repo ini Private, jadi job GitHub Pages otomatis dilewati dan tidak mencoba deploy. Jika repo kelak
-  dibuat Public, Pages memakai data produksi: di luar domain `thearchiver.my.id`, aplikasi otomatis
-  memakai `https://perdinku.thearchiver.my.id`. Untuk bereksperimen pakai uji lokal di atas.
+- Repo ini Private, jadi workflow menandai pemeriksaan sebagai sukses tanpa menerbitkan GitHub Pages.
+  Jika repo kelak dibuat Public, Pages memakai data produksi: di luar domain `thearchiver.my.id`,
+  aplikasi otomatis memakai `https://perdinku.thearchiver.my.id`. Untuk bereksperimen pakai uji lokal di atas.
 - Jangan commit `pb_data/`, binary PocketBase, atau kata sandi. Tidak ada kunci rahasia di kode ini
   (PocketBase tidak memakai kunci publik seperti Supabase).
 - Dashboard `/_/` (akun superuser) memberi akses penuh ke semua data kantor, jadi tidak dibagikan.
