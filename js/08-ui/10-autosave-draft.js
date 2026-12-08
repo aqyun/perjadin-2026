@@ -40,7 +40,7 @@ function updateAutosaveIndicator(state) {
 function collectPerjadinDraftData() {
   const fields = {};
   const fieldIds = [
-    'noST', 'noSTNum', 'noSTSuffix',
+    'noST', 'noSTNum', 'noSTSuffix', 'noSTCustomPart',
     'tglST', 'tglSPD', 'tglBerangkat', 'tglKembali', 'lamaTugas',
     'provinsiTujuan', 'kotaTujuan', 'agenda', 'kodeKegiatan', 'kodeSubKegiatan', 'mak', 'cfg_kegiatan',
     'cbUH', 'cbHotel', 'cbDPR', 'cbTiket',
@@ -174,12 +174,15 @@ function restorePerjadinDraftData(data) {
     if (typeof syncInputsFromFullNoST === 'function') {
       syncInputsFromFullNoST(data.fields.noST);
     }
-  } else if (data.fields.noSTNum) {
+  } else {
     const numEl = document.getElementById('noSTNum');
-    if (numEl) numEl.value = data.fields.noSTNum;
+    if (numEl && data.fields.noSTNum !== undefined) numEl.value = data.fields.noSTNum;
     const sfxEl = document.getElementById('noSTSuffix');
     if (sfxEl && data.fields.noSTSuffix) sfxEl.value = data.fields.noSTSuffix;
-    if (typeof syncNoSTFromInputs === 'function') syncNoSTFromInputs();
+    const customEl = document.getElementById('noSTCustomPart');
+    if (customEl && data.fields.noSTCustomPart !== undefined) customEl.value = data.fields.noSTCustomPart;
+    if (typeof onStSuffixSelectChange === 'function') onStSuffixSelectChange(false);
+    else if (typeof syncNoSTFromInputs === 'function') syncNoSTFromInputs();
   }
 
   if (data.fields.provinsiTujuan && typeof changeProvince === 'function') {
@@ -428,8 +431,11 @@ function resetPerjadinForm(isSilent = false) {
   if (noSTNum) noSTNum.value = '';
   const noST = document.getElementById('noST');
   if (noST) noST.value = '';
+  const noSTCustomPart = document.getElementById('noSTCustomPart');
+  if (noSTCustomPart) noSTCustomPart.value = '';
   const noSTSuffix = document.getElementById('noSTSuffix');
   if (noSTSuffix && noSTSuffix.options.length) noSTSuffix.selectedIndex = 0;
+  if (typeof toggleStCustomSuffixUI === 'function') toggleStCustomSuffixUI(false);
 
   const agenda = document.getElementById('agenda');
   if (agenda) agenda.value = '';

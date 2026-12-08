@@ -32,12 +32,18 @@
               <div class="field-control st-prefix-wrap">
                 <input type="text" id="noSTNum" class="st-number-input" placeholder="375" oninput="syncNoSTFromInputs()" autocomplete="off">
                 <div class="st-suffix-dropdown-wrap">
-                  <select id="noSTSuffix" class="st-suffix-select" onchange="onStSuffixSelectChange()" title="Pilih format akhiran Nomor Surat Tugas">
+                  <select id="noSTSuffix" class="st-suffix-select" onchange="onStSuffixSelectChange(true)" title="Pilih format akhiran Nomor Surat Tugas">
                     <option value="/ST/Sj.07/2026">/ST/Sj.07/2026</option>
                     <option value="/ST/Sj/2026">/ST/Sj/2026</option>
+                    <option value="__custom__">Custom (/ST/.../2026)</option>
                   </select>
                 </div>
                 <input type="hidden" id="noST" value="">
+              </div>
+              <div id="stCustomSuffixWrap" class="st-custom-suffix-wrap" style="display:none;">
+                <span class="st-custom-fixed">/ST/</span>
+                <input type="text" id="noSTCustomPart" class="st-custom-part-input" placeholder="Isi sendiri (misal: Sj.01 / Birkom)" oninput="syncNoSTFromInputs()" autocomplete="off">
+                <span class="st-custom-fixed st-custom-year" id="stCustomYearLabel">/2026</span>
               </div>
               <span class="field-error-msg">Nomor Surat Tugas wajib diisi</span>
             </div>
