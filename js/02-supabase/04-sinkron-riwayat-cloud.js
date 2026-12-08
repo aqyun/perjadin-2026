@@ -483,10 +483,17 @@ async function syncTripsFromCloud(silent = false) {
       const cloudRows = Array.isArray(data) ? data : [];
       const cloudMap = new Map();
       const cloudCompToKey = new Map();
+      const deletingTripIds = window._deletingTripIds instanceof Set ? window._deletingTripIds : null;
+      const deletingTripCloudIds = window._deletingTripCloudIds instanceof Set ? window._deletingTripCloudIds : null;
+      const deletingBbmIds = window._deletingBbmIds instanceof Set ? window._deletingBbmIds : null;
 
       cloudRows.forEach(cloudRow => {
         const payload = cloudRow.payload_json || {};
         const tripId = payload.id || ('trip_cloud_' + cloudRow.id);
+        if ((deletingTripIds && deletingTripIds.has(String(tripId))) ||
+            (deletingTripCloudIds && deletingTripCloudIds.has(String(cloudRow.id)))) {
+          return;
+        }
         const noST = cloudRow.nomor_st || payload.noST || 'Tanpa Nomor ST';
         const mak = (payload.mak != null && payload.mak !== '') ? payload.mak : (payload.draft?.fields?.mak || '');
         const rawMetode = payload.metodePembayaran || payload.draft?.fields?.metodePembayaran || payload.draft?.fields?.lk_metodePembayaran || 'LS';
@@ -531,6 +538,10 @@ async function syncTripsFromCloud(silent = false) {
 
       localList.forEach(localItem => {
         if (!localItem) return;
+        if ((deletingTripIds && localItem.id && deletingTripIds.has(String(localItem.id))) ||
+            (deletingTripCloudIds && localItem.cloudId && deletingTripCloudIds.has(String(localItem.cloudId)))) {
+          return;
+        }
         const compKey = getTripCompositeDedupeKey(localItem);
         let matchedKey = null;
 
@@ -613,19 +624,25 @@ async function syncTripsFromCloud(silent = false) {
           if (typeof clearCachedBbmRecord === 'function') clearCachedBbmRecord(item);
         } else {
           const attachedBbm = item.bbmData || item.draft?.bbmData;
-          if (attachedBbm && attachedBbm.id && hasBbmNominal(attachedBbm) && !isBbmLinkedToDkiOnlyTrip(attachedBbm)) {
-            const bbmRec = normalizeBbmRecordState({
-              ...attachedBbm,
-              noST: attachedBbm.noST || item.noST || '',
-              agenda: attachedBbm.agenda || item.agenda || '',
-              tripId: item.id,
-              tripCloudId: item.cloudId || attachedBbm.tripCloudId || null
-            });
-            if (bbmRec && !window._fallbackBbmFromTrips.has(bbmRec.id)) {
-              window._fallbackBbmFromTrips.set(bbmRec.id, bbmRec);
+          if (attachedBbm && attachedBbm.id && deletingBbmIds && deletingBbmIds.has(String(attachedBbm.id))) {
+            delete item.bbmData;
+            if (item.draft) delete item.draft.bbmData;
+            if (typeof clearCachedBbmRecord === 'function') clearCachedBbmRecord(item);
+          } else {
+            if (attachedBbm && attachedBbm.id && hasBbmNominal(attachedBbm) && !isBbmLinkedToDkiOnlyTrip(attachedBbm)) {
+              const bbmRec = normalizeBbmRecordState({
+                ...attachedBbm,
+                noST: attachedBbm.noST || item.noST || '',
+                agenda: attachedBbm.agenda || item.agenda || '',
+                tripId: item.id,
+                tripCloudId: item.cloudId || attachedBbm.tripCloudId || null
+              });
+              if (bbmRec && !window._fallbackBbmFromTrips.has(bbmRec.id)) {
+                window._fallbackBbmFromTrips.set(bbmRec.id, bbmRec);
+              }
             }
+            cacheBbmRecord(item);
           }
-          cacheBbmRecord(item);
         }
         combined.push(item);
       });
@@ -1122,6 +1139,8 @@ async function syncBbmRecordsFromCloud(silent = true) {
         .select('*')
         .order('created_at', { ascending: false });
 
+      const deletingBbmIds = window._deletingBbmIds instanceof Set ? window._deletingBbmIds : null;
+
       if (error) {
         if (isMissingBbmCollectionError(error)) {
           hasBbmCollection = false;
@@ -1132,6 +1151,7 @@ async function syncBbmRecordsFromCloud(silent = true) {
         data.forEach(row => {
           const payload = row.payload_json || {};
           const uid = row.bbm_uid || payload.id || ('bbm_pb_' + row.id);
+          if (deletingBbmIds && deletingBbmIds.has(String(uid))) return;
           const merged = normalizeBbmRecordState({
             ...payload,
             id: uid,
@@ -1158,6 +1178,7 @@ async function syncBbmRecordsFromCloud(silent = true) {
       if (window._fallbackBbmFromTrips instanceof Map) {
         for (const [uid, fbRec] of window._fallbackBbmFromTrips.entries()) {
           if (!uid || !fbRec || !hasBbmNominal(fbRec)) continue;
+          if (deletingBbmIds && deletingBbmIds.has(String(uid))) continue;
           if (isBbmLinkedToDkiOnlyTrip(fbRec)) continue;
           const existing = bbmMap.get(uid);
           const merged = mergeBbmRecordsCleanly(existing, fbRec);
@@ -1175,6 +1196,7 @@ async function syncBbmRecordsFromCloud(silent = true) {
       const localArr = readRawLocalBbmList();
       localArr.forEach(locRec => {
         if (!locRec || !locRec.id || !hasBbmNominal(locRec)) return;
+        if (deletingBbmIds && deletingBbmIds.has(String(locRec.id))) return;
         if (locRec.id === 'bbm_sample' && !locRec.cloudId && (Number(locRec.nilaiTotal) || 0) <= 0) return;
         const prev = bbmMap.get(locRec.id);
         bbmMap.set(locRec.id, mergeBbmRecordsCleanly(prev, locRec));
@@ -1213,6 +1235,9 @@ async function syncBbmRecordsFromCloud(silent = true) {
 
       // Sinkronkan juga Map cache window._bbmCloudRecords untuk referensi cepat
       window._bbmCloudRecords = window._bbmCloudRecords || new Map();
+      if (deletingBbmIds) {
+        deletingBbmIds.forEach(delId => window._bbmCloudRecords.delete(String(delId)));
+      }
       mergedList.forEach(r => {
         if (r && r.id) window._bbmCloudRecords.set(String(r.id), r);
       });
@@ -1270,25 +1295,43 @@ async function pushUnsyncedBbmRecordsToCloud(showToast = true) {
 }
 window.pushUnsyncedBbmRecordsToCloud = pushUnsyncedBbmRecordsToCloud;
 
-async function removeBbmRecordFromCloud(cloudId, fallbackTripCloudId = null) {
+async function removeBbmRecordFromCloud(cloudId, fallbackTripCloudId = null, bbmUid = null) {
   const client = getSupabaseClient();
-  if (!client || !currentAuthUser) return;
+  if (!client || !currentAuthUser) return { ok: true };
   if (!isCurrentUserAdmin()) {
     alert('Hanya akun Admin yang memiliki izin menghapus data BBM dari Cloud.');
-    return;
+    return { ok: false, error: { message: 'Hanya akun Admin yang memiliki izin menghapus data BBM dari Cloud.' } };
   }
+  const isIgnoreableErr = (err) => {
+    if (!err) return true;
+    return err.status === 404 || isMissingBbmCollectionError(err);
+  };
   try {
     if (cloudId && !String(cloudId).startsWith('fb_')) {
       const res = await client.from('riwayat_bbm').delete().eq('id', cloudId);
-      if (res && res.error && !isMissingBbmCollectionError(res.error)) {
-        console.warn('Hapus riwayat_bbm warning:', res.error);
+      if (res && res.error && !isIgnoreableErr(res.error)) {
+        console.warn('Hapus riwayat_bbm error:', res.error);
+        return { ok: false, error: res.error };
+      }
+    }
+    if (bbmUid) {
+      const uidRes = await client.from('riwayat_bbm').delete().eq('bbm_uid', String(bbmUid));
+      if (uidRes && uidRes.error && !isIgnoreableErr(uidRes.error)) {
+        console.warn('Hapus riwayat_bbm by bbm_uid error:', uidRes.error);
+        return { ok: false, error: uidRes.error };
       }
     }
     if (fallbackTripCloudId) {
-      await client.from('riwayat_perjadin').delete().eq('id', fallbackTripCloudId);
+      const fbRes = await client.from('riwayat_perjadin').delete().eq('id', fallbackTripCloudId);
+      if (fbRes && fbRes.error && fbRes.error.status !== 404) {
+        console.warn('Hapus fallback riwayat_perjadin error:', fbRes.error);
+        return { ok: false, error: fbRes.error };
+      }
     }
+    return { ok: true };
   } catch (e) {
     console.warn('Gagal menghapus data BBM dari Cloud:', e);
+    return { ok: false, error: e };
   }
 }
 window.removeBbmRecordFromCloud = removeBbmRecordFromCloud;
@@ -1447,22 +1490,49 @@ async function autoSyncLocalTripsToCloud() {
 window.autoSyncLocalTripsToCloud = autoSyncLocalTripsToCloud;
 
 // Hapus data perjalanan dari Cloud Supabase
-async function removeTripFromCloud(cloudId) {
+async function removeTripFromCloud(cloudId, localTripId = null) {
   const client = getSupabaseClient();
-  if (!client || !currentAuthUser || !cloudId) return;
+  if (!client || !currentAuthUser || (!cloudId && !localTripId)) return { ok: true };
 
   if (!isCurrentUserAdmin()) {
     alert('Hanya akun Admin yang memiliki izin menghapus data dari Cloud.');
-    return;
+    return { ok: false, error: { message: 'Hanya akun Admin yang memiliki izin menghapus data dari Cloud.' } };
   }
 
   try {
-    await client
-      .from('riwayat_perjadin')
-      .delete()
-      .eq('id', cloudId);
+    if (cloudId) {
+      const res = await client
+        .from('riwayat_perjadin')
+        .delete()
+        .eq('id', cloudId);
+      if (res && res.error && res.error.status !== 404) {
+        console.warn('Gagal menghapus data dari Cloud:', res.error);
+        return { ok: false, error: res.error };
+      }
+    }
+    if (localTripId) {
+      const findRes = await client
+        .from('riwayat_perjadin')
+        .select('id')
+        .contains('payload_json', { id: String(localTripId) });
+      const matchedIds = (!findRes?.error && Array.isArray(findRes?.data))
+        ? findRes.data.map(r => r && r.id).filter(Boolean).filter(id => String(id) !== String(cloudId || ''))
+        : [];
+      for (const extraId of matchedIds) {
+        const delRes = await client
+          .from('riwayat_perjadin')
+          .delete()
+          .eq('id', extraId);
+        if (delRes && delRes.error && delRes.error.status !== 404) {
+          console.warn('Gagal menghapus duplikat Cloud:', delRes.error);
+          return { ok: false, error: delRes.error };
+        }
+      }
+    }
+    return { ok: true };
   } catch (e) {
     console.warn('Gagal menghapus data dari Cloud:', e);
+    return { ok: false, error: e };
   }
 }
 
