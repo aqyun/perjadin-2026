@@ -46,11 +46,14 @@ function renderRekapKuitansi() {
   const paymentText = [agenda || `Perjalanan dinas ke ${tujuanSummary && tujuanSummary !== '-' ? tujuanSummary : '-'}`, kegiatan ? `Output ${kegiatan}` : '']
     .filter(Boolean)
     .join(', ');
-  const isKKP = (document.getElementById('metodePembayaran')?.value || document.getElementById('lk_metodePembayaran')?.value || 'LS') === 'KKP';
+  const metode = typeof getActiveMetodePembayaran === 'function'
+    ? getActiveMetodePembayaran()
+    : (document.getElementById('rk_metodePembayaran')?.value || document.getElementById('metodePembayaran')?.value || document.getElementById('lk_metodePembayaran')?.value || 'LS');
+  const isKKP = metode === 'KKP';
 
   out.innerHTML = `
     <section class="kuitansi-area">
-      <h2 class="${isKKP ? 'kuitansi-kkp-title' : 'kuitansi-ls-title'}">${isKKP ? 'KUITANSI KKP' : 'KUITANSI LS'}</h2>
+      <h2 class="${isKKP ? 'kuitansi-kkp-title' : 'kuitansi-ls-title'}">KUITANSI ${metode}</h2>
       <div class="kuitansi-frame">
         <table class="kuitansi-reference">
           <tr><td>TA</td><td>:</td><td>${year}</td></tr>
@@ -659,7 +662,11 @@ function renderLembarKendali() {
   const tujuan = typeof getTripSummaryTujuanDisplay === 'function' ? getTripSummaryTujuanDisplay() : (typeof getTujuanDisplay === 'function' ? getTujuanDisplay(kotaTeks) : kotaTeks);
   const tujuanPerjalanan = (document.getElementById('agenda')?.value || '').trim() || tujuan;
   const akunKegiatan = `${document.getElementById('kodeKegiatan')?.value || ''}.${document.getElementById('kodeSubKegiatan')?.value || ''}.${document.getElementById('mak')?.value || ''}`;
-  const isKKP = (document.getElementById('metodePembayaran')?.value || document.getElementById('lk_metodePembayaran')?.value || 'LS') === 'KKP';
+  const metode = typeof getActiveMetodePembayaran === 'function'
+    ? getActiveMetodePembayaran()
+    : (document.getElementById('lk_metodePembayaran')?.value || document.getElementById('metodePembayaran')?.value || 'LS');
+  const isKKP = metode === 'KKP';
+  const kendaliSuffix = (metode === 'KKP' || metode === 'UM' || metode === 'UP') ? ` (${metode})` : '';
   const checklistItems = [
     'Surat Undangan (Jika Ada)',
     'Surat Tugas',
@@ -668,7 +675,7 @@ function renderLembarKendali() {
     'Daftar Rincian Perjalanan Dinas',
     'Daftar Rekap SPT',
     isKKP ? 'Daftar Pengeluaran Riil (DPR KKP)' : 'Daftar Pengeluaran Riil (DPR)',
-    isKKP ? 'Kuitansi KKP' : 'Kuitansi LS',
+    `Kuitansi ${metode}`,
     'Bukti Pembayaran Transportasi (Kereta/Pesawat/Kapal Laut/Bus)',
     'Boarding Pass',
     'Bukti Pembayaran Taksi, BBM, Tol',
@@ -712,7 +719,7 @@ function renderLembarKendali() {
         </tr>
       </table>
 
-      <div class="lembar-kendali-section-title lembar-kendali-section-title-checklist">${isKKP ? 'CHECKLIST PENGENDALIAN PERJALANAN DINAS (KKP)' : 'CHECKLIST PENGENDALIAN PERJALANAN DINAS'}</div>
+      <div class="lembar-kendali-section-title lembar-kendali-section-title-checklist">CHECKLIST PENGENDALIAN PERJALANAN DINAS${kendaliSuffix}</div>
       <table class="lembar-kendali-info">
         <colgroup>
           <col style="width:14%"><col style="width:13%"><col style="width:2%"><col style="width:35%">
@@ -887,6 +894,13 @@ function renderRekapRincian() {
     });
   });
 
+  if (rows.some(row => (row.biaya.ticketRefund || 0) > 0)) {
+    biayaColumns.push({
+      label: 'Refund Tiket',
+      value: biaya => -(biaya.ticketRefund || 0)
+    });
+  }
+
   const hasTransportCost = rows.some(row => (row.biaya.customCosts || []).some(item => item.isTransport && item.amount > 0));
   const hasDprCost = rows.some(row => row.biaya.dpr > 0);
   if (hasDprCost || hasTransportCost) {
@@ -969,14 +983,20 @@ function renderRekapRincian() {
               <td class="rekap-rincian-center">${formatTgl(row.segs.length ? row.segs[row.segs.length - 1].end : tanggalKembali)}</td>
               <td class="rekap-rincian-center">${row.days} hari</td>
               ${showUH ? `<td class="rekap-rincian-number">${rp(row.biaya.uh)}</td>` : ''}
-              ${biayaColumns.length ? biayaColumns.map(column => `<td class="rekap-rincian-number">${rp(column.value(row.biaya))}</td>`).join('') : '<td class="rekap-rincian-center">-</td>'}
+              ${biayaColumns.length ? biayaColumns.map(column => {
+                const v = column.value(row.biaya);
+                return `<td class="rekap-rincian-number">${v < 0 ? '- ' + rp(Math.abs(v)) : rp(v)}</td>`;
+              }).join('') : '<td class="rekap-rincian-center">-</td>'}
               <td class="rekap-rincian-number">${rp(row.biaya.total)}</td>
             </tr>
           `).join('')}
           <tr class="rekap-rincian-total">
             <td colspan="8" class="rekap-rincian-center">Jumlah</td>
             ${showUH ? `<td class="rekap-rincian-number">${rp(totalUangHarian)}</td>` : ''}
-            ${biayaColumns.length ? biayaColumns.map(column => `<td class="rekap-rincian-number">${rp(rows.reduce((total, row) => total + column.value(row.biaya), 0))}</td>`).join('') : '<td></td>'}
+            ${biayaColumns.length ? biayaColumns.map(column => {
+              const colSum = rows.reduce((total, row) => total + column.value(row.biaya), 0);
+              return `<td class="rekap-rincian-number">${colSum < 0 ? '- ' + rp(Math.abs(colSum)) : rp(colSum)}</td>`;
+            }).join('') : '<td></td>'}
             <td class="rekap-rincian-number">${rp(grandTotal)}</td>
           </tr>
         </tbody>

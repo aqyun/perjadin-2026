@@ -188,7 +188,7 @@ if (typeof document !== 'undefined' && !window._formulaEnterBound) {
     const target = e.target;
     if (!target || target.tagName !== 'INPUT') return;
     const isMoneyField = target.matches(
-      '.cockpit-ticket-amount, .emp-trans-amount, .cockpit-hotel-price, .cockpit-meal-price, .hotel-price, .manual-meal-price, .custom-cost-amount, .bbm-item-jumlah'
+      '.cockpit-ticket-amount, .emp-trans-amount, .cockpit-hotel-price, .cockpit-meal-price, .hotel-price, .manual-meal-price, .custom-cost-amount, .bbm-item-jumlah, .cockpit-refund-amount, #rc_hotelRefundAmount, #rc_ticketRefundAmount'
     );
     if (isMoneyField || isFormulaExpression(target.value)) {
       if (isMoneyField) {
@@ -335,8 +335,22 @@ function getNamaPelakuPerjadin(empIds) {
   return `${names[0]} dkk dan ${names.length - 1} Orang Lainnya`;
 }
 
+function normalizeMetodePembayaran(raw) {
+  const upper = String(raw || 'LS').trim().toUpperCase();
+  return ['UM', 'UP', 'LS', 'KKP'].includes(upper) ? upper : 'LS';
+}
+
+function getActiveMetodePembayaran() {
+  return normalizeMetodePembayaran(
+    document.getElementById('metodePembayaran')?.value
+    || document.getElementById('lk_metodePembayaran')?.value
+    || document.getElementById('rk_metodePembayaran')?.value
+    || 'LS'
+  );
+}
+
 function getPerjadinNamingInfo() {
-  const isKKP = ((document.getElementById('metodePembayaran')?.value || document.getElementById('lk_metodePembayaran')?.value || 'LS') === 'KKP');
+  const isKKP = getActiveMetodePembayaran() === 'KKP';
   const prefix = isKKP ? 'PERJADIN KKP' : 'PERJADIN';
 
   const tgl1 = document.getElementById('tglBerangkat')?.value;

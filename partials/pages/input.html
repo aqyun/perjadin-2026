@@ -224,7 +224,9 @@
               <label for="metodePembayaran">Jenis Berkas / Pembayaran <span class="req-star">*</span></label>
               <div class="field-control is-select">
                 <select id="metodePembayaran" onchange="onMetodePembayaranChange(this.value)">
-                  <option value="LS">LS (Pembayaran Langsung)</option>
+                  <option value="UM">UM (Uang Muka)</option>
+                  <option value="UP">UP (Uang Persediaan)</option>
+                  <option value="LS" selected>LS (Pembayaran Langsung)</option>
                   <option value="KKP">KKP (Kartu Kredit Pemerintah)</option>
                 </select>
               </div>

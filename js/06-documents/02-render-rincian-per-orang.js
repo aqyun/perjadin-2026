@@ -358,17 +358,32 @@ function buildRincianHtml(emp) {
     const representatifKet = (typeof isEmpOnlyDkiNoUh === 'function' ? isEmpOnlyDkiNoUh(emp.id) : (sbm && sbm.provinsi === 'DKI JAKARTA')) ? 'Dalam kota' : 'Luar kota';
     rincianRows += `<tr class="rincian-ket-row" data-merge-ket-up="true"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">Biaya Representatif<br><span style="padding-left:12px">${days} hari &nbsp; X &nbsp; ${rp(b.representatifRate)}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(b.representatif)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${representatifKet}</td></tr>`;
   }
-  if (cbHotel && b.hotel > 0) {
-    if (b.hotelDetails.length > 1) {
-      const totalHotelRows = b.hotelDetails.length;
-      rincianRows += b.hotelDetails.map((item, idx) => {
-        const isFirst = idx === 0;
-        const isLast = idx === totalHotelRows - 1;
-        return `<tr class="rincian-item-${isFirst ? 'main has-sub' : 'sub'}${isLast ? ' rincian-item-last' : ''}">${isFirst ? `<td class="tc rincian-no-cell" rowspan="${totalHotelRows}">${no++}</td>` : ''}<td class="live-editable" contenteditable="true">Penginapan/Hotel<br><span style="padding-left:12px">${item.nights} malam &nbsp; X &nbsp; ${rp(item.price)}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">${rp(item.total)}</td><td class="live-editable" contenteditable="true" style="vertical-align:bottom;">${escHtml(item.name)}</td></tr>`;
-      }).join('');
-    } else if (b.hotelDetails.length === 1) {
-      const item = b.hotelDetails[0];
-      rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">Penginapan/Hotel<br><span style="padding-left:12px">${item.nights} malam &nbsp; X &nbsp; ${rp(item.price)}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(item.total)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${escHtml(item.name)}</td></tr>`;
+  const hotelGrossVal = (b.hotelGross !== undefined ? b.hotelGross : b.hotel) || 0;
+  const hotelRefundVal = b.hotelRefund || 0;
+  const hotelRefundItems = (Array.isArray(b.hotelRefundItems) && b.hotelRefundItems.length > 0)
+    ? b.hotelRefundItems
+    : (hotelRefundVal > 0 ? [{ note: b.hotelRefundNote || '', amount: hotelRefundVal }] : []);
+  if (cbHotel && (hotelGrossVal > 0 || b.hotel > 0)) {
+    const hasHotelRefund = hotelRefundItems.length > 0;
+    const hotelRefundRowHtml = hotelRefundItems.map((item, idx) => {
+      const isLastRefund = idx === hotelRefundItems.length - 1;
+      const refTarget = item.targetLabel && item.targetLabel !== 'Lainnya / Umum' ? item.targetLabel : 'Penginapan';
+      return `<tr class="rincian-item-sub${isLastRefund ? ' rincian-item-last' : ''}"><td class="live-editable" contenteditable="true" style="padding-left:14px;font-style:italic;">* Potongan / Refund ${escHtml(refTarget)}</td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">- ${rp(item.amount)}</td><td class="live-editable" contenteditable="true" style="vertical-align:bottom;">${escHtml(item.note || '')}</td></tr>`;
+    }).join('');
+    if (b.hotelDetails.length > 0) {
+      const totalHotelRows = b.hotelDetails.length + hotelRefundItems.length;
+      if (totalHotelRows > 1) {
+        rincianRows += b.hotelDetails.map((item, idx) => {
+          const isFirst = idx === 0;
+          const isLast = !hasHotelRefund && idx === b.hotelDetails.length - 1;
+          return `<tr class="rincian-item-${isFirst ? 'main has-sub' : 'sub'}${isLast ? ' rincian-item-last' : ''}">${isFirst ? `<td class="tc rincian-no-cell" rowspan="${totalHotelRows}">${no++}</td>` : ''}<td class="live-editable" contenteditable="true">Penginapan/Hotel<br><span style="padding-left:12px">${item.nights} malam &nbsp; X &nbsp; ${rp(item.price)}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">${rp(item.total)}</td><td class="live-editable" contenteditable="true" style="vertical-align:bottom;">${escHtml(item.name)}</td></tr>`;
+        }).join('') + hotelRefundRowHtml;
+      } else {
+        const item = b.hotelDetails[0];
+        rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">Penginapan/Hotel<br><span style="padding-left:12px">${item.nights} malam &nbsp; X &nbsp; ${rp(item.price)}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(item.total)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${escHtml(item.name)}</td></tr>`;
+      }
+    } else if (hasHotelRefund) {
+      rincianRows += `<tr class="rincian-item-main has-sub"><td class="tc rincian-no-cell" rowspan="${1 + hotelRefundItems.length}">${no++}</td><td class="live-editable" contenteditable="true">Penginapan/Hotel<br><span style="padding-left:12px">${nights} malam &nbsp; X &nbsp; ${rp(getHotelRate(sbm,emp.gol))}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">${rp(hotelGrossVal)}</td><td class="live-editable" contenteditable="true" style="vertical-align:bottom;"></td></tr>` + hotelRefundRowHtml;
     } else {
       rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">Penginapan/Hotel<br><span style="padding-left:12px">${nights} malam &nbsp; X &nbsp; ${rp(getHotelRate(sbm,emp.gol))}</span></td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(b.hotel)}</td><td class="rincian-ket-cell live-editable" contenteditable="true"></td></tr>`;
     }
@@ -378,14 +393,114 @@ function buildRincianHtml(emp) {
   const transportCosts = b.customCosts.filter(item => item.isTransport && item.amount > 0);
   const otherCosts = b.customCosts.filter(item => !item.isTransport && !item.isTicket && item.amount > 0);
 
+  const getTicketGroupKey = (name) => {
+    const n = String(name || '').toLowerCase();
+    if (/whoosh|kcic|cepat/.test(n)) return 'whoosh';
+    if (/pesawat|flight|udara|garuda|citilink|lion|batik|airasia|super\s*air|pelita/.test(n)) return 'pesawat';
+    if (/kereta|kai|\bka\b|argo|taksaka|bima|sembrani|lodaya/.test(n)) return 'kereta';
+    if (/kapal|pelni|ferry|fery|laut|\bkm\b|penyeberangan/.test(n)) return 'kapal';
+    const base = String(name || '').replace(/\s*\((Berangkat|Pulang|PP|Pergi)\)\s*/gi, '').trim().toLowerCase();
+    return 'other:' + (base || 'tiket');
+  };
+
+  const ticketGroups = [];
+  const groupByKey = new Map();
+  const groupByTicketId = new Map();
+  const addTicketToGroup = (entry) => {
+    const gKey = getTicketGroupKey(entry.label);
+    let grp = groupByKey.get(gKey);
+    if (!grp) {
+      grp = { key: gKey, tickets: [], refunds: [] };
+      groupByKey.set(gKey, grp);
+      ticketGroups.push(grp);
+    }
+    grp.tickets.push(entry);
+    if (entry.ticketId) groupByTicketId.set(entry.ticketId, grp);
+  };
+
   if (cbTiket && b.tiket > 0) {
-    const ticketRoute = [kotaAsal, kotaTujuan].filter(Boolean).join(' - ');
-    rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">Tiket Pesawat PP</td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(b.tiket)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${ticketRoute}</td></tr>`;
+    addTicketToGroup({
+      ticketId: 'sbm_tiket',
+      label: 'Tiket Pesawat PP',
+      code: '',
+      route: [kotaAsal, kotaTujuan].filter(Boolean).join(' - '),
+      amount: b.tiket
+    });
   }
   ticketCosts.forEach(item => {
-    const route = [item.pickup, item.dropoff].filter(Boolean).join(' - ');
-    rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">${escHtml(item.name)}</td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(item.amount)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${escHtml(route)}</td></tr>`;
+    addTicketToGroup({
+      ticketId: item.ticketId || '',
+      label: item.name,
+      code: String(item.code || '').trim(),
+      route: [item.pickup, item.dropoff].filter(Boolean).join(' - '),
+      amount: item.amount
+    });
   });
+
+  const ticketRefundItems = (Array.isArray(b.ticketRefundItems) && b.ticketRefundItems.length > 0)
+    ? b.ticketRefundItems
+    : ((b.ticketRefund || 0) > 0 ? [{ targetKey: '', targetLabel: '', note: b.ticketRefundNote || '', amount: b.ticketRefund }] : []);
+
+  const unmatchedTicketRefunds = [];
+  ticketRefundItems.forEach(refItem => {
+    let targetGrp = refItem.targetKey ? groupByTicketId.get(refItem.targetKey) : null;
+    if (!targetGrp && refItem.targetLabel) {
+      targetGrp = groupByKey.get(getTicketGroupKey(refItem.targetLabel)) || null;
+    }
+    if (!targetGrp && ticketGroups.length === 1) {
+      targetGrp = ticketGroups[0];
+    }
+    if (targetGrp) targetGrp.refunds.push(refItem);
+    else unmatchedTicketRefunds.push(refItem);
+  });
+
+  ticketGroups.forEach(grp => {
+    const groupRowsTotal = grp.tickets.length + grp.refunds.length;
+    if (groupRowsTotal === 1) {
+      const entry = grp.tickets[0];
+      const descHtml = entry.code
+        ? `${escHtml(entry.label)}<br><span style="padding-left:12px">${escHtml(entry.code)}</span>`
+        : escHtml(entry.label);
+      rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">${descHtml}</td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(entry.amount)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${escHtml(entry.route)}</td></tr>`;
+    } else if (groupRowsTotal > 1) {
+      const groupNoCell = `<td class="tc rincian-no-cell" rowspan="${groupRowsTotal}">${no++}</td>`;
+      const ticketRowsHtml = grp.tickets.map((entry, idx) => {
+        const isFirst = idx === 0;
+        const isLast = grp.refunds.length === 0 && idx === grp.tickets.length - 1;
+        const descHtml = entry.code
+          ? `${escHtml(entry.label)}<br><span style="padding-left:12px">${escHtml(entry.code)}</span>`
+          : escHtml(entry.label);
+        return `<tr class="rincian-item-${isFirst ? 'main has-sub' : 'sub'}${isLast ? ' rincian-item-last' : ''}">${isFirst ? groupNoCell : ''}<td class="live-editable" contenteditable="true">${descHtml}</td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">${rp(entry.amount)}</td><td class="live-editable" contenteditable="true" style="vertical-align:bottom;">${escHtml(entry.route)}</td></tr>`;
+      }).join('');
+      const refundRowsHtml = grp.refunds.map((refItem, idx) => {
+        const isLast = idx === grp.refunds.length - 1;
+        const refTitle = refItem.targetLabel && refItem.targetLabel !== 'Lainnya / Umum'
+          ? `* Potongan / Refund ${escHtml(refItem.targetLabel)}`
+          : '* Potongan / Refund Tiket';
+        return `<tr class="rincian-item-sub${isLast ? ' rincian-item-last' : ''}"><td class="live-editable" contenteditable="true" style="padding-left:14px;font-style:italic;">${refTitle}</td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">- ${rp(refItem.amount)}</td><td class="live-editable" contenteditable="true" style="vertical-align:bottom;">${escHtml(refItem.note || '')}</td></tr>`;
+      }).join('');
+      rincianRows += ticketRowsHtml + refundRowsHtml;
+    }
+  });
+
+  if (unmatchedTicketRefunds.length === 1) {
+    const refItem = unmatchedTicketRefunds[0];
+    const refLabel = refItem.targetLabel && refItem.targetLabel !== 'Lainnya / Umum'
+      ? `Potongan / Refund ${escHtml(refItem.targetLabel)}`
+      : 'Potongan / Refund Tiket';
+    rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true" style="font-style:italic;">${refLabel}</td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">- ${rp(refItem.amount)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${escHtml(refItem.note || '')}</td></tr>`;
+  } else if (unmatchedTicketRefunds.length > 1) {
+    const totalUR = unmatchedTicketRefunds.length;
+    const noCell = `<td class="tc rincian-no-cell" rowspan="${totalUR}">${no++}</td>`;
+    rincianRows += unmatchedTicketRefunds.map((refItem, idx) => {
+      const isFirst = idx === 0;
+      const isLast = idx === totalUR - 1;
+      const refTitle = refItem.targetLabel && refItem.targetLabel !== 'Lainnya / Umum'
+        ? `* Potongan / Refund ${escHtml(refItem.targetLabel)}`
+        : '* Potongan / Refund Tiket';
+      return `<tr class="rincian-item-${isFirst ? 'main has-sub' : 'sub'}${isLast ? ' rincian-item-last' : ''}">${isFirst ? noCell : ''}<td class="live-editable" contenteditable="true" style="padding-left:14px;font-style:italic;">${refTitle}</td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:bottom;">- ${rp(refItem.amount)}</td><td class="live-editable" contenteditable="true" style="vertical-align:bottom;">${escHtml(refItem.note || '')}</td></tr>`;
+    }).join('');
+  }
   otherCosts.forEach(item => {
     const route = [item.pickup, item.dropoff].filter(Boolean).join(' - ');
     rincianRows += `<tr class="rincian-ket-row"><td class="tc">${no++}</td><td class="live-editable" contenteditable="true">${escHtml(item.name)}</td><td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()">${rp(item.amount)}</td><td class="rincian-ket-cell live-editable" contenteditable="true">${escHtml(route)}</td></tr>`;

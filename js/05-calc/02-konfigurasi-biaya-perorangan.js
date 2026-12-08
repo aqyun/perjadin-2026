@@ -39,7 +39,15 @@ function getDefaultCostConfig(empId) {
     hotelNights: rawHotelNights || 1,
     hotelPrice: rawHotelPrice,
     hotels: [],
-    tickets: []
+    hotelRefundActive: false,
+    hotelRefundAmount: 0,
+    hotelRefundNote: '',
+    hotelRefunds: [],
+    tickets: [],
+    ticketRefundActive: false,
+    ticketRefundAmount: 0,
+    ticketRefundNote: '',
+    ticketRefunds: []
   };
 }
 
@@ -178,11 +186,44 @@ function updateCockpitKpi(targetEmpId) {
   if (kpiSubEl) kpiSubEl.innerHTML = `<strong>${typeof escHtml === 'function' ? escHtml(emp.nama) : emp.nama}</strong> &bull; ${emp.nip ? 'NIP ' + (typeof escHtml === 'function' ? escHtml(emp.nip) : emp.nip) : 'Gol. ' + (typeof escHtml === 'function' ? escHtml(emp.gol) : emp.gol)}`;
   if (kpiUhVal) kpiUhVal.textContent = typeof rp === 'function' ? rp(b.uh) : 'Rp ' + b.uh;
   if (kpiHotelVal) kpiHotelVal.textContent = typeof rp === 'function' ? rp(b.hotel) : 'Rp ' + b.hotel;
-  const ticketTotal = b.tiket + (b.customCosts.filter(c => c.isTicket).reduce((s, c) => s + c.amount, 0));
+  const ticketTotal = b.ticketNet !== undefined
+    ? b.ticketNet
+    : Math.max(0, b.tiket + (b.customCosts.filter(c => c.isTicket).reduce((s, c) => s + c.amount, 0)) - (b.ticketRefund || 0));
   if (kpiTiketVal) kpiTiketVal.textContent = typeof rp === 'function' ? rp(ticketTotal) : 'Rp ' + ticketTotal;
   const transTotal = b.dpr + (b.customCosts.filter(c => c.isTransport).reduce((s, c) => s + c.amount, 0));
   if (kpiTransportVal) kpiTransportVal.textContent = typeof rp === 'function' ? rp(transTotal) : 'Rp ' + transTotal;
 
+  const fmtMoney = (v) => (typeof rp === 'function' ? rp(v) : 'Rp ' + v);
+  const hotelGrossEl = document.getElementById('rc_hotelGrossVal');
+  const hotelRefundNegEl = document.getElementById('rc_hotelRefundNeg');
+  const hotelNetValEl = document.getElementById('rc_hotelNetVal');
+  if (hotelGrossEl) hotelGrossEl.textContent = fmtMoney(b.hotelGross !== undefined ? b.hotelGross : b.hotel);
+  if (hotelRefundNegEl) hotelRefundNegEl.textContent = b.hotelRefund > 0 ? `- ${fmtMoney(b.hotelRefund)}` : '- Rp 0';
+  if (hotelNetValEl) hotelNetValEl.textContent = fmtMoney(b.hotel);
+
+  const ticketGrossEl = document.getElementById('rc_ticketGrossVal');
+  const ticketRefundNegEl = document.getElementById('rc_ticketRefundNeg');
+  const ticketNetValEl = document.getElementById('rc_ticketNetVal');
+  const ticketGrossVal = b.ticketGross !== undefined ? b.ticketGross : (ticketTotal + (b.ticketRefund || 0));
+  if (ticketGrossEl) ticketGrossEl.textContent = fmtMoney(ticketGrossVal);
+  if (ticketRefundNegEl) ticketRefundNegEl.textContent = b.ticketRefund > 0 ? `- ${fmtMoney(b.ticketRefund)}` : '- Rp 0';
+  if (ticketNetValEl) ticketNetValEl.textContent = fmtMoney(ticketTotal);
+
+  const ticketBadgeEl = document.getElementById('rc_ticketTotalBadge');
+  if (ticketBadgeEl) {
+    const cfg = getEmployeeCostConfig(empId);
+    const manualTotal = (cfg.tickets || []).reduce((sum, t) => sum + (t.amount || 0), 0);
+    if (b.ticketRefund > 0) {
+      ticketBadgeEl.innerHTML = `Total Tiket (Net): <strong>${fmtMoney(b.ticketNet)}</strong> <span style="font-size:11px;color:#dc2626;font-weight:600;">(Gross ${fmtMoney(b.ticketGross)} - Refund ${fmtMoney(b.ticketRefund)})</span>`;
+    } else {
+      ticketBadgeEl.innerHTML = `Total Tiket: <strong>${fmtMoney(manualTotal)}</strong>`;
+    }
+  }
+
+  if (typeof refreshCockpitRefundTargetSelects === 'function') {
+    refreshCockpitRefundTargetSelects(empId, 'hotel');
+    refreshCockpitRefundTargetSelects(empId, 'ticket');
+  }
   if (typeof renderRincianEmpPills === 'function') renderRincianEmpPills();
 }
 
@@ -430,11 +471,25 @@ function renderRincianCockpit(targetEmpId) {
 
   renderCockpitManualHotels(empId);
 
+  const hasHotelRefundEl = document.getElementById('rc_hasHotelRefund');
+  const hotelRefundBodyEl = document.getElementById('rc_hotelRefundBody');
+  if (hasHotelRefundEl) hasHotelRefundEl.checked = !!cfg.hotelRefundActive;
+  if (hotelRefundBodyEl) hotelRefundBodyEl.style.display = cfg.hotelRefundActive ? 'block' : 'none';
+  renderCockpitRefundList(empId, 'hotel');
+
   // Pane 3: Tiket
   renderCockpitTickets(empId);
 
+  const hasTicketRefundEl = document.getElementById('rc_hasTicketRefund');
+  const ticketRefundBodyEl = document.getElementById('rc_ticketRefundBody');
+  if (hasTicketRefundEl) hasTicketRefundEl.checked = !!cfg.ticketRefundActive;
+  if (ticketRefundBodyEl) ticketRefundBodyEl.style.display = cfg.ticketRefundActive ? 'block' : 'none';
+  renderCockpitRefundList(empId, 'ticket');
+
   // Pane 4: Transport
   renderRincianTransportEditor(empId);
+
+  updateCockpitKpi(empId);
 
   // Keep active cockpit tab visible
   if (typeof switchCockpitTab === 'function') {
@@ -1219,6 +1274,63 @@ function stepHotelManualNights(delta) {
   onCockpitHotelChange(false, el);
 }
 
+function getTicketFieldMeta(name, dir = 'pp') {
+  const n = String(name || '').toLowerCase();
+  const isPP = dir === 'pp';
+  const isPulang = dir === 'pulang';
+  if (/pesawat|flight|udara|garuda|citilink|lion|batik|airasia|super\s*air|pelita/.test(n)) {
+    return {
+      codeLabel: 'No. Penerbangan',
+      codePlaceholder: 'Mis: AK849, GA204',
+      routeLabel: 'Rute Bandara',
+      routePlaceholder: isPP ? 'Mis: CGK - SBY (PP)' : (isPulang ? 'Mis: SBY - CGK' : 'Mis: CGK - SBY')
+    };
+  }
+  if (/whoosh|kcic|cepat/.test(n)) {
+    return {
+      codeLabel: 'No. Kereta / ID',
+      codePlaceholder: 'Mis: G1234',
+      routeLabel: 'Stasiun Asal - Tujuan',
+      routePlaceholder: isPP ? 'Mis: Halim - Tegalluar (PP)' : (isPulang ? 'Mis: Padalarang - Halim' : 'Mis: Halim - Padalarang')
+    };
+  }
+  if (/kereta|kai|\bka\b|argo|taksaka|bima|sembrani|lodaya/.test(n)) {
+    return {
+      codeLabel: 'Nama Kereta',
+      codePlaceholder: 'Mis: Anggrek, Argo Lawu',
+      routeLabel: 'Stasiun Asal - Tujuan',
+      routePlaceholder: isPP ? 'Mis: Gambir - Tugu (PP)' : (isPulang ? 'Mis: Tugu - Gambir' : 'Mis: Gambir - Tugu')
+    };
+  }
+  if (/kapal|pelni|ferry|fery|laut|\bkm\b|penyeberangan/.test(n)) {
+    return {
+      codeLabel: 'Nama / No. Kapal',
+      codePlaceholder: 'Mis: KM Kelud',
+      routeLabel: 'Pelabuhan / Tujuan',
+      routePlaceholder: isPP ? 'Mis: Tg. Priok - Makassar (PP)' : (isPulang ? 'Mis: Makassar - Tg. Priok' : 'Mis: Tg. Priok - Makassar')
+    };
+  }
+  return {
+    codeLabel: 'ID / No. Tiket',
+    codePlaceholder: 'Mis: AK849 / KA 10',
+    routeLabel: 'Rute / Asal - Tujuan',
+    routePlaceholder: isPP ? 'Mis: Asal - Tujuan (PP)' : 'Mis: Asal - Tujuan'
+  };
+}
+
+function updateCockpitTicketRowHints(row, name, dir) {
+  if (!row) return;
+  const meta = getTicketFieldMeta(name, dir);
+  const codeLabelEl = row.querySelector('.cockpit-ticket-code-label');
+  const codeInputEl = row.querySelector('.cockpit-ticket-code');
+  const routeLabelEl = row.querySelector('.cockpit-ticket-route-label');
+  const routeInputEl = row.querySelector('.cockpit-ticket-route');
+  if (codeLabelEl) codeLabelEl.textContent = meta.codeLabel;
+  if (codeInputEl) codeInputEl.placeholder = meta.codePlaceholder;
+  if (routeLabelEl) routeLabelEl.textContent = meta.routeLabel;
+  if (routeInputEl) routeInputEl.placeholder = meta.routePlaceholder;
+}
+
 function renderCockpitTickets(empId) {
   const container = document.getElementById('rc_ticketList');
   const totalBadge = document.getElementById('rc_ticketTotalBadge');
@@ -1232,18 +1344,20 @@ function renderCockpitTickets(empId) {
     container.innerHTML = `
       <div class="emp-trans-empty">
         Belum ada tiket perjalanan untuk pegawai ini.
-        Gunakan tombol <strong>+ Kereta Api</strong>, <strong>+ Pesawat</strong>, atau <strong>+ Tiket Terpisah</strong> di atas.
+        Gunakan tombol <strong>+ Kereta Api</strong>, <strong>+ Pesawat</strong>, <strong>+ Whoosh</strong>, atau <strong>+ Kapal Laut</strong> di atas.
       </div>`;
   } else {
+    const fmtAttr = (v) => (typeof escHtml === 'function' ? escHtml(v || '') : String(v || '').replace(/"/g, '&quot;'));
     container.innerHTML = tickets.map((t, idx) => {
       total += (t.amount || 0);
       const dispAmount = t.amount > 0 ? (typeof rp === 'function' ? rp(t.amount) : 'Rp ' + t.amount) : '';
       const dir = t.direction || 'pp';
+      const meta = getTicketFieldMeta(t.name, dir);
       return `
-        <div class="emp-trans-row" data-idx="${idx}">
+        <div class="emp-trans-row cockpit-ticket-row" data-idx="${idx}">
           <div class="emp-trans-col emp-trans-name-col">
             <label class="emp-trans-label">Jenis Tiket</label>
-            <input type="text" class="cockpit-ticket-name" placeholder="Tiket Kereta Api / Pesawat..." value="${typeof escHtml === 'function' ? escHtml(t.name || '') : (t.name || '')}" oninput="onCockpitTicketChange(this, ${idx}, false)" onblur="onCockpitTicketChange(this, ${idx}, true)">
+            <input type="text" class="cockpit-ticket-name" placeholder="Tiket Pesawat / Kereta / Kapal..." value="${fmtAttr(t.name)}" oninput="onCockpitTicketChange(this, ${idx}, false)" onblur="onCockpitTicketChange(this, ${idx}, true)">
           </div>
           <div class="emp-trans-col emp-trans-dir-col">
             <label class="emp-trans-label">Perjalanan / Arah</label>
@@ -1253,9 +1367,13 @@ function renderCockpitTickets(empId) {
               <option value="pulang" ${dir === 'pulang' ? 'selected' : ''}>Pulang Saja</option>
             </select>
           </div>
+          <div class="emp-trans-col emp-trans-code-col">
+            <label class="emp-trans-label cockpit-ticket-code-label">${meta.codeLabel}</label>
+            <input type="text" class="cockpit-ticket-code" placeholder="${meta.codePlaceholder}" value="${fmtAttr(t.code)}" oninput="onCockpitTicketChange(this, ${idx}, false)" onblur="onCockpitTicketChange(this, ${idx}, true)">
+          </div>
           <div class="emp-trans-col emp-trans-route-col">
-            <label class="emp-trans-label">Rute Perjalanan</label>
-            <input type="text" class="cockpit-ticket-route" placeholder="Contoh: Jakarta - Yogyakarta (PP)" value="${typeof escHtml === 'function' ? escHtml(t.route || '') : (t.route || '')}" oninput="onCockpitTicketChange(this, ${idx}, false)" onblur="onCockpitTicketChange(this, ${idx}, true)">
+            <label class="emp-trans-label cockpit-ticket-route-label">${meta.routeLabel}</label>
+            <input type="text" class="cockpit-ticket-route" placeholder="${meta.routePlaceholder}" value="${fmtAttr(t.route)}" oninput="onCockpitTicketChange(this, ${idx}, false)" onblur="onCockpitTicketChange(this, ${idx}, true)">
           </div>
           <div class="emp-trans-col emp-trans-amount-col">
             <label class="emp-trans-label">Harga Tiket (Rp)</label>
@@ -1271,7 +1389,14 @@ function renderCockpitTickets(empId) {
   }
 
   if (totalBadge) {
-    totalBadge.innerHTML = `Total Tiket: <strong>${typeof rp === 'function' ? rp(total) : 'Rp ' + total}</strong>`;
+    const emp = typeof employees !== 'undefined' ? employees.find(e => e.id === empId) : null;
+    const b = emp && typeof hitungBiaya === 'function' ? hitungBiaya(emp) : null;
+    const fmtMoney = (v) => (typeof rp === 'function' ? rp(v) : 'Rp ' + v);
+    if (b && b.ticketRefund > 0) {
+      totalBadge.innerHTML = `Total Tiket (Net): <strong>${fmtMoney(b.ticketNet)}</strong> <span style="font-size:11px;color:#dc2626;font-weight:600;">(Gross ${fmtMoney(b.ticketGross)} - Refund ${fmtMoney(b.ticketRefund)})</span>`;
+    } else {
+      totalBadge.innerHTML = `Total Tiket: <strong>${fmtMoney(total)}</strong>`;
+    }
   }
 }
 
@@ -1288,24 +1413,14 @@ function onCockpitTicketDirectionChange(selectEl, idx) {
   cfg.isCustomized = true;
   cfg.tickets[idx].direction = dir;
 
-  const kotaAsal = document.getElementById('cfg_kotaAsal')?.value || 'Jakarta';
-  const empTujuan = typeof getEmpTujuanDisplay === 'function' ? getEmpTujuanDisplay(empId) : '';
-  const kotaTujuan = (empTujuan && empTujuan !== '-') ? empTujuan : (document.getElementById('kotaTujuan')?.value || '');
-
-  let newRoute = '';
-  if (dir === 'pp') {
-    newRoute = (kotaAsal && kotaTujuan) ? `${kotaAsal} - ${kotaTujuan} (PP)` : '';
-  } else if (dir === 'pergi') {
-    newRoute = (kotaAsal && kotaTujuan) ? `${kotaAsal} - ${kotaTujuan}` : '';
-  } else if (dir === 'pulang') {
-    newRoute = (kotaAsal && kotaTujuan) ? `${kotaTujuan} - ${kotaAsal}` : '';
-  }
-
-  if (newRoute) {
-    cfg.tickets[idx].route = newRoute;
-    const row = selectEl.closest ? selectEl.closest('.emp-trans-row') : selectEl.parentElement?.closest('.emp-trans-row');
+  const row = selectEl.closest ? selectEl.closest('.emp-trans-row') : selectEl.parentElement?.closest('.emp-trans-row');
+  const existingRoute = String(cfg.tickets[idx].route || '').trim();
+  if (existingRoute) {
+    const cleanedRoute = existingRoute.replace(/\s*\(PP\)\s*$/i, '').trim();
+    const updatedRoute = dir === 'pp' ? `${cleanedRoute} (PP)` : cleanedRoute;
+    cfg.tickets[idx].route = updatedRoute;
     const routeInput = row ? row.querySelector('.cockpit-ticket-route') : null;
-    if (routeInput) routeInput.value = newRoute;
+    if (routeInput) routeInput.value = updatedRoute;
   }
 
   // Update suggested name if generic
@@ -1318,11 +1433,11 @@ function onCockpitTicketDirectionChange(selectEl, idx) {
     else if (dir === 'pp') suggestedName = baseName;
 
     cfg.tickets[idx].name = suggestedName;
-    const row = selectEl.closest ? selectEl.closest('.emp-trans-row') : selectEl.parentElement?.closest('.emp-trans-row');
     const nameInput = row ? row.querySelector('.cockpit-ticket-name') : null;
     if (nameInput) nameInput.value = suggestedName;
   }
 
+  updateCockpitTicketRowHints(row, cfg.tickets[idx].name, dir);
   updateCockpitKpi(empId);
   if (typeof renderRincian === 'function') renderRincian();
 }
@@ -1337,24 +1452,12 @@ function addCockpitTicketPreset(name, direction = 'pp') {
   cfg.isCustomized = true;
   if (!cfg.tickets) cfg.tickets = [];
 
-  const kotaAsal = document.getElementById('cfg_kotaAsal')?.value || 'Jakarta';
-  const empTujuan = typeof getEmpTujuanDisplay === 'function' ? getEmpTujuanDisplay(empId) : '';
-  const kotaTujuan = (empTujuan && empTujuan !== '-') ? empTujuan : (document.getElementById('kotaTujuan')?.value || '');
-
-  let defaultRoute = '';
-  if (direction === 'pergi') {
-    defaultRoute = (kotaAsal && kotaTujuan) ? `${kotaAsal} - ${kotaTujuan}` : '';
-  } else if (direction === 'pulang') {
-    defaultRoute = (kotaAsal && kotaTujuan) ? `${kotaTujuan} - ${kotaAsal}` : '';
-  } else {
-    defaultRoute = (kotaAsal && kotaTujuan) ? `${kotaAsal} - ${kotaTujuan} (PP)` : '';
-  }
-
   cfg.tickets.push({
     id: 'tkt_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
     name: name,
     direction: direction,
-    route: defaultRoute,
+    code: '',
+    route: '',
     amount: 0
   });
 
@@ -1374,18 +1477,12 @@ function addCockpitSeparateTicketsPreset(name = 'Tiket Kereta Api') {
   cfg.isCustomized = true;
   if (!cfg.tickets) cfg.tickets = [];
 
-  const kotaAsal = document.getElementById('cfg_kotaAsal')?.value || 'Jakarta';
-  const empTujuan = typeof getEmpTujuanDisplay === 'function' ? getEmpTujuanDisplay(empId) : '';
-  const kotaTujuan = (empTujuan && empTujuan !== '-') ? empTujuan : (document.getElementById('kotaTujuan')?.value || '');
-
-  const rutePergi = (kotaAsal && kotaTujuan) ? `${kotaAsal} - ${kotaTujuan}` : '';
-  const rutePulang = (kotaAsal && kotaTujuan) ? `${kotaTujuan} - ${kotaAsal}` : '';
-
   cfg.tickets.push({
     id: 'tkt_' + Date.now() + '_dep_' + Math.random().toString(36).substr(2, 4),
     name: `${name} (Berangkat)`,
     direction: 'pergi',
-    route: rutePergi,
+    code: '',
+    route: '',
     amount: 0
   });
 
@@ -1393,7 +1490,8 @@ function addCockpitSeparateTicketsPreset(name = 'Tiket Kereta Api') {
     id: 'tkt_' + Date.now() + '_ret_' + Math.random().toString(36).substr(2, 4),
     name: `${name} (Pulang)`,
     direction: 'pulang',
-    route: rutePulang,
+    code: '',
+    route: '',
     amount: 0
   });
 
@@ -1435,14 +1533,17 @@ function onCockpitTicketChange(inputEl, idx, isBlur = false) {
 
   const nameVal = row.querySelector('.cockpit-ticket-name')?.value || '';
   const dirVal = row.querySelector('.cockpit-ticket-direction')?.value || cfg.tickets[idx].direction || 'pp';
+  const codeVal = row.querySelector('.cockpit-ticket-code')?.value || '';
   const routeVal = row.querySelector('.cockpit-ticket-route')?.value || '';
   let amountVal = (typeof parseNumber === 'function' ? parseNumber(row.querySelector('.cockpit-ticket-amount')?.value) : Number(row.querySelector('.cockpit-ticket-amount')?.value)) || 0;
 
   cfg.isCustomized = true;
   cfg.tickets[idx].name = nameVal;
   cfg.tickets[idx].direction = dirVal;
+  cfg.tickets[idx].code = codeVal;
   cfg.tickets[idx].route = routeVal;
   cfg.tickets[idx].amount = amountVal;
+  updateCockpitTicketRowHints(row, nameVal, dirVal);
 
   const sbm = typeof getEmpSbm === 'function' ? getEmpSbm(empId) : (typeof getSBM === 'function' ? getSBM() : null);
 
@@ -1480,5 +1581,336 @@ function onCockpitTicketChange(inputEl, idx, isBlur = false) {
 
   updateCockpitKpi(empId);
   if (typeof renderRincian === 'function') renderRincian();
+}
+
+const COCKPIT_REFUND_SPEC = {
+  hotel: {
+    toggleId: 'rc_hasHotelRefund',
+    bodyId: 'rc_hotelRefundBody',
+    listId: 'rc_hotelRefundList',
+    activeKey: 'hotelRefundActive',
+    listKey: 'hotelRefunds',
+    amountKey: 'hotelRefundAmount',
+    noteKey: 'hotelRefundNote',
+    targetLabel: 'Hotel yang Di-refund',
+    notePlaceholder: 'Contoh: Reschedule / cancel 1 malam',
+    emptyText: 'Belum ada baris refund hotel. Klik <strong>+ Tambah Baris Refund Hotel</strong> untuk menambahkan.'
+  },
+  ticket: {
+    toggleId: 'rc_hasTicketRefund',
+    bodyId: 'rc_ticketRefundBody',
+    listId: 'rc_ticketRefundList',
+    activeKey: 'ticketRefundActive',
+    listKey: 'ticketRefunds',
+    amountKey: 'ticketRefundAmount',
+    noteKey: 'ticketRefundNote',
+    targetLabel: 'Tiket yang Di-refund',
+    notePlaceholder: 'Contoh: Reschedule / selisih / pembatalan',
+    emptyText: 'Belum ada baris refund tiket. Klik <strong>+ Tambah Baris Refund Tiket</strong> untuk menambahkan.'
+  }
+};
+
+function getActiveCockpitEmpId() {
+  const select = document.getElementById('rincianPegawai');
+  if (!select || select.value === '') return null;
+  const empId = Number(select.value);
+  return isNaN(empId) ? null : empId;
+}
+
+function getCockpitRefundTargetOptions(empId, kind) {
+  const cfg = getEmployeeCostConfig(empId);
+  const options = [];
+  if (kind === 'ticket') {
+    const emp = typeof employees !== 'undefined' ? employees.find(e => e.id === empId) : null;
+    const cbTiketChecked = !!document.getElementById('cbTiket')?.checked;
+    if (cbTiketChecked) {
+      const sbm = typeof getEmpSbm === 'function' ? getEmpSbm(empId) : (typeof getSBM === 'function' ? getSBM() : null);
+      if (sbm && sbm.tiket > 0) {
+        options.push({ key: 'sbm_tiket', label: 'Tiket Pesawat PP (SBM)', shortLabel: 'Tiket Pesawat PP' });
+      }
+    }
+    (cfg.tickets || []).forEach((t, idx) => {
+      if (!t) return;
+      const base = String(t.name || `Tiket #${idx + 1}`).trim();
+      const code = String(t.code || '').trim();
+      const route = String(t.route || '').trim();
+      const shortLabel = code ? `${base} (${code})` : base;
+      const displayLabel = [shortLabel, route ? `— ${route}` : ''].filter(Boolean).join(' ');
+      options.push({
+        key: t.id || `tkt_idx_${idx}`,
+        label: displayLabel,
+        shortLabel
+      });
+    });
+  } else {
+    if (cfg.hotelMode === 'manual') {
+      const { nights } = typeof getEmpDays === 'function' ? getEmpDays(empId) : { nights: 1 };
+      const hotels = typeof getEmployeeManualHotelsList === 'function'
+        ? getEmployeeManualHotelsList(cfg, nights)
+        : (cfg.hotels || []);
+      hotels.forEach((h, idx) => {
+        if (!h) return;
+        const name = String(h.name || `Penginapan/Hotel #${idx + 1}`).trim();
+        const hNights = Number(h.nights) || 0;
+        const displayLabel = hNights > 0 ? `${name} (${hNights} malam)` : name;
+        options.push({
+          key: `htl_${idx}`,
+          label: displayLabel,
+          shortLabel: name
+        });
+      });
+    } else if (cfg.hotelActive) {
+      const hotelName = String(cfg.hotelName || '').trim() || 'Penginapan/Hotel (SBM)';
+      options.push({
+        key: 'htl_sbm',
+        label: hotelName,
+        shortLabel: hotelName
+      });
+    }
+  }
+  options.push({ key: 'manual', label: 'Lainnya / Umum', shortLabel: 'Lainnya / Umum' });
+  return options;
+}
+
+function buildRefundTargetOptionsHtml(options, selectedKey) {
+  const fmt = (v) => (typeof escHtml === 'function' ? escHtml(v || '') : String(v || '').replace(/"/g, '&quot;'));
+  const hasMatch = options.some(o => o.key === selectedKey);
+  const effKey = hasMatch ? selectedKey : (options[0]?.key || 'manual');
+  return options.map(o => `<option value="${fmt(o.key)}" data-short="${fmt(o.shortLabel)}" ${o.key === effKey ? 'selected' : ''}>${fmt(o.label)}</option>`).join('');
+}
+
+function refreshCockpitRefundTargetSelects(empId, kind) {
+  const spec = COCKPIT_REFUND_SPEC[kind];
+  if (!spec) return;
+  const container = document.getElementById(spec.listId);
+  if (!container) return;
+  const cfg = getEmployeeCostConfig(empId);
+  const items = getCockpitRefundItems(cfg, kind);
+  const options = getCockpitRefundTargetOptions(empId, kind);
+
+  container.querySelectorAll('.rincian-refund-row').forEach((row, idx) => {
+    const sel = row.querySelector('.cockpit-refund-target');
+    if (!sel || document.activeElement === sel) return;
+    const item = items[idx];
+    const currentKey = item ? (item.targetKey || '') : sel.value;
+    sel.innerHTML = buildRefundTargetOptionsHtml(options, currentKey);
+    if (item) {
+      const matched = options.find(o => o.key === sel.value);
+      if (matched) {
+        item.targetKey = matched.key;
+        item.targetLabel = matched.key === 'manual' ? '' : matched.shortLabel;
+      }
+    }
+  });
+}
+
+function getCockpitRefundItems(cfg, kind) {
+  const spec = COCKPIT_REFUND_SPEC[kind];
+  if (!spec || !cfg) return [];
+  if (!Array.isArray(cfg[spec.listKey])) {
+    const legacyAmt = Math.max(0, Number(cfg[spec.amountKey]) || 0);
+    const legacyNote = String(cfg[spec.noteKey] || '').trim();
+    cfg[spec.listKey] = (legacyAmt > 0 || legacyNote)
+      ? [{ targetKey: 'manual', targetLabel: '', note: legacyNote, amount: legacyAmt }]
+      : [];
+  } else if (cfg[spec.listKey].length === 0) {
+    const legacyAmt = Math.max(0, Number(cfg[spec.amountKey]) || 0);
+    const legacyNote = String(cfg[spec.noteKey] || '').trim();
+    if (legacyAmt > 0 || legacyNote) {
+      cfg[spec.listKey].push({ targetKey: 'manual', targetLabel: '', note: legacyNote, amount: legacyAmt });
+    }
+  }
+  return cfg[spec.listKey];
+}
+
+function syncCockpitRefundLegacyFields(cfg, kind) {
+  const spec = COCKPIT_REFUND_SPEC[kind];
+  if (!spec || !cfg) return;
+  const items = Array.isArray(cfg[spec.listKey]) ? cfg[spec.listKey] : [];
+  cfg[spec.amountKey] = items.reduce((sum, item) => sum + Math.max(0, Number(item.amount) || 0), 0);
+  cfg[spec.noteKey] = items
+    .map(item => [item.targetLabel, item.note].map(s => String(s || '').trim()).filter(Boolean).join(' - '))
+    .filter(Boolean)
+    .join(', ');
+}
+
+function notifyCockpitRefundUpdated(empId) {
+  updateCockpitKpi(empId);
+  if (typeof renderRincian === 'function') renderRincian();
+  if (typeof markPerjadinUnsaved === 'function') markPerjadinUnsaved(true);
+  if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
+}
+
+function renderCockpitRefundList(empId, kind) {
+  const spec = COCKPIT_REFUND_SPEC[kind];
+  if (!spec) return;
+  const container = document.getElementById(spec.listId);
+  if (!container) return;
+
+  const cfg = getEmployeeCostConfig(empId);
+  const items = getCockpitRefundItems(cfg, kind);
+
+  if (items.length === 0) {
+    container.innerHTML = `<div class="emp-trans-empty">${spec.emptyText}</div>`;
+    return;
+  }
+
+  const options = getCockpitRefundTargetOptions(empId, kind);
+  const fmtSafe = (v) => (typeof escHtml === 'function' ? escHtml(v) : String(v || '').replace(/"/g, '&quot;'));
+  container.innerHTML = items.map((item, idx) => {
+    const amt = Math.max(0, Number(item.amount) || 0);
+    const dispAmt = amt > 0 ? (typeof rp === 'function' ? rp(amt) : 'Rp ' + amt) : '';
+    const optsHtml = buildRefundTargetOptionsHtml(options, item.targetKey || '');
+    const matchedOpt = options.find(o => o.key === (item.targetKey || '')) || options[0];
+    if (matchedOpt && !item.targetKey) {
+      item.targetKey = matchedOpt.key;
+      item.targetLabel = matchedOpt.key === 'manual' ? '' : matchedOpt.shortLabel;
+    }
+    return `
+      <div class="emp-trans-row rincian-refund-row" data-refund-kind="${kind}" data-idx="${idx}">
+        <div class="emp-trans-col">
+          <label class="emp-trans-label">${spec.targetLabel} #${idx + 1}</label>
+          <select class="cockpit-refund-target" onchange="onCockpitRefundRowChange('${kind}', ${idx}, this, false)">
+            ${optsHtml}
+          </select>
+        </div>
+        <div class="emp-trans-col">
+          <label class="emp-trans-label">Keterangan (Opsional)</label>
+          <input type="text" class="cockpit-refund-note" placeholder="${spec.notePlaceholder}" value="${fmtSafe(item.note || '')}" oninput="onCockpitRefundRowChange('${kind}', ${idx}, this, false)" onblur="onCockpitRefundRowChange('${kind}', ${idx}, this, true)">
+        </div>
+        <div class="emp-trans-col">
+          <label class="emp-trans-label">Nominal Refund (Rp) <span class="rate-pill-mini" style="margin-left:4px;">= Rumus</span></label>
+          <input type="text" class="cockpit-refund-amount" placeholder="Rp 0 atau =500000/2" value="${dispAmt}" onfocus="this.select()" oninput="onCockpitRefundRowChange('${kind}', ${idx}, this, false)" onblur="onCockpitRefundRowChange('${kind}', ${idx}, this, true)">
+        </div>
+        <div class="emp-trans-col emp-trans-del-col">
+          <label class="emp-trans-label">&nbsp;</label>
+          <button type="button" class="btn btn-warn emp-trans-del-btn" onclick="removeCockpitRefundRow('${kind}', ${idx})">Hapus</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function pickDefaultRefundTarget(empId, kind, existingItems) {
+  const options = getCockpitRefundTargetOptions(empId, kind);
+  const usedKeys = new Set((existingItems || []).map(i => i.targetKey).filter(Boolean));
+  const candidate = options.find(o => o.key !== 'manual' && !usedKeys.has(o.key)) || options[0] || { key: 'manual', shortLabel: '' };
+  return {
+    targetKey: candidate.key,
+    targetLabel: candidate.key === 'manual' ? '' : candidate.shortLabel
+  };
+}
+
+function onCockpitRefundToggle(kind) {
+  const empId = getActiveCockpitEmpId();
+  if (empId === null) return;
+  const spec = COCKPIT_REFUND_SPEC[kind];
+  if (!spec) return;
+
+  const cfg = getEmployeeCostConfig(empId);
+  cfg.isCustomized = true;
+
+  const toggleEl = document.getElementById(spec.toggleId);
+  const bodyEl = document.getElementById(spec.bodyId);
+  cfg[spec.activeKey] = !!toggleEl?.checked;
+  if (bodyEl) bodyEl.style.display = cfg[spec.activeKey] ? 'block' : 'none';
+
+  const items = getCockpitRefundItems(cfg, kind);
+  if (cfg[spec.activeKey] && items.length === 0) {
+    const defTarget = pickDefaultRefundTarget(empId, kind, items);
+    items.push({ ...defTarget, note: '', amount: 0 });
+  }
+  syncCockpitRefundLegacyFields(cfg, kind);
+  renderCockpitRefundList(empId, kind);
+  notifyCockpitRefundUpdated(empId);
+}
+
+function addCockpitRefundRow(kind) {
+  const empId = getActiveCockpitEmpId();
+  if (empId === null) return;
+  const spec = COCKPIT_REFUND_SPEC[kind];
+  if (!spec) return;
+
+  const cfg = getEmployeeCostConfig(empId);
+  cfg.isCustomized = true;
+  cfg[spec.activeKey] = true;
+
+  const toggleEl = document.getElementById(spec.toggleId);
+  const bodyEl = document.getElementById(spec.bodyId);
+  if (toggleEl) toggleEl.checked = true;
+  if (bodyEl) bodyEl.style.display = 'block';
+
+  const items = getCockpitRefundItems(cfg, kind);
+  const defTarget = pickDefaultRefundTarget(empId, kind, items);
+  items.push({ ...defTarget, note: '', amount: 0 });
+  syncCockpitRefundLegacyFields(cfg, kind);
+  renderCockpitRefundList(empId, kind);
+  notifyCockpitRefundUpdated(empId);
+
+  const listEl = document.getElementById(spec.listId);
+  const inputs = listEl ? listEl.querySelectorAll('.cockpit-refund-amount') : [];
+  if (inputs.length > 0) inputs[inputs.length - 1].focus();
+}
+
+function removeCockpitRefundRow(kind, idx) {
+  const empId = getActiveCockpitEmpId();
+  if (empId === null) return;
+  const spec = COCKPIT_REFUND_SPEC[kind];
+  if (!spec) return;
+
+  const cfg = getEmployeeCostConfig(empId);
+  cfg.isCustomized = true;
+  const items = getCockpitRefundItems(cfg, kind);
+  items.splice(idx, 1);
+  syncCockpitRefundLegacyFields(cfg, kind);
+  renderCockpitRefundList(empId, kind);
+  notifyCockpitRefundUpdated(empId);
+}
+
+function onCockpitRefundRowChange(kind, idx, inputEl, isBlur = false) {
+  const empId = getActiveCockpitEmpId();
+  if (empId === null) return;
+  const spec = COCKPIT_REFUND_SPEC[kind];
+  if (!spec) return;
+
+  const cfg = getEmployeeCostConfig(empId);
+  const items = getCockpitRefundItems(cfg, kind);
+  if (!items[idx]) return;
+
+  cfg.isCustomized = true;
+  const row = inputEl ? inputEl.closest('.rincian-refund-row') : null;
+  const targetSel = row ? row.querySelector('.cockpit-refund-target') : null;
+  const noteInput = row ? row.querySelector('.cockpit-refund-note') : null;
+  const amtInput = row ? row.querySelector('.cockpit-refund-amount') : null;
+
+  if (targetSel) {
+    const selOpt = targetSel.options[targetSel.selectedIndex];
+    items[idx].targetKey = targetSel.value || 'manual';
+    items[idx].targetLabel = items[idx].targetKey === 'manual'
+      ? ''
+      : (selOpt?.dataset?.short || selOpt?.textContent || '').trim();
+  }
+  if (noteInput) items[idx].note = noteInput.value || '';
+  if (amtInput) {
+    const rawVal = amtInput.value;
+    const isFormula = typeof isFormulaExpression === 'function' && isFormulaExpression(rawVal);
+    const parsedVal = Math.max(0, typeof parseNumber === 'function' ? parseNumber(rawVal) : (Number(String(rawVal).replace(/[^\d]/g, '')) || 0));
+    items[idx].amount = parsedVal;
+    if (isBlur) {
+      if (parsedVal > 0) amtInput.value = typeof rp === 'function' ? rp(parsedVal) : 'Rp ' + parsedVal;
+      else if (isFormula) amtInput.value = '';
+    }
+  }
+
+  syncCockpitRefundLegacyFields(cfg, kind);
+  notifyCockpitRefundUpdated(empId);
+}
+
+function onCockpitHotelRefundToggle() {
+  onCockpitRefundToggle('hotel');
+}
+
+function onCockpitTicketRefundToggle() {
+  onCockpitRefundToggle('ticket');
 }
 

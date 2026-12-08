@@ -56,7 +56,8 @@ function getTripCompositeDedupeKey(itemOrNoST, makParam, metodeParam) {
   if (lowST === 'tanpa nomor st' || lowST === 'tanpa no st' || lowST === '-') return '';
 
   const cleanMak = String(mak || '').replace(/[^0-9a-zA-Z]/g, '').toLowerCase();
-  const cleanMetode = String(metode || 'LS').trim().toUpperCase() === 'KKP' ? 'KKP' : 'LS';
+  const upperMetode = String(metode || 'LS').trim().toUpperCase();
+  const cleanMetode = ['UM', 'UP', 'LS', 'KKP'].includes(upperMetode) ? upperMetode : 'LS';
 
   return `${lowST}__${cleanMetode}__${cleanMak}`;
 }
@@ -497,7 +498,8 @@ async function syncTripsFromCloud(silent = false) {
         const noST = cloudRow.nomor_st || payload.noST || 'Tanpa Nomor ST';
         const mak = (payload.mak != null && payload.mak !== '') ? payload.mak : (payload.draft?.fields?.mak || '');
         const rawMetode = payload.metodePembayaran || payload.draft?.fields?.metodePembayaran || payload.draft?.fields?.lk_metodePembayaran || 'LS';
-        const metodePembayaran = String(rawMetode).trim().toUpperCase() === 'KKP' ? 'KKP' : 'LS';
+        const upperMetode = String(rawMetode).trim().toUpperCase();
+        const metodePembayaran = ['UM', 'UP', 'LS', 'KKP'].includes(upperMetode) ? upperMetode : 'LS';
 
         const cloudItem = {
           ...payload,
