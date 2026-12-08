@@ -529,8 +529,10 @@ function hitungBiaya(emp) {
   const cfg = getEmployeeCostConfig(emp.id);
 
   // Tickets for this employee
-  const employeeTickets = (cfg.tickets || []).filter(t => t && t.amount > 0).map(t => ({
+  const employeeTickets = (cfg.tickets || []).map((t, idx) => ({ t, idx })).filter(({ t }) => t && t.amount > 0).map(({ t, idx }) => ({
+    ticketId: t.id || `tkt_idx_${idx}`,
     name: t.name || 'Tiket Perjalanan',
+    code: String(t.code || '').trim(),
     amount: t.amount,
     isTransport: false,
     isTicket: true,
@@ -584,7 +586,12 @@ function hitungBiaya(emp) {
       if (remaining <= 0) return;
       const amt = Math.min(remaining, Math.max(0, Number(entry.amount) || 0));
       if (amt <= 0) return;
-      items.push({ note: String(entry.note || '').trim(), amount: amt });
+      items.push({
+        targetKey: String(entry.targetKey || '').trim(),
+        targetLabel: String(entry.targetLabel || '').trim(),
+        note: String(entry.note || '').trim(),
+        amount: amt
+      });
       remaining -= amt;
     });
     const total = items.reduce((sum, item) => sum + item.amount, 0);
