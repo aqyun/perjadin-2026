@@ -15,7 +15,7 @@
        Urutan di bawah WAJIB sama dengan urutan css/01..33 (hasilnya identik dengan style.css lama).
        Naikkan ?v= setiap kali isi file CSS diubah supaya cache peramban ikut diperbarui. -->
   <link rel="stylesheet" href="css/01-tokens-dan-reset.css?v=20261126_13">
-  <link rel="stylesheet" href="css/02-sidebar.css?v=20261126_21">
+  <link rel="stylesheet" href="css/02-sidebar.css?v=20261208_01">
   <link rel="stylesheet" href="css/03-topbar-dan-workspace.css?v=20261126_13">
   <link rel="stylesheet" href="css/04-hero-kartu-dan-form.css?v=20261126_13">
   <link rel="stylesheet" href="css/05-validasi-input.css?v=20261126_13">
@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="css/24-modal-ekspor-dan-topbar-modern.css?v=20261207_01">
   <link rel="stylesheet" href="css/25-animasi-refresh-dan-riwayat.css?v=20261201_15">
   <link rel="stylesheet" href="css/26-auth-supabase.css?v=20261207_01">
-  <link rel="stylesheet" href="css/27-auth-gate.css?v=20261126_13">
+  <link rel="stylesheet" href="css/27-auth-gate.css?v=20261208_01">
   <link rel="stylesheet" href="css/28-sbm-viewer-cockpit.css?v=20261126_13">
   <link rel="stylesheet" href="css/29-dashboard-kpi-dan-viewer.css?v=20261207_01">
   <link rel="stylesheet" href="css/30-modal-dokumen-pdf.css?v=20261202_01">
@@ -343,6 +343,9 @@
         </div>
 
         <div class="gate-copyright-tag">
+          Jika akses utama terganggu, gunakan
+          <a class="gate-local-access-link" href="http://10.100.3.202:8085/" target="_blank" rel="noopener noreferrer">server lokal kantor</a>.
+          <br>
           &copy; 2026 Biro Komunikasi Publik &bull; Kementerian PKP RI
         </div>
 
@@ -462,6 +465,11 @@
         <span>Dokumen mengikuti format resmi</span>
       </div>
     </div>
+    <a class="side-local-link" href="http://10.100.3.202:8085/" target="_blank" rel="noopener noreferrer">
+      <svg class="ico"><use href="#i-refresh"></use></svg>
+      <span>Akses Lokal Cadangan</span>
+      <span class="side-local-link-arrow" aria-hidden="true">&nearr;</span>
+    </a>
     <p class="side-credit">Biro Komunikasi Publik · TA 2026</p>
   </div>
 </aside>

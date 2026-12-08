@@ -217,6 +217,36 @@
   margin-top: 1px;
 }
 
+.side-local-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #dce5f1;
+  border-radius: 10px;
+  color: #1f6ff2;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .18s ease, border-color .18s ease;
+}
+
+.side-local-link:hover {
+  background: #ffffff;
+  border-color: #bfdbfe;
+}
+
+.side-local-link .ico {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.side-local-link-arrow {
+  margin-left: auto;
+  font-size: 14px;
+}
+
 .side-credit {
   font-size: 9.5px;
   letter-spacing: .06em;
@@ -326,6 +356,16 @@ html[data-theme="dark"] .side-note strong {
 
 html[data-theme="dark"] .side-note span {
   color: #8ba1bf;
+}
+
+html[data-theme="dark"] .side-local-link {
+  border-color: rgba(140, 170, 220, 0.14);
+  color: #93c5fd;
+}
+
+html[data-theme="dark"] .side-local-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(140, 170, 220, 0.3);
 }
 
 html[data-theme="dark"] .side-credit {

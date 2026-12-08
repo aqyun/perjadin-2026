@@ -2228,19 +2228,33 @@ function renderBbmHistoryTable() {
   updateBbmHistoryRoleNotice();
 
   const fullList = getSavedBbmRecordsList();
-  if (countEl) countEl.textContent = fullList.length;
-  if (totalCountEl) totalCountEl.textContent = `${fullList.length} Berkas BBM`;
+  const searchFiltered = fullList.filter(item => {
+    if (!_bbmSearchQuery) return true;
+    const q = _bbmSearchQuery;
+    const noSpt = String(item.noST || item.noSuratTugas || item.nomor_st || '').toLowerCase();
+    const itemStrukText = Array.isArray(item.items)
+      ? item.items.map(it => `${it.pelaksanaNama || ''} ${it.uraian || ''}`).join(' ').toLowerCase()
+      : '';
+    const pelBukti = String(item.pelaksanaBukti || '').toLowerCase();
+    const pel = String(item.pelaksanaNama || item.pelaksanaPanggilan || '').toLowerCase();
+    const ag = String(item.agenda || '').toLowerCase();
+    const pej = String(item.pekerjaan || '').toLowerCase();
+    const pol = String(item.policyBadgeLabel || '').toLowerCase();
+    return noSpt.includes(q) || itemStrukText.includes(q) || pelBukti.includes(q) || pel.includes(q) || ag.includes(q) || pej.includes(q) || pol.includes(q);
+  });
 
-  const masukPencairan = fullList.filter(x => x.layakPencairan);
-  const dinasItems = fullList.filter(x => !x.isPerorangan);
-  const peroranganValidItems = fullList.filter(x => x.isPerorangan && x.layakPencairan);
+  if (countEl) countEl.textContent = searchFiltered.length;
+
+  const masukPencairan = searchFiltered.filter(x => x.layakPencairan);
+  const dinasItems = searchFiltered.filter(x => !x.isPerorangan);
+  const peroranganValidItems = searchFiltered.filter(x => x.isPerorangan && x.layakPencairan);
   const diprosesItems = masukPencairan.filter(x => (x.status_berkas || 'diproses') !== 'dicairkan');
   const dicairkanItems = masukPencairan.filter(x => x.status_berkas === 'dicairkan');
-  const nonPencairanItems = fullList.filter(x => !x.layakPencairan);
+  const nonPencairanItems = searchFiltered.filter(x => !x.layakPencairan);
   const unsyncedLocalItems = fullList.filter(x => !x.cloudId && !x.fallbackTripCloudId);
 
   const setCount = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-  setCount('bbmFilterCountAll', fullList.length);
+  setCount('bbmFilterCountAll', searchFiltered.length);
   setCount('bbmFilterCountPencairan', masukPencairan.length);
   setCount('bbmFilterCountDinas', dinasItems.length);
   setCount('bbmFilterCountPerorangan', peroranganValidItems.length);
@@ -2269,7 +2283,7 @@ function renderBbmHistoryTable() {
     }
   }
 
-  let list = fullList.filter(item => {
+  const list = searchFiltered.filter(item => {
     if (_bbmHistoryFilter === 'pencairan' && !item.layakPencairan) return false;
     if (_bbmHistoryFilter === 'dinas' && item.isPerorangan) return false;
     if (_bbmHistoryFilter === 'perorangan' && (!item.isPerorangan || !item.layakPencairan)) return false;
@@ -2278,21 +2292,8 @@ function renderBbmHistoryTable() {
     if (_bbmHistoryFilter === 'non_pencairan' && item.layakPencairan) return false;
     return true;
   });
-
-  if (_bbmSearchQuery) {
-    list = list.filter(item => {
-      const q = _bbmSearchQuery;
-      const noSpt = String(item.noST || item.noSuratTugas || item.nomor_st || '').toLowerCase();
-      const itemStrukText = Array.isArray(item.items)
-        ? item.items.map(it => `${it.pelaksanaNama || ''} ${it.uraian || ''}`).join(' ').toLowerCase()
-        : '';
-      const pelBukti = String(item.pelaksanaBukti || '').toLowerCase();
-      const pel = String(item.pelaksanaNama || item.pelaksanaPanggilan || '').toLowerCase();
-      const ag = String(item.agenda || '').toLowerCase();
-      const pej = String(item.pekerjaan || '').toLowerCase();
-      const pol = String(item.policyBadgeLabel || '').toLowerCase();
-      return noSpt.includes(q) || itemStrukText.includes(q) || pelBukti.includes(q) || pel.includes(q) || ag.includes(q) || pej.includes(q) || pol.includes(q);
-    });
+  if (totalCountEl) {
+    totalCountEl.textContent = `${list.length} ${_bbmSearchQuery ? 'Berkas Ditemukan' : 'Berkas BBM'}`;
   }
 
   const esc = (s) => (typeof escapeHtml === 'function')

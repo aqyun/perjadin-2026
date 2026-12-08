@@ -534,6 +534,17 @@ body.auth-locked #welcomeOverlay {
   font-size: 11px;
   color: #94a3b8;
   margin-top: 22px;
+  line-height: 1.7;
+}
+
+.gate-local-access-link {
+  color: #2563eb;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.gate-local-access-link:hover {
+  text-decoration: underline;
 }
 
 /* =====================================================================
@@ -629,6 +640,9 @@ html[data-theme="dark"] .gate-copyright-tag {
   color: #64748b;
 }
 
+html[data-theme="dark"] .gate-local-access-link {
+  color: #93c5fd;
+}
 
 
 
