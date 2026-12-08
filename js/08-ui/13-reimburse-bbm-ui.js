@@ -1289,7 +1289,7 @@ function appendBbmItemRowHtml(item = {}, idx = 0) {
       <input type="number" step="0.01" class="form-control bbm-item-liter tr" value="${item.liter || ''}" placeholder="Liter" oninput="onBbmRowFieldChange()">
     </td>
     <td class="bbm-td-jumlah" data-label="Jumlah (Rp)">
-      <input type="text" class="form-control bbm-item-jumlah tr font-bold font-mono" value="${(item.jumlah && Number(item.jumlah) > 0) ? Number(item.jumlah).toLocaleString('id-ID') : ''}" placeholder="0" onfocus="this.select()" oninput="onBbmJumlahInput(this)">
+      <input type="text" class="form-control bbm-item-jumlah tr font-bold font-mono" value="${(item.jumlah && Number(item.jumlah) > 0) ? Number(item.jumlah).toLocaleString('id-ID') : ''}" placeholder="0" onfocus="this.select()" oninput="onBbmJumlahInput(this, false)" onblur="onBbmJumlahInput(this, true)">
     </td>
     <td class="tc bbm-td-aksi" data-label="Aksi">
       <button type="button" class="btn-icon-danger" onclick="removeBbmItemRow(this)" title="Hapus baris ini">
@@ -1379,15 +1379,20 @@ function onBbmItemJenisChange(selectEl) {
   updateBbmDocPreview();
 }
 
-function onBbmJumlahInput(inputEl) {
-  const raw = inputEl.value.replace(/[^0-9]/g, '');
-  if (!raw) {
+function onBbmJumlahInput(inputEl, isBlur = false) {
+  if (!isBlur && typeof isFormulaExpression === 'function' && isFormulaExpression(inputEl.value)) {
+    recalcBbmTotal();
+    return;
+  }
+  const val = (typeof parseNumber === 'function')
+    ? parseNumber(inputEl.value)
+    : (parseInt(String(inputEl.value || '').replace(/[^0-9]/g, ''), 10) || 0);
+  if (!val) {
     inputEl.value = '';
     recalcBbmTotal();
     return;
   }
-  const val = parseInt(raw, 10) || 0;
-  inputEl.value = val ? val.toLocaleString('id-ID') : '';
+  inputEl.value = val.toLocaleString('id-ID');
   recalcBbmTotal();
 }
 
@@ -1400,8 +1405,10 @@ function onBbmRowFieldChange() {
 function recalcBbmTotal() {
   let total = 0;
   document.querySelectorAll('#bbm_items_body .bbm-item-jumlah').forEach(inp => {
-    const raw = inp.value.replace(/[^0-9]/g, '');
-    total += parseInt(raw, 10) || 0;
+    const num = (typeof parseNumber === 'function')
+      ? parseNumber(inp.value)
+      : (parseInt(String(inp.value || '').replace(/[^0-9]/g, ''), 10) || 0);
+    total += num;
   });
 
   const totalEl = document.getElementById('bbm_grand_total');
@@ -1430,8 +1437,10 @@ function collectBbmFormData() {
   const items = [];
   let sum = 0;
   document.querySelectorAll('#bbm_items_body tr.bbm-item-row').forEach((tr, i) => {
-    const rawJumlah = tr.querySelector('.bbm-item-jumlah')?.value.replace(/[^0-9]/g, '');
-    const jumlah = parseInt(rawJumlah, 10) || 0;
+    const rawVal = tr.querySelector('.bbm-item-jumlah')?.value || '';
+    const jumlah = (typeof parseNumber === 'function')
+      ? parseNumber(rawVal)
+      : (parseInt(rawVal.replace(/[^0-9]/g, ''), 10) || 0);
     sum += jumlah;
 
     const pelaksanaNama = (tr.querySelector('.bbm-item-pelaksana')?.value || '').trim();

@@ -237,17 +237,20 @@ function renderTripDates() {
       }
     }
 
-    const empAngkutKey = typeof parseAlatAngkutModeKey === 'function' ? parseAlatAngkutModeKey(empAngkutRaw) : '';
+    const empAngkutKeys = typeof parseAlatAngkutModeKeys === 'function'
+      ? parseAlatAngkutModeKeys(empAngkutRaw)
+      : (typeof parseAlatAngkutModeKey === 'function' && parseAlatAngkutModeKey(empAngkutRaw) ? [parseAlatAngkutModeKey(empAngkutRaw)] : []);
+    const isEmpAutoAngkut = empAngkutKeys.length === 0 && !empAngkutRaw;
     const globalAngkutLabel = typeof getGlobalAlatAngkutEffective === 'function' ? getGlobalAlatAngkutEffective(id) : 'Transportasi Darat';
     const angkutSectionHtml = `
       <div class="trip-subrow">
         <span class="trip-sub-label">Angkutan</span>
         <div class="trip-angkut-bar">
-          <div class="trip-angkut-seg" role="group" aria-label="Pilih alat angkut untuk ${safeEsc(name)}">
-            <button type="button" class="trip-angkut-pill ${!empAngkutKey ? 'is-active' : ''}" onclick="setEmpAlatAngkut(${id}, '')">Ikut global (${safeEsc(globalAngkutLabel)})</button>
-            <button type="button" class="trip-angkut-pill ${empAngkutKey === 'darat' ? 'is-active' : ''}" onclick="setEmpAlatAngkut(${id}, 'darat')">Transportasi Darat</button>
-            <button type="button" class="trip-angkut-pill ${empAngkutKey === 'laut' ? 'is-active' : ''}" onclick="setEmpAlatAngkut(${id}, 'laut')">Transportasi Laut</button>
-            <button type="button" class="trip-angkut-pill ${empAngkutKey === 'udara' ? 'is-active' : ''}" onclick="setEmpAlatAngkut(${id}, 'udara')">Transportasi Udara</button>
+          <div class="trip-angkut-seg" role="group" aria-label="Pilih satu atau lebih alat angkut untuk ${safeEsc(name)}">
+            <button type="button" class="trip-angkut-pill ${isEmpAutoAngkut ? 'is-active' : ''}" aria-pressed="${isEmpAutoAngkut ? 'true' : 'false'}" onclick="setEmpAlatAngkut(${id}, '')">Ikut global (${safeEsc(globalAngkutLabel)})</button>
+            <button type="button" class="trip-angkut-pill ${empAngkutKeys.includes('darat') ? 'is-active' : ''}" aria-pressed="${empAngkutKeys.includes('darat') ? 'true' : 'false'}" onclick="setEmpAlatAngkut(${id}, 'darat')">Transportasi Darat</button>
+            <button type="button" class="trip-angkut-pill ${empAngkutKeys.includes('laut') ? 'is-active' : ''}" aria-pressed="${empAngkutKeys.includes('laut') ? 'true' : 'false'}" onclick="setEmpAlatAngkut(${id}, 'laut')">Transportasi Laut</button>
+            <button type="button" class="trip-angkut-pill ${empAngkutKeys.includes('udara') ? 'is-active' : ''}" aria-pressed="${empAngkutKeys.includes('udara') ? 'true' : 'false'}" onclick="setEmpAlatAngkut(${id}, 'udara')">Transportasi Udara</button>
           </div>
         </div>
       </div>`;
@@ -479,6 +482,7 @@ function resetEmpDates(id) {
 function setEmpAlatAngkut(id, modeKey) {
   if (typeof empTripAlatAngkut === 'undefined') return;
   const numId = Number(id);
+  const order = ['darat', 'laut', 'udara'];
   const labels = {
     darat: 'Transportasi Darat',
     laut: 'Transportasi Laut',
@@ -487,7 +491,21 @@ function setEmpAlatAngkut(id, modeKey) {
   if (!modeKey || !labels[modeKey]) {
     empTripAlatAngkut.delete(numId);
   } else {
-    empTripAlatAngkut.set(numId, labels[modeKey]);
+    const curRaw = empTripAlatAngkut.get(numId) || '';
+    const curKeys = typeof parseAlatAngkutModeKeys === 'function'
+      ? parseAlatAngkutModeKeys(curRaw)
+      : [];
+    const nextKeys = curKeys.includes(modeKey)
+      ? curKeys.filter(k => k !== modeKey)
+      : order.filter(k => curKeys.includes(k) || k === modeKey);
+    const formatted = typeof formatAlatAngkutLabels === 'function'
+      ? formatAlatAngkutLabels(nextKeys)
+      : nextKeys.map(k => labels[k]).join(' dan ');
+    if (!formatted) {
+      empTripAlatAngkut.delete(numId);
+    } else {
+      empTripAlatAngkut.set(numId, formatted);
+    }
   }
   renderTripDates();
   if (document.getElementById('tab-sppd-perorangan')?.classList.contains('active') && typeof renderSPPDPerorangan === 'function') {

@@ -38,11 +38,165 @@ function getProvinsiDisplayName(val) {
 }
 window.getProvinsiDisplayName = getProvinsiDisplayName;
 
+function isFormulaExpression(val) {
+  if (typeof val !== 'string') return false;
+  const s = val.trim();
+  if (!s) return false;
+  if (s.startsWith('=')) return true;
+  if (/[+*\/÷×]/.test(s)) return true;
+  if (/\d\s*-\s*\d/.test(s)) return true;
+  return false;
+}
+
+function normalizeFormulaNumberToken(token) {
+  let t = String(token || '').trim();
+  if (!t) return NaN;
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) {
+    t = t.replace(/\./g, '').replace(',', '.');
+  } else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) {
+    t = t.replace(/,/g, '');
+  } else if (/^\d+,\d+$/.test(t)) {
+    t = t.replace(',', '.');
+  } else if ((t.match(/\./g) || []).length > 1) {
+    t = t.replace(/\./g, '');
+  }
+  const n = Number(t);
+  return Number.isFinite(n) ? n : NaN;
+}
+
+function evaluateMoneyFormula(rawStr) {
+  if (rawStr == null) return null;
+  let expr = String(rawStr).trim();
+  if (!expr) return null;
+  if (expr.startsWith('=')) expr = expr.slice(1).trim();
+  if (!expr) return null;
+
+  expr = expr
+    .replace(/rp\.?/gi, '')
+    .replace(/[×x]/gi, '*')
+    .replace(/[÷:]/g, '/')
+    .replace(/\s+/g, '');
+
+  const tokens = [];
+  let i = 0;
+  while (i < expr.length) {
+    const ch = expr[i];
+    if (/[0-9.,]/.test(ch)) {
+      let j = i;
+      while (j < expr.length && /[0-9.,]/.test(expr[j])) j++;
+      const numVal = normalizeFormulaNumberToken(expr.slice(i, j));
+      if (isNaN(numVal)) return null;
+      tokens.push({ type: 'num', value: numVal });
+      i = j;
+    } else if ('+-*/()%'.includes(ch)) {
+      tokens.push({ type: 'op', value: ch });
+      i++;
+    } else {
+      return null;
+    }
+  }
+  if (!tokens.length) return null;
+
+  let pos = 0;
+  const peek = () => tokens[pos] || null;
+  const consume = () => tokens[pos++];
+
+  function parseExpression() {
+    let val = parseTerm();
+    if (val === null) return null;
+    while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+      const op = consume().value;
+      const rhs = parseTerm();
+      if (rhs === null) return null;
+      val = op === '+' ? val + rhs : val - rhs;
+    }
+    return val;
+  }
+
+  function parseTerm() {
+    let val = parseFactor();
+    if (val === null) return null;
+    while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/')) {
+      const op = consume().value;
+      const rhs = parseFactor();
+      if (rhs === null) return null;
+      if (op === '/') {
+        if (rhs === 0) return null;
+        val = val / rhs;
+      } else {
+        val = val * rhs;
+      }
+    }
+    return val;
+  }
+
+  function parseFactor() {
+    const tk = peek();
+    if (!tk) return null;
+    let val = null;
+    if (tk.type === 'op' && (tk.value === '+' || tk.value === '-')) {
+      consume();
+      const inner = parseFactor();
+      if (inner === null) return null;
+      val = tk.value === '-' ? -inner : inner;
+    } else if (tk.type === 'op' && tk.value === '(') {
+      consume();
+      val = parseExpression();
+      if (val === null) return null;
+      const closeTk = peek();
+      if (!closeTk || closeTk.type !== 'op' || closeTk.value !== ')') return null;
+      consume();
+    } else if (tk.type === 'num') {
+      consume();
+      val = tk.value;
+    } else {
+      return null;
+    }
+    while (peek() && peek().type === 'op' && peek().value === '%') {
+      consume();
+      val = val / 100;
+    }
+    return val;
+  }
+
+  const result = parseExpression();
+  if (result === null || pos !== tokens.length || !Number.isFinite(result)) {
+    return null;
+  }
+  return Math.max(0, Math.round(result));
+}
+
 function parseNumber(val) {
   if (typeof val === 'number') return isNaN(val) ? 0 : val;
   if (!val) return 0;
-  const cleaned = String(val).replace(/[^\d]/g, '');
+  const str = String(val).trim();
+  if (isFormulaExpression(str)) {
+    const evaluated = evaluateMoneyFormula(str);
+    return evaluated !== null ? evaluated : 0;
+  }
+  const cleaned = str.replace(/[^\d]/g, '');
   return cleaned ? Number(cleaned) : 0;
+}
+
+window.isFormulaExpression = isFormulaExpression;
+window.evaluateMoneyFormula = evaluateMoneyFormula;
+
+if (typeof document !== 'undefined' && !window._formulaEnterBound) {
+  window._formulaEnterBound = true;
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const target = e.target;
+    if (!target || target.tagName !== 'INPUT') return;
+    const isMoneyField = target.matches(
+      '.cockpit-ticket-amount, .emp-trans-amount, .cockpit-hotel-price, .cockpit-meal-price, .hotel-price, .manual-meal-price, .custom-cost-amount, .bbm-item-jumlah'
+    );
+    if (isMoneyField || isFormulaExpression(target.value)) {
+      if (isMoneyField) {
+        e.preventDefault();
+        target.blur();
+      }
+    }
+  });
 }
 
 function formatTgl(str) {

@@ -111,6 +111,7 @@ const employees = [
   {id:67,nama:'Adolfus Manuel, S.Ak.',nip:'-',pangkat:'-',gol:'-',jabatan:'Staf Biro Umum'},
   {id:68,nama:'Muhammad Akib',nip:'-',pangkat:'-',gol:'-',jabatan:'Tenaga Ahli Bidang Pengelola Media Komunikasi Publik'},
   {id:69,nama:'Rizky Budiarto',nip:'-',pangkat:'-',gol:'-',jabatan:'Staf Tenaga Ahli Bidang Pengelola Media Komunikasi Publik'},
+  {id:70,nama:'Cahaya Ramadhan E.',nip:'-',pangkat:'-',gol:'-',jabatan:'Staf Tenaga Ahli Bidang Pengelola Media Komunikasi Publik'},
 ];
 
 // =====================================================================

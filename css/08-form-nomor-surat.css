@@ -198,3 +198,91 @@ html[data-theme="dark"] .spd-suffix-label {
   pointer-events: none;
 }
 
+.st-custom-suffix-wrap {
+  display: flex;
+  align-items: stretch;
+  height: 38px;
+  min-height: 38px;
+  margin-top: 8px;
+  border: 1px solid var(--line-strong, #cbd5e1);
+  border-radius: 12px;
+  background: var(--surface, #ffffff);
+  overflow: hidden;
+  transition: border-color .18s, box-shadow .18s, background .18s;
+  width: 100%;
+}
+
+.st-custom-suffix-wrap:hover {
+  border-color: #bccce0;
+}
+
+.st-custom-suffix-wrap:focus-within {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18) !important;
+}
+
+.form-group.has-error .st-custom-suffix-wrap.is-empty {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
+  background-color: #fff8f8 !important;
+}
+
+.st-custom-fixed {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 11px;
+  background: var(--surface-2, #f8fafc);
+  border-right: 1px solid var(--line-strong, #cbd5e1);
+  color: var(--text-2, #64748b);
+  font-size: 12.5px;
+  font-weight: 700;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.st-custom-fixed.st-custom-year {
+  border-right: none;
+  border-left: 1px solid var(--line-strong, #cbd5e1);
+}
+
+.st-custom-part-input {
+  flex: 1;
+  min-width: 0;
+  height: 100% !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 0 10px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--ink, #0f172a) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.st-custom-part-input::placeholder {
+  color: #94a3b8 !important;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+html[data-theme="dark"] .st-custom-suffix-wrap {
+  background: var(--surface-2) !important;
+  border-color: var(--line-strong) !important;
+}
+
+html[data-theme="dark"] .st-custom-suffix-wrap:focus-within {
+  background: #1a2c4a !important;
+  border-color: #3b82f6 !important;
+}
+
+html[data-theme="dark"] .st-custom-fixed {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--line-strong) !important;
+  color: #9cb3d3;
+}
+
+html[data-theme="dark"] .st-custom-part-input {
+  color: var(--ink) !important;
+}
+

@@ -18,42 +18,90 @@ function updateStSuffixOptions() {
 
   if (sel && sel.options && sel.options.length >= 2) {
     const curVal = sel.value;
+    const isCustom = curVal === '__custom__';
     const isSjOnly = curVal.includes('/ST/Sj/') && !curVal.includes('/ST/Sj.');
     sel.options[0].value = opt1Val;
     sel.options[0].textContent = opt1Val;
     sel.options[1].value = opt2Val;
     sel.options[1].textContent = opt2Val;
-    sel.value = isSjOnly ? opt2Val : opt1Val;
+    if (sel.options[2] && sel.options[2].value === '__custom__') {
+      sel.options[2].textContent = `Custom (/ST/.../${yr})`;
+    }
+    if (isCustom) {
+      sel.value = '__custom__';
+    } else {
+      sel.value = isSjOnly ? opt2Val : opt1Val;
+    }
+  }
+
+  const customYrEl = document.getElementById('stCustomYearLabel');
+  if (customYrEl) customYrEl.textContent = `/${yr}`;
+}
+
+function toggleStCustomSuffixUI(focusInput = false) {
+  const sel = document.getElementById('noSTSuffix');
+  const wrap = document.getElementById('stCustomSuffixWrap');
+  const customInput = document.getElementById('noSTCustomPart');
+  const isCustom = sel?.value === '__custom__';
+  if (wrap) {
+    wrap.style.display = isCustom ? 'flex' : 'none';
+    if (isCustom && customInput) {
+      wrap.classList.toggle('is-empty', !customInput.value.trim());
+    }
+  }
+  if (isCustom && focusInput && customInput) {
+    setTimeout(() => customInput.focus(), 20);
   }
 }
 
 function setStSuffix(suffixPattern) {
   const yr = getStYear();
   const sel = document.getElementById('noSTSuffix');
-  const actualSuffix = suffixPattern.replace(/\/\d{4}$/, `/${yr}`);
-  if (sel) {
-    sel.value = actualSuffix;
-    onStSuffixSelectChange();
+  if (!sel) return;
+  if (suffixPattern === '__custom__') {
+    sel.value = '__custom__';
+    onStSuffixSelectChange(true);
+    return;
   }
+  const actualSuffix = suffixPattern.replace(/\/\d{4}$/, `/${yr}`);
+  sel.value = actualSuffix;
+  onStSuffixSelectChange(false);
 }
 
-function onStSuffixSelectChange() {
+function onStSuffixSelectChange(focusCustom = true) {
+  toggleStCustomSuffixUI(focusCustom);
   syncNoSTFromInputs();
 }
 
 function syncNoSTFromInputs() {
   const numInput = document.getElementById('noSTNum');
   const suffixSel = document.getElementById('noSTSuffix');
+  const customInput = document.getElementById('noSTCustomPart');
+  const customWrap = document.getElementById('stCustomSuffixWrap');
   const fullInput = document.getElementById('noST');
   if (!fullInput) return;
 
+  const yr = getStYear();
   const num = (numInput?.value || '').trim();
-  const suffix = suffixSel?.value || '/ST/Sj.07/2026';
+  const selVal = suffixSel?.value || `/ST/Sj.07/${yr}`;
+  const isCustom = selVal === '__custom__';
+
+  let suffix = selVal;
+  let customPart = '';
+  if (isCustom) {
+    customPart = (customInput?.value || '').trim().replace(/^\/+|\/+$/g, '');
+    suffix = customPart ? `/ST/${customPart}/${yr}` : '';
+    if (customWrap) {
+      customWrap.classList.toggle('is-empty', !customPart);
+    }
+  }
 
   if (!num) {
     fullInput.value = '';
   } else if (num.includes('/')) {
     fullInput.value = num;
+  } else if (isCustom && !customPart) {
+    fullInput.value = '';
   } else {
     fullInput.value = `${num}${suffix}`;
   }
@@ -71,6 +119,7 @@ function syncNoSTFromInputs() {
 function syncInputsFromFullNoST(fullVal) {
   const numInput = document.getElementById('noSTNum');
   const suffixSel = document.getElementById('noSTSuffix');
+  const customInput = document.getElementById('noSTCustomPart');
   const fullInput = document.getElementById('noST');
   if (!fullInput) return;
 
@@ -78,8 +127,11 @@ function syncInputsFromFullNoST(fullVal) {
   fullInput.value = raw;
 
   if (!numInput || !suffixSel) return;
+  updateStSuffixOptions();
   if (!raw) {
     numInput.value = '';
+    if (customInput) customInput.value = '';
+    toggleStCustomSuffixUI(false);
     return;
   }
 
@@ -87,29 +139,42 @@ function syncInputsFromFullNoST(fullVal) {
   if (match) {
     numInput.value = match[1].trim();
     const matchedSuffix = match[2].trim();
-    let found = false;
+    let foundPreset = false;
     for (let i = 0; i < suffixSel.options.length; i++) {
-      if (suffixSel.options[i].value === matchedSuffix) {
+      const optVal = suffixSel.options[i].value;
+      if (optVal !== '__custom__' && optVal === matchedSuffix) {
         suffixSel.selectedIndex = i;
-        found = true;
+        foundPreset = true;
         break;
       }
     }
-    if (!found) {
-      const opt = document.createElement('option');
-      opt.value = matchedSuffix;
-      opt.textContent = matchedSuffix;
-      suffixSel.appendChild(opt);
-      suffixSel.value = matchedSuffix;
+    if (!foundPreset) {
+      const customMatch = matchedSuffix.match(/^\/ST\/(.+)\/(\d{4})$/i);
+      const hasCustomOption = Array.from(suffixSel.options).some(o => o.value === '__custom__');
+      if (customMatch && hasCustomOption) {
+        suffixSel.value = '__custom__';
+        if (customInput) customInput.value = customMatch[1].trim();
+        const customYrEl = document.getElementById('stCustomYearLabel');
+        if (customYrEl) customYrEl.textContent = `/${customMatch[2]}`;
+      } else {
+        const opt = document.createElement('option');
+        opt.value = matchedSuffix;
+        opt.textContent = matchedSuffix;
+        suffixSel.appendChild(opt);
+        suffixSel.value = matchedSuffix;
+      }
+    } else if (customInput) {
+      customInput.value = '';
     }
   } else {
     numInput.value = raw;
   }
-  onStSuffixSelectChange();
+  onStSuffixSelectChange(false);
 }
 
 window.getStYear = getStYear;
 window.updateStSuffixOptions = updateStSuffixOptions;
+window.toggleStCustomSuffixUI = toggleStCustomSuffixUI;
 window.setStSuffix = setStSuffix;
 window.onStSuffixSelectChange = onStSuffixSelectChange;
 window.syncNoSTFromInputs = syncNoSTFromInputs;
@@ -163,20 +228,30 @@ function setupRealtimeValidation() {
   });
 
   const stNum = document.getElementById('noSTNum');
+  const stCustomPart = document.getElementById('noSTCustomPart');
+  const handleStBlur = () => {
+    syncNoSTFromInputs();
+    const el = document.getElementById('noST');
+    const group = el?.closest('.form-group');
+    if (group && !(el?.value || '').trim()) {
+      group.classList.add('has-error');
+    }
+  };
   if (stNum) {
     ['input', 'change'].forEach(evt => {
       stNum.addEventListener(evt, () => {
         syncNoSTFromInputs();
       });
     });
-    stNum.addEventListener('blur', () => {
-      syncNoSTFromInputs();
-      const el = document.getElementById('noST');
-      const group = el?.closest('.form-group');
-      if (group && !(el?.value || '').trim()) {
-        group.classList.add('has-error');
-      }
+    stNum.addEventListener('blur', handleStBlur);
+  }
+  if (stCustomPart) {
+    ['input', 'change'].forEach(evt => {
+      stCustomPart.addEventListener(evt, () => {
+        syncNoSTFromInputs();
+      });
     });
+    stCustomPart.addEventListener('blur', handleStBlur);
   }
 
   ['provinsiTujuan1', 'provinsiTujuan2'].forEach(id => {
