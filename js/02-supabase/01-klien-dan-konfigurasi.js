@@ -2,9 +2,15 @@
 // PERDINKU 2026 - SUPABASE DATABASE & AUTHENTICATION INTEGRATION
 // =====================================================================
 
-// Backend sekarang PocketBase (server https://perdinku.thearchiver.my.id).
+// Backend PocketBase: pakai origin lokal saat diakses dari server kantor / localhost,
+// selain itu gunakan domain produksi.
 // Lapisan js/01-shim/01-pocketbase-shim.js meniru antarmuka supabase-js di atas PocketBase.
-const DEFAULT_SUPABASE_URL = (typeof window !== 'undefined' && window.location.hostname.includes('thearchiver.my.id'))
+const DEFAULT_SUPABASE_URL = (typeof window !== 'undefined' && (
+  window.location.hostname.includes('thearchiver.my.id') ||
+  window.location.hostname === '10.100.3.202' ||
+  window.location.hostname === 'localhost' ||
+  window.location.hostname === '127.0.0.1'
+))
   ? window.location.origin
   : 'https://perdinku.thearchiver.my.id';
 const DEFAULT_SUPABASE_ANON_KEY = 'pocketbase';
@@ -25,7 +31,7 @@ function getCurrentAuthUser() {
   return currentAuthUser;
 }
 
-// Ambil konfigurasi URL server PocketBase (selalu memakai server PerdinKu)
+// Ambil konfigurasi URL server PocketBase yang sesuai dengan akses aplikasi.
 function getSupabaseConfig() {
   try {
     localStorage.removeItem(STORAGE_KEY_SB_URL);
