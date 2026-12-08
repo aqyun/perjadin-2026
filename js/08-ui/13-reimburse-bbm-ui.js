@@ -2448,7 +2448,7 @@ function renderBbmHistoryTable() {
             <svg class="ico"><use href="#i-file-lines"></use></svg><span>Lihat Perdin Induk</span>
           </button>` : ''}
           ${isAdmin ? `
-          <button type="button" class="btn btn-outline btn-sm bbm-card-del-btn" onclick="onBbmHistoryDelete('${escId}')" title="Hapus Pengajuan BBM dari Lokal &amp; Database Cloud">
+          <button type="button" class="btn btn-outline btn-sm bbm-card-del-btn" onclick="event.stopPropagation(); onBbmHistoryDelete('${escId}')" title="Hapus Pengajuan BBM dari Lokal &amp; Database Cloud">
             <svg class="ico"><use href="#i-trash"></use></svg><span>Hapus</span>
           </button>` : ''}
         </div>
@@ -2495,27 +2495,60 @@ function onBbmHistoryExcel(id) {
 
 async function onBbmHistoryDelete(id) {
   const list = getSavedBbmRecordsList();
-  const target = list.find(x => x && x.id === id);
+  const target = list.find(x => x && String(x.id) === String(id));
   if (!target) return;
 
   const isAdmin = (typeof isCurrentUserAdmin === 'function') ? isCurrentUserAdmin() : true;
-  if ((target.cloudId || target.fallbackTripCloudId) && !isAdmin) {
+  if ((target.cloudId || target.fallbackTripCloudId || window.currentAuthUser) && !isAdmin) {
     alert('Hanya akun Administrator yang berhak menghapus data BBM yang sudah tersimpan di Database Cloud.');
     return;
   }
   if (!confirm(`Yakin ingin menghapus pengajuan BBM "${target.noST || target.id}"?`)) return;
 
-  const remaining = list.filter(x => x.id !== id);
+  window._deletingBbmIds = window._deletingBbmIds || new Set();
+  window._deletingBbmIds.add(String(id));
+
+  const remaining = list.filter(x => String(x.id) !== String(id));
   saveBbmStorageList(remaining);
 
   if (window._fallbackBbmFromTrips instanceof Map) {
-    window._fallbackBbmFromTrips.delete(id);
+    window._fallbackBbmFromTrips.delete(String(id));
   }
-  if ((target.cloudId || target.fallbackTripCloudId) && typeof removeBbmRecordFromCloud === 'function') {
-    await removeBbmRecordFromCloud(target.cloudId, target.fallbackTripCloudId);
+  if (typeof clearCachedBbmByRecordId === 'function') {
+    clearCachedBbmByRecordId(id);
+  } else if (window._bbmCloudRecords instanceof Map) {
+    window._bbmCloudRecords.delete(String(id));
   }
 
-  if (window.currentBbmRecord && window.currentBbmRecord.id === id) {
+  // Lepaskan lampiran bbmData pada trip induk jika masih ada di cache/penyimpanan
+  const tripsToCleanCloud = [];
+  if (typeof getTripHistoryList === 'function' && typeof saveTripHistoryList === 'function') {
+    const trips = getTripHistoryList();
+    let tripsChanged = false;
+    const cleanedTrips = trips.map(trip => {
+      if (!trip) return trip;
+      const directBbmId = trip.bbmData?.id;
+      const draftBbmId = trip.draft?.bbmData?.id;
+      if (String(directBbmId || '') === String(id) || String(draftBbmId || '') === String(id)) {
+        const copy = { ...trip };
+        delete copy.bbmData;
+        if (copy.draft && typeof copy.draft === 'object') {
+          copy.draft = { ...copy.draft };
+          delete copy.draft.bbmData;
+        }
+        if (typeof clearCachedBbmRecord === 'function') clearCachedBbmRecord(copy);
+        if (copy.cloudId) tripsToCleanCloud.push(copy);
+        tripsChanged = true;
+        return copy;
+      }
+      return trip;
+    });
+    if (tripsChanged) {
+      saveTripHistoryList(cleanedTrips);
+    }
+  }
+
+  if (window.currentBbmRecord && String(window.currentBbmRecord.id) === String(id)) {
     if (remaining.length > 0) {
       window.currentBbmRecord = remaining[0];
       loadBbmRecordIntoForm(window.currentBbmRecord);
@@ -2529,6 +2562,49 @@ async function onBbmHistoryDelete(id) {
   if (typeof renderTripHistory === 'function') renderTripHistory();
   if (typeof renderDashboardModule === 'function') renderDashboardModule();
   updateBbmDocPreview();
+
+  let cloudResult = { ok: true };
+  if (window.currentAuthUser && isAdmin && typeof removeBbmRecordFromCloud === 'function') {
+    cloudResult = await removeBbmRecordFromCloud(target.cloudId || null, target.fallbackTripCloudId || null, target.id);
+    if (cloudResult?.ok !== false && tripsToCleanCloud.length > 0 && typeof uploadTripToCloud === 'function') {
+      for (const tripCopy of tripsToCleanCloud) {
+        try { await uploadTripToCloud(tripCopy, { removeBbm: true }); } catch (e) {}
+      }
+    }
+  }
+
+  if (window._syncCloudPromise) {
+    try { await window._syncCloudPromise; } catch (e) {}
+  }
+  if (window._syncBbmCloudPromise) {
+    try { await window._syncBbmCloudPromise; } catch (e) {}
+  }
+
+  window._deletingBbmIds.delete(String(id));
+
+  if (cloudResult && cloudResult.ok === false) {
+    const curLocal = (typeof readRawLocalBbmList === 'function') ? readRawLocalBbmList() : getSavedBbmRecordsList();
+    if (!curLocal.some(x => x && String(x.id) === String(id))) {
+      saveBbmStorageList([target, ...curLocal]);
+    }
+    renderBbmHistoryTable();
+    if (typeof renderTripHistory === 'function') renderTripHistory();
+    if (typeof renderDashboardModule === 'function') renderDashboardModule();
+    const errMsg = cloudResult.error?.message || 'Gagal menghapus data BBM dari Cloud Database.';
+    alert(`Gagal menghapus berkas BBM "${target.noST || target.id}" dari Cloud Database:\n${errMsg}`);
+    return;
+  }
+
+  // Pastikan cache lokal bersih bila sync selesai paralel
+  const cleanLocal = getSavedBbmRecordsList().filter(x => x && String(x.id) !== String(id));
+  saveBbmStorageList(cleanLocal);
+  renderBbmHistoryTable();
+  if (typeof renderTripHistory === 'function') renderTripHistory();
+  if (typeof renderDashboardModule === 'function') renderDashboardModule();
+
+  if (typeof showRefreshToast === 'function') {
+    showRefreshToast('Berkas BBM Dihapus', `Pengajuan BBM "${target.noST || target.id}" telah dihapus.`);
+  }
 }
 window.onBbmHistoryDelete = onBbmHistoryDelete;
 

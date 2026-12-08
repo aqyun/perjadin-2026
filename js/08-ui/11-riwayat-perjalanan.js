@@ -124,6 +124,23 @@ function clearCachedBbmRecord(trip) {
   if (recordId) window._bbmCloudRecords.delete(recordId);
   window._bbmCloudTripIndex.delete(tripKey);
 }
+window.clearCachedBbmRecord = clearCachedBbmRecord;
+
+function clearCachedBbmByRecordId(bbmId) {
+  if (!bbmId) return;
+  const targetId = String(bbmId);
+  if (window._bbmCloudRecords instanceof Map) {
+    window._bbmCloudRecords.delete(targetId);
+  }
+  if (window._bbmCloudTripIndex instanceof Map) {
+    for (const [tripKey, recId] of window._bbmCloudTripIndex.entries()) {
+      if (String(recId) === targetId) {
+        window._bbmCloudTripIndex.delete(tripKey);
+      }
+    }
+  }
+}
+window.clearCachedBbmByRecordId = clearCachedBbmByRecordId;
 
 function stripBbmDataForLocalStorage(item) {
   if (!item || typeof item !== 'object') return item;
@@ -140,11 +157,12 @@ function stripBbmDataForLocalStorage(item) {
 function getTripHistoryList() {
   try {
     const raw = localStorage.getItem(TRIP_HISTORY_KEY);
-    let list = raw ? JSON.parse(raw) : [];
-    if ((!Array.isArray(list) || list.length === 0) && typeof window !== 'undefined' && Array.isArray(window.INITIAL_TRIPS_ARCHIVE) && window.INITIAL_TRIPS_ARCHIVE.length > 0) {
+    const hasSavedHistory = raw !== null && raw !== '';
+    let list = hasSavedHistory ? JSON.parse(raw) : [];
+    if (!hasSavedHistory && typeof window !== 'undefined' && Array.isArray(window.INITIAL_TRIPS_ARCHIVE) && window.INITIAL_TRIPS_ARCHIVE.length > 0) {
       list = [...window.INITIAL_TRIPS_ARCHIVE];
       saveTripHistoryList(list);
-  if (typeof markPerjadinUnsaved === 'function') markPerjadinUnsaved(false);
+      if (typeof markPerjadinUnsaved === 'function') markPerjadinUnsaved(false);
     }
     if (Array.isArray(list)) {
       let changed = false;
@@ -180,7 +198,11 @@ function getTripHistoryList() {
     return Array.isArray(list) ? list : [];
   } catch (e) {
     console.warn('Gagal membaca riwayat perjalanan:', e);
-    return (typeof window !== 'undefined' && Array.isArray(window.INITIAL_TRIPS_ARCHIVE)) ? [...window.INITIAL_TRIPS_ARCHIVE] : [];
+    const raw = (() => { try { return localStorage.getItem(TRIP_HISTORY_KEY); } catch (_) { return null; } })();
+    if (raw === null && typeof window !== 'undefined' && Array.isArray(window.INITIAL_TRIPS_ARCHIVE)) {
+      return [...window.INITIAL_TRIPS_ARCHIVE];
+    }
+    return [];
   }
 }
 
@@ -795,10 +817,10 @@ function duplicateTripFromHistory(id, event = null) {
   }, 250);
 }
 
-function deleteTripFromHistory(id, event = null) {
+async function deleteTripFromHistory(id, event = null) {
   if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
   const list = getTripHistoryList();
-  const item = list.find(x => x.id === id);
+  const item = list.find(x => String(x.id) === String(id));
   if (!item) return;
 
   if (typeof isCurrentUserAdmin === 'function' && !isCurrentUserAdmin() && window.currentAuthUser) {
@@ -808,17 +830,49 @@ function deleteTripFromHistory(id, event = null) {
 
   if (!confirm(`Hapus perjalanan "${item.noST}" dari riwayat?`)) return;
 
-  if (window._activeEditingTrip && window._activeEditingTrip.id === id) {
+  window._deletingTripIds = window._deletingTripIds || new Set();
+  window._deletingTripCloudIds = window._deletingTripCloudIds || new Set();
+  window._deletingTripIds.add(String(id));
+  if (item.cloudId) window._deletingTripCloudIds.add(String(item.cloudId));
+
+  if (window._activeEditingTrip && String(window._activeEditingTrip.id) === String(id)) {
     window._activeEditingTrip = null;
     updateRevisionBanner(null);
   }
 
-  if (item.cloudId && typeof removeTripFromCloud === 'function' && typeof isCurrentUserAdmin === 'function' && isCurrentUserAdmin()) {
-    removeTripFromCloud(item.cloudId);
+  clearCachedBbmRecord(item);
+  const updated = list.filter(x => String(x.id) !== String(id));
+  saveTripHistoryList(updated);
+  renderTripHistory();
+
+  let cloudResult = { ok: true };
+  if (typeof removeTripFromCloud === 'function' && window.currentAuthUser && typeof isCurrentUserAdmin === 'function' && isCurrentUserAdmin()) {
+    cloudResult = await removeTripFromCloud(item.cloudId || null, item.id);
   }
 
-  const updated = list.filter(x => x.id !== id);
-  saveTripHistoryList(updated);
+  if (window._syncCloudPromise) {
+    try { await window._syncCloudPromise; } catch (e) {}
+  }
+
+  window._deletingTripIds.delete(String(id));
+  if (item.cloudId) window._deletingTripCloudIds.delete(String(item.cloudId));
+
+  if (cloudResult && cloudResult.ok === false) {
+    const currentList = getTripHistoryList();
+    if (!currentList.some(x => String(x.id) === String(item.id))) {
+      saveTripHistoryList([item, ...currentList]);
+    }
+    renderTripHistory();
+    const errMsg = cloudResult.error?.message || 'Gagal menghapus data dari Cloud Database.';
+    alert(`Gagal menghapus perjalanan "${item.noST}" dari Cloud Database:\n${errMsg}`);
+    return;
+  }
+
+  // Pastikan daftar lokal tetap bersih bila sync sempat selesai paralel
+  const finalList = getTripHistoryList().filter(x => String(x.id) !== String(id));
+  if (finalList.length !== getTripHistoryList().length) {
+    saveTripHistoryList(finalList);
+  }
   renderTripHistory();
 
   if (typeof showRefreshToast === 'function') {
@@ -1667,7 +1721,7 @@ function renderTripHistory(filterText = '') {
           <span>+ Berkas BBM</span>
         </button>` : ''}
         ${isAdmin ? `
-        <button type="button" class="btn btn-outline btn-sm" onclick="deleteTripFromHistory('${item.id}', event)" title="Hapus perjalanan ini dari riwayat">
+        <button type="button" class="btn btn-outline btn-sm" onclick="deleteTripFromHistory('${(typeof escapeHtml === 'function') ? escapeHtml(item.id) : item.id}', event)" title="Hapus perjalanan ini dari riwayat">
           <svg class="ico"><use href="#i-trash"></use></svg>
           <span>Hapus</span>
         </button>` : ''}
