@@ -80,6 +80,103 @@
     });
   }
 
+  function formatTwoToneRupiahHtml(amount) {
+    const num = Math.max(0, Math.round(Number(amount) || 0));
+    const formatted = num.toLocaleString('id-ID');
+    const lastDot = formatted.lastIndexOf('.');
+    if (lastDot > 0) {
+      const mainPart = formatted.slice(0, lastDot);
+      const tailPart = formatted.slice(lastDot);
+      return `<span class="amt-prefix">Rp</span><strong>${mainPart}</strong><span class="amt-tail">${tailPart}</span>`;
+    }
+    return `<span class="amt-prefix">Rp</span><strong>${formatted}</strong>`;
+  }
+
+  function updateDribbbleDashboardWidgets(stats = {}) {
+    const list = Array.isArray(stats.list) ? stats.list : [];
+    const totalAll = Number(stats.totalAll) || 0;
+    const totalDiproses = Number(stats.totalDiproses) || 0;
+    const totalDicairkan = Number(stats.totalDicairkan) || 0;
+    const pct = Number(stats.pct) || 0;
+    const sumNominalDicairkan = Number(stats.sumNominalDicairkan) || 0;
+    const countLS = Number(stats.countLS) || 0;
+    const countBBM = Number(stats.countBBM) || 0;
+    const countKKP = Number(stats.countKKP) || 0;
+    const fmt = (n) => (typeof rp === 'function' ? rp(n) : 'Rp ' + Number(n || 0).toLocaleString('id-ID'));
+
+    const heroAmtEl = document.getElementById('dashHeroTotalDicairkan');
+    if (heroAmtEl) heroAmtEl.innerHTML = formatTwoToneRupiahHtml(sumNominalDicairkan);
+
+    const heroPctEl = document.getElementById('dashHeroPctBadge');
+    if (heroPctEl) heroPctEl.innerHTML = `&#8593; ${pct}% tuntas`;
+
+    const heroSubEl = document.getElementById('dashHeroSubText');
+    if (heroSubEl) heroSubEl.textContent = `${totalDicairkan} dari ${totalAll} berkas selesai dicairkan`;
+
+    const sparkEl = document.getElementById('dashHeroSparkMarker');
+    if (sparkEl) sparkEl.textContent = `${totalAll} Berkas`;
+
+    let sumLS = 0;
+    let sumKKP = 0;
+    let sumBBM = 0;
+    list.forEach(item => {
+      if (!item) return;
+      const val = Number(item.totalBiaya) || 0;
+      if (item.recordType === 'bbm') {
+        sumBBM += val;
+      } else {
+        const raw = item.metodePembayaran || item.draft?.fields?.metodePembayaran || item.draft?.fields?.lk_metodePembayaran || 'LS';
+        if (String(raw).trim().toUpperCase() === 'KKP') sumKKP += val;
+        else sumLS += val;
+      }
+    });
+
+    const setElText = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+    setElText('dashHoldSubLS', `${countLS} berkas tercatat`);
+    setElText('dashHoldValLS', fmt(sumLS));
+    setElText('dashHoldSubKKP', `${countKKP} berkas non-tunai`);
+    setElText('dashHoldValKKP', fmt(sumKKP));
+    setElText('dashHoldSubBBM', `${countBBM} berkas SPBU`);
+    setElText('dashHoldValBBM', fmt(sumBBM));
+    setElText('dashHoldSubProc', totalDiproses > 0 ? 'Verifikasi Satker' : 'Semua tuntas');
+    setElText('dashHoldValProc', `${totalDiproses} Berkas`);
+
+    // Portfolio Donut Ring (r = 36 => circumference = 226.195)
+    const C = 226.195;
+    const segLS = document.getElementById('donutSegLS');
+    const segKKP = document.getElementById('donutSegKKP');
+    const segBBM = document.getElementById('donutSegBBM');
+    const totalSeg = countLS + countKKP + countBBM;
+    if (segLS && segKKP && segBBM) {
+      if (totalSeg > 0) {
+        const lenLS = (countLS / totalSeg) * C;
+        const lenKKP = (countKKP / totalSeg) * C;
+        const lenBBM = (countBBM / totalSeg) * C;
+        segLS.setAttribute('stroke-dasharray', `${lenLS.toFixed(2)} ${C}`);
+        segLS.setAttribute('stroke-dashoffset', '0');
+        segKKP.setAttribute('stroke-dasharray', `${lenKKP.toFixed(2)} ${C}`);
+        segKKP.setAttribute('stroke-dashoffset', (-lenLS).toFixed(2));
+        segBBM.setAttribute('stroke-dasharray', `${lenBBM.toFixed(2)} ${C}`);
+        segBBM.setAttribute('stroke-dashoffset', (-(lenLS + lenKKP)).toFixed(2));
+      } else {
+        segLS.setAttribute('stroke-dasharray', `0 ${C}`);
+        segKKP.setAttribute('stroke-dasharray', `0 ${C}`);
+        segBBM.setAttribute('stroke-dasharray', `0 ${C}`);
+      }
+    }
+
+    const pctLS = totalSeg > 0 ? Math.round((countLS / totalSeg) * 100) : 0;
+    const pctKKP = totalSeg > 0 ? Math.round((countKKP / totalSeg) * 100) : 0;
+    const pctBBM = totalSeg > 0 ? Math.max(0, 100 - pctLS - pctKKP) : 0;
+    setElText('dashDonutTotal', String(totalAll));
+    setElText('legendPctLS', `LS ${pctLS}%`);
+    setElText('legendPctKKP', `KKP ${pctKKP}%`);
+    setElText('legendPctBBM', `BBM ${pctBBM}%`);
+  }
+
   function initDashboardExecutive() {
     updateDashboardExecutiveUserAndStats();
     setTimeout(triggerKpiCountAnimations, 200);
@@ -87,6 +184,7 @@
 
   window.initDashboardExecutive = initDashboardExecutive;
   window.updateDashboardExecutiveUserAndStats = updateDashboardExecutiveUserAndStats;
+  window.updateDribbbleDashboardWidgets = updateDribbbleDashboardWidgets;
   window.animateNumberCount = animateNumberCount;
   window.triggerKpiCountAnimations = triggerKpiCountAnimations;
   window.addEventListener('perdinku:auth-user-changed', updateDashboardExecutiveUserAndStats);

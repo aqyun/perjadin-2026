@@ -1060,6 +1060,14 @@ function renderDashboardModule(passedList = null) {
   const elPillKKP = document.getElementById('dashPillKKP');
   if (elPillKKP) elPillKKP.textContent = `KKP: ${countKKP} Non-Tunai`;
 
+  // Update Widget Dribbble Overview (Obsidian Hero Balance, Dark Holdings Breakdown, Donut Ring)
+  if (typeof updateDribbbleDashboardWidgets === 'function') {
+    updateDribbbleDashboardWidgets({
+      list, totalAll, totalDiproses, totalDicairkan, pct,
+      sumNominalDicairkan, countLS, countBBM, countKKP
+    });
+  }
+
   // Render recent 5 entries on dashboard (termasuk Berkas BBM & Perdin)
   const recentContainer = document.getElementById('dashboardRecentList');
   if (recentContainer) {

@@ -228,7 +228,7 @@
           <span>Tab Baru</span>
         </a>
         <a href="PMK_Nomor_32_Tahun_2025_SBM_2026.pdf" download="PMK_Nomor_32_Tahun_2025_SBM_2026.pdf" class="pmk-btn" title="Unduh salinan PDF PMK 32/2025">
-          <svg class="ico"><use href="#i-load"></use></svg>
+          <svg class="ico"><use href="#i-save"></use></svg>
           <span>Unduh</span>
         </a>
         <button type="button" class="pmk-close" onclick="closePmkModal()" aria-label="Tutup pratinjau PMK" title="Tutup (Esc)">
@@ -295,7 +295,7 @@
               <span>Buka di Tab Baru</span>
             </a>
             <a href="PMK_Nomor_32_Tahun_2025_SBM_2026.pdf" download="PMK_Nomor_32_Tahun_2025_SBM_2026.pdf" class="btn btn-secondary">
-              <svg class="ico"><use href="#i-load"></use></svg>
+              <svg class="ico"><use href="#i-save"></use></svg>
               <span>Unduh File PMK</span>
             </a>
           </div>
@@ -322,20 +322,21 @@
       </div>
       <h2 class="trip-pdf-modal-title" id="tripPdfModalAgenda">Agenda Perjalanan Dinas</h2>
       <div class="trip-pdf-modal-meta">
-        <span id="tripPdfModalDest">Tujuan: -</span>
-        <span class="meta-sep">&bull;</span>
-        <span id="tripPdfModalDates">Tanggal: -</span>
-        <span class="meta-sep">&bull;</span>
-        <span class="trip-pdf-total-cost" id="tripPdfModalTotalCost">Total: Rp 0</span>
+        <div class="trip-pdf-meta-left">
+          <span id="tripPdfModalDest">Tujuan: -</span>
+          <span class="meta-sep" aria-hidden="true">&bull;</span>
+          <span id="tripPdfModalDates">Tanggal: -</span>
+        </div>
+        <span class="trip-pdf-total-cost" id="tripPdfModalTotalCost">Total Biaya: Rp 0</span>
       </div>
     </div>
 
     <!-- Info Banner Panduan Unduh -->
     <div class="trip-pdf-info-banner">
-      <div class="banner-ico">💡</div>
+      <div class="banner-ico"><svg class="ico"><use href="#i-info"></use></svg></div>
       <div class="banner-txt">
         <strong>Dokumen Lengkap Siap Unduh &amp; Cetak per Pelaksana</strong>
-        <p>Klik tombol <strong>Unduh PDF Lengkap</strong> pada nama pelaksana untuk langsung mengunduh seluruh berkas pertanggungjawaban (Kuitansi, Rincian Riil, DPR, dan SPPD) dalam 1 file PDF terkompilasi resmi.</p>
+        <p>Klik <b>Unduh PDF Lengkap</b> pada nama pelaksana untuk mengunduh seluruh berkas (Kuitansi, Rincian Riil, DPR, dan SPPD) dalam 1 file PDF terkompilasi, atau pilih dokumen satuan di sisi kiri.</p>
       </div>
     </div>
 
@@ -347,17 +348,17 @@
     <!-- Footer Modal -->
     <div class="trip-pdf-modal-footer">
       <div class="trip-pdf-footer-left">
-        <button type="button" class="btn btn-secondary btn-sm" id="btnTripPdfRincian" onclick="downloadTripRincianPdfFromModal()" title="Unduh rekapitulasi Rincian Biaya Perjalanan (PDF)">
+        <button type="button" class="btn btn-secondary btn-sm trip-pdf-footer-rincian" id="btnTripPdfRincian" onclick="downloadTripRincianPdfFromModal()" title="Unduh rekapitulasi Rincian Biaya Perjalanan (PDF)">
           <svg class="ico"><use href="#i-list"></use></svg>
           <span>Unduh Rincian (PDF)</span>
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btnTripPdfZip" onclick="downloadTripZipFromModal()" title="Unduh seluruh paket dokumen kegiatan dalam file ZIP">
+        <button type="button" class="btn btn-secondary btn-sm trip-pdf-footer-zip" id="btnTripPdfZip" onclick="downloadTripZipFromModal()" title="Unduh seluruh paket dokumen kegiatan dalam file ZIP">
           <svg class="ico"><use href="#i-package"></use></svg>
           <span>Unduh Semua Berkas (ZIP)</span>
         </button>
       </div>
       <div class="trip-pdf-footer-right">
-        <button type="button" class="btn btn-primary btn-sm" onclick="closeTripPdfModal()">
+        <button type="button" class="btn btn-secondary btn-sm trip-pdf-btn-close-footer" onclick="closeTripPdfModal()">
           <span>Tutup</span>
         </button>
       </div>

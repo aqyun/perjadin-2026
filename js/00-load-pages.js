@@ -42,10 +42,10 @@
     "js/08-ui/08-modal-pmk.js?v=20261207_01",
     "js/08-ui/09-daftar-pegawai.js?v=20261207_04",
     "js/08-ui/10-autosave-draft.js?v=20261207_06",
-    "js/08-ui/11-riwayat-perjalanan.js?v=20261207_08",
-    "js/08-ui/12-modal-dokumen-pdf.js?v=20261207_01",
+    "js/08-ui/11-riwayat-perjalanan.js?v=20261207_09",
+    "js/08-ui/12-modal-dokumen-pdf.js?v=20261208_02",
     "js/08-ui/13-reimburse-bbm-ui.js?v=20261207_04",
-    "js/08-ui/14-dashboard-eksekutif.js?v=20261201_07"
+    "js/08-ui/14-dashboard-eksekutif.js?v=20261208_01"
 ];
   const documentReady = new Promise(resolve => {
     if (document.readyState === 'loading') {
