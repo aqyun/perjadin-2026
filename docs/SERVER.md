@@ -21,7 +21,7 @@ browser ─► Cloudflare ─► tunnel ─► container perjadin-pb (PocketBase
 
 | Branch | Fungsi |
 |---|---|
-| `main` | Bebas untuk eksperimen. Dipakai GitHub Pages. |
+| `main` | Bebas untuk eksperimen. Workflow Pages hanya berjalan bila repo Public. |
 | `server-kantor` | **Yang dipakai server kantor.** Tiap 5 menit server menariknya otomatis. |
 
 Alur normal:
@@ -71,9 +71,9 @@ selalu kosong sampai admin memberi peran lewat **Kelola Pengguna Tim** di aplika
 
 ## Penting diketahui
 
-- **GitHub Pages memakai data produksi.** Di luar domain `thearchiver.my.id`, aplikasi otomatis memakai
-  `https://perdinku.thearchiver.my.id`. Jadi mencoba lewat Pages berarti menulis ke data kantor.
-  Untuk bereksperimen pakai uji lokal di atas.
+- Repo ini Private, jadi job GitHub Pages otomatis dilewati dan tidak mencoba deploy. Jika repo kelak
+  dibuat Public, Pages memakai data produksi: di luar domain `thearchiver.my.id`, aplikasi otomatis
+  memakai `https://perdinku.thearchiver.my.id`. Untuk bereksperimen pakai uji lokal di atas.
 - Jangan commit `pb_data/`, binary PocketBase, atau kata sandi. Tidak ada kunci rahasia di kode ini
   (PocketBase tidak memakai kunci publik seperti Supabase).
 - Dashboard `/_/` (akun superuser) memberi akses penuh ke semua data kantor, jadi tidak dibagikan.
