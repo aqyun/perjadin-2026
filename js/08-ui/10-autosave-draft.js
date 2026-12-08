@@ -464,6 +464,8 @@ function resetPerjadinForm(isSilent = false) {
   if (sec) sec.style.display = 'none';
   const mainProvGroup = document.getElementById('mainProvinsiGroup');
   if (mainProvGroup) mainProvGroup.style.display = '';
+  const mainKotaGroup = document.getElementById('mainKotaGroup') || document.querySelector('[data-field="kotaTujuan"]');
+  if (mainKotaGroup) mainKotaGroup.style.display = '';
   ['provinsiTujuan1', 'provinsiTujuan2', 'kotaTujuan1', 'kotaTujuan2'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';

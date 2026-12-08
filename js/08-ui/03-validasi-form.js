@@ -40,7 +40,7 @@ function validateTripForm() {
       return;
     }
 
-    if (f.id === 'kotaTujuan' && allGlobalMultiHaveKota) {
+    if (f.id === 'kotaTujuan' && (allGlobalMultiHaveKota || (typeof isMultiProvActive === 'function' && isMultiProvActive()))) {
       const el = document.getElementById(f.id);
       const group = el?.closest('.form-group');
       if (group) group.classList.remove('has-error');

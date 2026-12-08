@@ -189,6 +189,8 @@ function closeSidebar() {
   if (btn) btn.setAttribute('aria-expanded', 'false');
 }
 
+const ALAT_ANGKUT_ORDER = ['darat', 'laut', 'udara'];
+
 const ALAT_ANGKUT_LABELS = {
   darat: 'Transportasi Darat',
   laut: 'Transportasi Laut',
@@ -217,19 +219,38 @@ function getAutoAlatAngkutLabel(empId) {
   return hasCustomFlight ? ALAT_ANGKUT_LABELS.udara : ALAT_ANGKUT_LABELS.darat;
 }
 
-function parseAlatAngkutModeKey(rawVal) {
+function parseAlatAngkutModeKeys(rawVal) {
+  if (Array.isArray(rawVal)) {
+    const set = new Set(rawVal.map(v => String(v || '').trim().toLowerCase()).filter(k => ALAT_ANGKUT_LABELS[k]));
+    return ALAT_ANGKUT_ORDER.filter(k => set.has(k));
+  }
   const txt = String(rawVal || '').toLowerCase();
-  if (/\budara\b|\bpesawat\b/.test(txt)) return 'udara';
-  if (/\blaut\b|\bkapal\b/.test(txt)) return 'laut';
-  if (/\bdarat\b/.test(txt)) return 'darat';
-  return '';
+  if (!txt || txt.trim() === 'auto') return [];
+  const found = [];
+  if (/\bdarat\b/.test(txt)) found.push('darat');
+  if (/\blaut\b|\bkapal\b/.test(txt)) found.push('laut');
+  if (/\budara\b|\bpesawat\b/.test(txt)) found.push('udara');
+  return found;
+}
+
+function parseAlatAngkutModeKey(rawVal) {
+  return parseAlatAngkutModeKeys(rawVal)[0] || '';
+}
+
+function formatAlatAngkutLabels(keys) {
+  const ordered = ALAT_ANGKUT_ORDER.filter(k => Array.isArray(keys) && keys.includes(k));
+  const labels = ordered.map(k => ALAT_ANGKUT_LABELS[k]).filter(Boolean);
+  if (labels.length === 0) return '';
+  if (labels.length === 1) return labels[0];
+  if (labels.length === 2) return `${labels[0]} dan ${labels[1]}`;
+  return `${labels.slice(0, -1).join(', ')}, dan ${labels[labels.length - 1]}`;
 }
 
 function normalizeAlatAngkutText(rawVal) {
   const raw = String(rawVal || '').trim();
   if (!raw || raw.toLowerCase() === 'auto') return '';
-  const modeKey = parseAlatAngkutModeKey(raw);
-  if (modeKey && ALAT_ANGKUT_LABELS[modeKey]) return ALAT_ANGKUT_LABELS[modeKey];
+  const modeKeys = parseAlatAngkutModeKeys(raw);
+  if (modeKeys.length > 0) return formatAlatAngkutLabels(modeKeys);
   return raw;
 }
 
@@ -259,15 +280,19 @@ function syncAlatAngkutUI() {
   if (raw && normalized && raw !== normalized) {
     hiddenEl.value = normalized;
   }
-  const activeKey = normalized ? (parseAlatAngkutModeKey(normalized) || 'darat') : 'auto';
+  const activeKeys = parseAlatAngkutModeKeys(normalized);
+  const isAuto = !normalized;
 
   barEl.querySelectorAll('.alat-angkut-pill').forEach(btn => {
-    btn.classList.toggle('is-active', btn.dataset.angkut === activeKey);
+    const k = btn.dataset.angkut;
+    const isActive = k === 'auto' ? isAuto : activeKeys.includes(k);
+    btn.classList.toggle('is-active', isActive);
+    btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
   });
 
   const previewEl = document.getElementById('alatAngkutPreview');
   if (previewEl) {
-    previewEl.textContent = `Default ST: ${getGlobalAlatAngkutEffective()} (bisa diatur per pegawai di bawah)`;
+    previewEl.textContent = `Default ST: ${getGlobalAlatAngkutEffective()} (bisa pilih >1 atau per pegawai di bawah)`;
   }
 }
 
@@ -287,10 +312,17 @@ function selectAlatAngkutPreset(preset) {
   if (preset === 'auto') {
     hiddenEl.value = '';
   } else if (ALAT_ANGKUT_LABELS[preset]) {
-    hiddenEl.value = ALAT_ANGKUT_LABELS[preset];
+    const curKeys = parseAlatAngkutModeKeys(hiddenEl.value);
+    const nextKeys = curKeys.includes(preset)
+      ? curKeys.filter(k => k !== preset)
+      : ALAT_ANGKUT_ORDER.filter(k => curKeys.includes(k) || k === preset);
+    hiddenEl.value = formatAlatAngkutLabels(nextKeys);
   }
   applyAlatAngkutChange();
 }
+
+window.parseAlatAngkutModeKeys = parseAlatAngkutModeKeys;
+window.formatAlatAngkutLabels = formatAlatAngkutLabels;
 
 syncSidebarDocGroupsVisibility();
 

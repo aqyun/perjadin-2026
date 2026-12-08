@@ -304,10 +304,15 @@ function toggleMultiProvinsi() {
   const isChecked = !!document.getElementById('cbMultiProvinsi')?.checked;
   const sec = document.getElementById('multiProvSection');
   const mainProvGroup = document.getElementById('mainProvinsiGroup') || document.querySelector('[data-field="provinsiTujuan"]');
+  const mainKotaGroup = document.getElementById('mainKotaGroup') || document.querySelector('[data-field="kotaTujuan"]');
   if (sec) sec.style.display = isChecked ? 'block' : 'none';
   if (mainProvGroup) {
     mainProvGroup.style.display = isChecked ? 'none' : '';
     if (isChecked) mainProvGroup.classList.remove('has-error');
+  }
+  if (mainKotaGroup) {
+    mainKotaGroup.style.display = isChecked ? 'none' : '';
+    if (isChecked) mainKotaGroup.classList.remove('has-error');
   }
 
   if (isChecked) {
@@ -316,10 +321,9 @@ function toggleMultiProvinsi() {
     if (prov1 && mainProv && !prov1.value) {
       prov1.value = mainProv;
     }
-    const mainKota = (document.getElementById('kotaTujuan')?.value || '').trim();
     const k1 = document.getElementById('kotaTujuan1');
-    if (k1 && mainKota && !k1.value) {
-      k1.value = mainKota;
+    if (k1 && /^provinsi\b/i.test(String(k1.value || '').trim())) {
+      k1.value = '';
     }
     const totalDays = getDays().days || 1;
     const colsCount = getGlobalMultiLegCols().length;
@@ -341,6 +345,11 @@ function toggleMultiProvinsi() {
     if (mainProv && prov1Val && !mainProv.value) {
       mainProv.value = prov1Val;
       changeProvince();
+    }
+    const kota1Val = (document.getElementById('kotaTujuan1')?.value || '').trim();
+    const mainKota = document.getElementById('kotaTujuan');
+    if (mainKota && kota1Val && !mainKota.value) {
+      mainKota.value = kota1Val;
     }
   }
   syncGlobalMultiDaysNote();
@@ -439,12 +448,39 @@ function kotaDenganProvinsi(kota, sbmOverride) {
   return `${text}, ${provinsi}`;
 }
 
+function isMultiLegSpecificCity(kotaText) {
+  const s = String(kotaText || '').trim();
+  if (!s) return false;
+  if (/^provinsi\b/i.test(s)) return false;
+  return true;
+}
+
+function formatMultiProvsLabel(uniqueProvs = []) {
+  if (!Array.isArray(uniqueProvs) || !uniqueProvs.length) return '-';
+  const joined = uniqueProvs.length <= 2
+    ? uniqueProvs.join(' dan ')
+    : `${uniqueProvs.slice(0, -1).join(', ')} dan ${uniqueProvs[uniqueProvs.length - 1]}`;
+  return /^provinsi\b/i.test(joined) ? joined : `Provinsi ${joined}`;
+}
+
 function formatMultiDestLegsDisplay(legs = []) {
   if (!Array.isArray(legs) || !legs.length) return '-';
   if (legs.length === 1) return legs[0].display || '-';
 
+  const anyLegHasKota = legs.some(l => isMultiLegSpecificCity(l.kota));
+  if (!anyLegHasKota) {
+    const uniqueProvs = [];
+    legs.forEach(l => {
+      if (l.sbm) {
+        const p = formatProvinsi(l.sbm.provinsi);
+        if (p && !uniqueProvs.includes(p)) uniqueProvs.push(p);
+      }
+    });
+    if (uniqueProvs.length) return formatMultiProvsLabel(uniqueProvs);
+  }
+
   const sameProv = legs.every(l => l.sbm && legs[0].sbm && l.sbm.id === legs[0].sbm.id);
-  const allHaveKota = legs.every(l => !!String(l.kota || '').trim());
+  const allHaveKota = legs.every(l => isMultiLegSpecificCity(l.kota));
   if (sameProv && allHaveKota && legs[0].sbm) {
     const prov = formatProvinsi(legs[0].sbm.provinsi);
     const provLow = prov.toLowerCase();
@@ -475,7 +511,7 @@ function getTujuanDisplay(kotaTeks) {
   const text = String(kotaTeks || '').trim();
   const multi = getMultiProvData();
   if (multi && Array.isArray(multi.legs) && multi.legs.length) {
-    const anyLegHasKota = multi.legs.some(l => !!String(l.kota || '').trim());
+    const anyLegHasKota = multi.legs.some(l => isMultiLegSpecificCity(l.kota));
     if (anyLegHasKota) {
       return formatMultiDestLegsDisplay(multi.legs);
     }
@@ -486,11 +522,7 @@ function getTujuanDisplay(kotaTeks) {
         if (p && !uniqueProvs.includes(p)) uniqueProvs.push(p);
       }
     });
-    const provText = uniqueProvs.length <= 2
-      ? uniqueProvs.join(' dan ')
-      : `${uniqueProvs.slice(0, -1).join(', ')} dan ${uniqueProvs[uniqueProvs.length - 1]}`;
-    if (text) return `${text} (${provText})`;
-    return provText || '-';
+    return formatMultiProvsLabel(uniqueProvs);
   }
   if (text) return kotaDenganProvinsi(text);
   const sbm = getSBM();
@@ -599,9 +631,9 @@ function getEmpDestinationLegs(empId) {
   const globalKota = typeof document !== 'undefined' ? (document.getElementById('kotaTujuan')?.value || '').trim() : '';
   const multi = getMultiProvData();
   if (multi && Array.isArray(multi.legs) && multi.legs.length >= 2) {
-    const legInputs = multi.legs.map((l, idx) => ({
+    const legInputs = multi.legs.map(l => ({
       provId: l.provId,
-      kota: l.kota || (idx === 0 ? globalKota : ''),
+      kota: l.kota || '',
       days: l.days
     }));
     const alloc = normalizeMultiLegDays(legInputs, totalDays);
@@ -1118,7 +1150,7 @@ function addManualMealRow(day = null, session = null, price = '') {
       </select>
     </td>
     <td>
-      <input type="text" class="manual-meal-price" value="${effectivePrice > 0 ? (typeof rp === 'function' ? rp(effectivePrice) : effectivePrice) : ''}" placeholder="Rp 0" oninput="formatManualMealPriceInput(this); onManualMealRowChange();">
+      <input type="text" class="manual-meal-price" value="${effectivePrice > 0 ? (typeof rp === 'function' ? rp(effectivePrice) : effectivePrice) : ''}" placeholder="Rp 0" oninput="formatManualMealPriceInput(this, false); onManualMealRowChange();" onblur="formatManualMealPriceInput(this, true); onManualMealRowChange();">
     </td>
     <td class="tc">
       <button type="button" class="manual-meal-btn-del" onclick="removeManualMealRow(this)" title="Hapus sesi makan ini">✕</button>
@@ -1188,7 +1220,10 @@ function reindexManualMealRows() {
   });
 }
 
-function formatManualMealPriceInput(input) {
+function formatManualMealPriceInput(input, isBlur = true) {
+  if (!isBlur && typeof isFormulaExpression === 'function' && isFormulaExpression(input.value)) {
+    return;
+  }
   const row = input.closest ? input.closest('.manual-meal-row') : input.parentElement?.closest('.manual-meal-row');
   const dayVal = row?.querySelector ? row.querySelector('.manual-meal-day')?.value : null;
   const maxRate = getMaxMealRateForDay(dayVal);
@@ -1310,7 +1345,10 @@ function toggleHotelFields() {
   }
 }
 
-function formatHotelPriceInput(input) {
+function formatHotelPriceInput(input, isBlur = true) {
+  if (!isBlur && typeof isFormulaExpression === 'function' && isFormulaExpression(input.value)) {
+    return;
+  }
   const num = parseNumber(input.value);
   if (num > 0) {
     input.value = typeof rp === 'function' ? rp(num) : `Rp ${num}`;
@@ -1326,7 +1364,7 @@ function addHotelRow(nights = 1, price = '') {
   row.innerHTML = `
     <label class="hotel-field"><span>Nama hotel (opsional)</span><input type="text" class="hotel-name" placeholder="Contoh: Hotel Nusa Dua"></label>
     <label class="hotel-field hotel-field-nights"><span>Malam</span><input type="number" class="hotel-nights" min="0" step="1" value="${nights}"></label>
-    <label class="hotel-field"><span>Harga per malam (Rp)</span><input type="text" class="hotel-price" value="${displayPrice}" placeholder="Isi harga manual" oninput="formatHotelPriceInput(this); updateHotelSummary(this.closest('.hotel-row'))"></label>
+    <label class="hotel-field"><span>Harga per malam (Rp)</span><input type="text" class="hotel-price" value="${displayPrice}" placeholder="Isi harga manual" oninput="formatHotelPriceInput(this, false); updateHotelSummary(this.closest('.hotel-row'))" onblur="formatHotelPriceInput(this, true); updateHotelSummary(this.closest('.hotel-row'))"></label>
     <button class="btn btn-warn btn-sm" type="button" onclick="removeHotelRow(this)">Hapus</button>
     <div class="hotel-guests"></div>
     <div class="hotel-summary"></div>
@@ -1538,7 +1576,10 @@ function updateCustomCostRouteFields(row) {
   }
 }
 
-function formatCustomCostAmountInput(input) {
+function formatCustomCostAmountInput(input, isBlur = true) {
+  if (!isBlur && typeof isFormulaExpression === 'function' && isFormulaExpression(input.value)) {
+    return;
+  }
   const num = parseNumber(input.value);
   if (num > 0) {
     input.value = typeof rp === 'function' ? rp(num) : `Rp ${num}`;
@@ -1576,7 +1617,7 @@ function renderCustomCostAssignments(row) {
     return `
       <label class="custom-cost-assignee">
         <span title="${emp ? emp.nama : ''}">${emp ? emp.nama : ''}</span>
-        <input type="text" class="custom-cost-amount" data-employee-id="${id}" placeholder="Rp 0" value="${displayVal}" oninput="formatCustomCostAmountInput(this); updateCustomCostAmount(this)" aria-label="Biaya ${row.querySelector('.custom-cost-name')?.value || 'tambahan'} untuk ${emp ? emp.nama : ''}">
+        <input type="text" class="custom-cost-amount" data-employee-id="${id}" placeholder="Rp 0" value="${displayVal}" oninput="formatCustomCostAmountInput(this, false); updateCustomCostAmount(this)" onblur="formatCustomCostAmountInput(this, true); updateCustomCostAmount(this)" aria-label="Biaya ${row.querySelector('.custom-cost-name')?.value || 'tambahan'} untuk ${emp ? emp.nama : ''}">
       </label>
     `;
   }).join('');

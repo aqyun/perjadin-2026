@@ -725,8 +725,9 @@ function onCockpitManualMealChange(el, idx, isBlur = false) {
       openMealLimitModal(`Hari ${dayVal}`, sbm.makan);
     } else {
       const priceInput = row.querySelector('.cockpit-meal-price');
-      if (priceInput && priceVal > 0) {
-        priceInput.value = typeof rp === 'function' ? rp(priceVal) : `Rp ${priceVal}`;
+      if (priceInput) {
+        if (priceVal > 0) priceInput.value = typeof rp === 'function' ? rp(priceVal) : `Rp ${priceVal}`;
+        else if (typeof isFormulaExpression === 'function' && isFormulaExpression(priceInput.value)) priceInput.value = '';
       }
     }
   }
@@ -1133,8 +1134,9 @@ function onCockpitManualHotelChange(el, idx, isBlur = false) {
           msg: `Tarif hotel per malam untuk <strong>Golongan ${emp.gol}</strong> di <strong>${typeof formatProvinsi === 'function' ? formatProvinsi(rowSbm.provinsi) : rowSbm.provinsi}</strong> tidak boleh melebihi batas SBM sebesar <strong>${typeof rp === 'function' ? rp(sbmHotelRate) : 'Rp ' + sbmHotelRate}</strong> / malam. Nilai otomatis disesuaikan ke pagu maksimal SBM.`
         });
       }
-    } else if (priceInput && priceVal > 0) {
-      priceInput.value = typeof rp === 'function' ? rp(priceVal) : `Rp ${priceVal}`;
+    } else if (priceInput) {
+      if (priceVal > 0) priceInput.value = typeof rp === 'function' ? rp(priceVal) : `Rp ${priceVal}`;
+      else if (typeof isFormulaExpression === 'function' && isFormulaExpression(priceInput.value)) priceInput.value = '';
     }
   }
 
@@ -1463,8 +1465,9 @@ function onCockpitTicketChange(inputEl, idx, isBlur = false) {
       }
     }
     const amtInput = row.querySelector('.cockpit-ticket-amount');
-    if (amtInput && amountVal > 0) {
-      amtInput.value = typeof rp === 'function' ? rp(amountVal) : `Rp ${amountVal}`;
+    if (amtInput) {
+      if (amountVal > 0) amtInput.value = typeof rp === 'function' ? rp(amountVal) : `Rp ${amountVal}`;
+      else if (typeof isFormulaExpression === 'function' && isFormulaExpression(amtInput.value)) amtInput.value = '';
     }
     if (typeof renderRincian === 'function') renderRincian();
   }

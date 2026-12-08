@@ -459,8 +459,9 @@ function onEmployeeTransportRowChange(el, idx, isBlur = false) {
       }
     }
     const amtInput = row.querySelector('.emp-trans-amount');
-    if (amtInput && amountVal > 0) {
-      amtInput.value = typeof rp === 'function' ? rp(amountVal) : `Rp ${amountVal}`;
+    if (amtInput) {
+      if (amountVal > 0) amtInput.value = typeof rp === 'function' ? rp(amountVal) : `Rp ${amountVal}`;
+      else if (typeof isFormulaExpression === 'function' && isFormulaExpression(amtInput.value)) amtInput.value = '';
     }
     if (typeof renderRincian === 'function') renderRincian();
     if (typeof updateSbmWarnings === 'function') updateSbmWarnings();
