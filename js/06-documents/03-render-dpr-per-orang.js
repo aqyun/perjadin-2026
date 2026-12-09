@@ -58,7 +58,7 @@ function buildDPRKKPHtml(emp, extraClass = '') {
   const alamat = document.getElementById('cfg_alamatSatker')?.value || '';
   const kotaAsal = document.getElementById('cfg_kotaAsal')?.value || 'Jakarta';
   const rawSPD = (spdPerEmployee[emp.id] || '').trim();
-  const noSPD = rawSPD || '<span class="spd-missing-badge">[No. SPD Wajib Diisi]</span>';
+  const noSPD = rawSPD || ('&nbsp;'.repeat(20) + getSpdSuffix());
   const tanggalSPD = formatTgl(document.getElementById('tglSPD').value);
 
   const kkpNama = document.getElementById('cfg_kkpNama')?.value || 'Ishaq Abdullah, S.Ars.';
@@ -280,7 +280,7 @@ function buildDPRLSHtml(emp, extraClass = '') {
   const kotaTeks = (document.getElementById('kotaTujuan')?.value || '').trim();
   const tujuan = typeof getEmpTujuanDisplay === 'function' ? getEmpTujuanDisplay(emp.id) : getTujuanDisplay(kotaTeks);
   const rawSPD = (spdPerEmployee[emp.id] || '').trim();
-  const noSPD = rawSPD || '<span class="spd-missing-badge">[No. SPD Wajib Diisi]</span>';
+  const noSPD = rawSPD || ('&nbsp;'.repeat(20) + getSpdSuffix());
   const tanggalSPD = formatTgl(document.getElementById('tglSPD')?.value || document.getElementById('tglST')?.value);
   const ppkNama = document.getElementById('cfg_ppkNama')?.value || '';
   const ppkNip = document.getElementById('cfg_ppkNip')?.value || '';
@@ -497,7 +497,6 @@ function printDPR() {
     return;
   }
   const empId = Number(select.value);
-  const emp = employees.find(e => e.id === empId);
 
   const isKKP = (document.getElementById('metodePembayaran')?.value || document.getElementById('lk_metodePembayaran')?.value || 'LS') === 'KKP';
   const isDki = typeof hasEmpDkiDpr === 'function' ? hasEmpDkiDpr(empId) : (typeof isTripToDki === 'function' ? isTripToDki(empId) : false);
@@ -511,22 +510,6 @@ function printDPR() {
     return;
   }
 
-  const noSPD = (spdPerEmployee[empId] || '').trim();
-  if (!noSPD) {
-    const msg = `Nomor SPD Perorangan untuk ${emp ? emp.nama.split(',')[0] : 'pegawai'} WAJIB diisi sebelum mencetak!`;
-    if (typeof showValidationToast === 'function') {
-      showValidationToast([{ label: 'No. SPD Perorangan' }], msg);
-    } else {
-      alert(msg);
-    }
-    const input = document.getElementById('dprNoSPD');
-    if (input) { 
-      input.focus(); 
-      input.classList.add('has-error'); 
-      input.closest('.spd-prefix-wrap')?.classList.add('has-error');
-    }
-    return;
-  }
   if (typeof renderDPR === 'function') renderDPR();
   const clearPrintMode = () => document.body.classList.remove('print-dpr');
   document.body.classList.add('print-dpr');
@@ -536,23 +519,6 @@ function printDPR() {
 
 function printAllDPR() {
   if (selectedEmpIds.size === 0) return;
-  const missing = [];
-  [...selectedEmpIds].forEach(id => {
-    const no = (spdPerEmployee[id] || '').trim();
-    if (!no) {
-      const e = employees.find(emp => emp.id === id);
-      missing.push(e ? e.nama.split(',')[0] : `ID ${id}`);
-    }
-  });
-  if (missing.length > 0) {
-    const msg = `Nomor SPD Perorangan wajib diisi untuk semua pegawai sebelum mencetak! (Belum diisi: ${missing.join(', ')})`;
-    if (typeof showValidationToast === 'function') {
-      showValidationToast([{ label: 'No. SPD Perorangan' }], msg);
-    } else {
-      alert(msg);
-    }
-    return;
-  }
 
   const out = document.getElementById('dprOut');
   const isKKP = (document.getElementById('metodePembayaran')?.value || document.getElementById('lk_metodePembayaran')?.value || 'LS') === 'KKP';
