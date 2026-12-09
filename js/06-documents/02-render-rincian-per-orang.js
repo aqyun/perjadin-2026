@@ -86,7 +86,7 @@ function buildRincianHtml(emp) {
     ? getEmpTujuanDisplay(emp.id)
     : (typeof getTujuanDisplay === 'function' ? getTujuanDisplay(kotaTeks) : kotaTeks);
   const rawSPD = (typeof spdPerEmployee !== 'undefined' && spdPerEmployee[emp.id] ? spdPerEmployee[emp.id].trim() : '');
-  const noSPD = rawSPD || '<span class="spd-missing-badge">[No. SPD Wajib Diisi]</span>';
+  const noSPD = rawSPD || ('&nbsp;'.repeat(20) + getSpdSuffix());
   const tglSPD = document.getElementById('tglSPD')?.value || '';
   const kotaAsal = document.getElementById('cfg_kotaAsal')?.value || 'Jakarta';
   const ppkNama = document.getElementById('cfg_ppkNama')?.value || '';
@@ -784,24 +784,6 @@ function printRincian() {
   const select = document.getElementById('rincianPegawai');
   if (!select || select.value === '') {
     alert('Pilih pegawai terlebih dahulu sebelum mencetak.');
-    return;
-  }
-  const empId = Number(select.value);
-  const emp = employees.find(e => e.id === empId);
-  const noSPD = (spdPerEmployee[empId] || '').trim();
-  if (!noSPD) {
-    const msg = `Nomor SPD Perorangan untuk ${emp ? emp.nama.split(',')[0] : 'pegawai'} WAJIB diisi sebelum mencetak!`;
-    if (typeof showValidationToast === 'function') {
-      showValidationToast([{ label: 'No. SPD Perorangan' }], msg);
-    } else {
-      alert(msg);
-    }
-    const input = document.getElementById('rincianNoSPD');
-    if (input) { 
-      input.focus(); 
-      input.classList.add('has-error'); 
-      input.closest('.spd-prefix-wrap')?.classList.add('has-error');
-    }
     return;
   }
   if (typeof renderRincian === 'function') renderRincian();
