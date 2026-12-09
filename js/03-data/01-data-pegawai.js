@@ -68,6 +68,7 @@ const employees = [
   { id: 57, nama: 'Adolfus Manuel, S.Ak.', nip: '-', pangkat: '-', gol: '-', jabatan: 'Staf Biro Umum' },
   { id: 68, nama: 'Muhammad Akib', nip: '-', pangkat: '-', gol: '-', jabatan: 'Tenaga Ahli Bidang Pengelola Media Komunikasi Publik' },
   { id: 69, nama: 'Rizky Budiarto', nip: '-', pangkat: '-', gol: '-', jabatan: 'Staf Tenaga Ahli Bidang Pengelola Media Komunikasi Publik' },
-  {id:70,nama:'Cahaya Ramadhan E.',nip:'-',pangkat:'-',gol:'-',jabatan:'Staf Tenaga Ahli Bidang Pengelola Media Komunikasi Publik' },
+  { id: 70, nama: 'Cahaya Ramadhan E.', nip: '-', pangkat: '-', gol: '-', jabatan: 'Staf Tenaga Ahli Bidang Pengelola Media Komunikasi Publik' },
+  { id: 71, nama: 'Slamet', nip: '197204212025211020', pangkat: '-', gol: 'III', jabatan: 'Pelaksana Pengelola Umum Operasional' },
 ];
 
