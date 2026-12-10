@@ -582,7 +582,16 @@ function normalizeMultiLegDays(rawLegs, totalDays) {
     const n = parseInt(l?.days, 10);
     return (!isNaN(n) && n > 0) ? n : 0;
   });
-  if (counts.every(c => c > 0)) return counts;
+  if (counts.every(c => c > 0)) {
+    const result = [...counts];
+    let excess = result.reduce((sum, days) => sum + days, 0) - target;
+    for (let i = result.length - 1; i >= 0 && excess > 0; i--) {
+      const reduction = Math.min(excess, result[i] - 1);
+      result[i] -= reduction;
+      excess -= reduction;
+    }
+    return result;
+  }
 
   // Isi leg yang belum memiliki jumlah hari secara proporsional
   const result = [...counts];
