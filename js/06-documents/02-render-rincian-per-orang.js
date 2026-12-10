@@ -122,7 +122,10 @@ function buildRincianHtml(emp) {
     : b.jenisKeg === 'diklat'
     ? 'Diklat / Pelatihan'
     : b.isMixedUh
-    ? 'Menggunakan Kendaraan Dinas Operasional, transport dikurangi transport lokal sebesar Rp170.000; Sewa Kendaraan'
+    ? [
+        b.uhDaysKdo > 0 ? `${b.uhDaysKdo} hari KDO, transport dikurangi transport lokal sebesar Rp170.000` : '',
+        b.uhDaysSewa > 0 ? `Sewa Kendaraan selama ${b.uhDaysSewa} Hari` : ''
+      ].filter(Boolean).join('; ')
     : (is60 ? facilityDescription : '');
 
   if (cbUH && (b.uhGross > 0 || b.uh > 0)) {
