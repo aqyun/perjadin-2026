@@ -38,7 +38,7 @@
     "js/08-ui/03-validasi-form.js?v=20261208_01",
     "js/08-ui/04-nomor-surat-tugas.js?v=20261208_01",
     "js/08-ui/05-loader-aplikasi.js?v=20261207_01",
-    "js/08-ui/06-navigasi-tab.js?v=20261208_02",
+    "js/08-ui/06-navigasi-tab.js?v=20261211_01",
     "js/08-ui/08-modal-pmk.js?v=20261207_01",
     "js/08-ui/09-daftar-pegawai.js?v=20261208_01",
     "js/08-ui/10-autosave-draft.js?v=20261208_03",

@@ -7639,3 +7639,40 @@
     border-color: rgba(255, 255, 255, 0.3);
   }
 }
+
+/* ---------- Desktop: burger menyembunyikan sidebar (mode layar penuh) ---------- */
+@media screen and (min-width: 1025px) {
+  .burger {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .sidebar {
+    transition: transform .3s cubic-bezier(.2, .85, .25, 1), opacity .2s ease, background .2s ease, border-color .2s ease;
+  }
+
+  .app-main {
+    transition: margin-left .3s cubic-bezier(.2, .85, .25, 1);
+  }
+
+  html.sidebar-collapsed .sidebar {
+    transform: translateX(calc(-100% - 28px));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  html.sidebar-collapsed .app-main {
+    margin-left: 0 !important;
+  }
+
+  html.sidebar-collapsed .workspace {
+    max-width: 1680px;
+  }
+}
+
+@media screen and (min-width: 1025px) and (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .app-main {
+    transition: none;
+  }
+}

@@ -190,16 +190,47 @@ function updateKKPBadgesAndNav() {
   }
 }
 
-function toggleSidebar() {
-  document.body.classList.toggle('sidebar-open');
+// Desktop (> 1024px): burger menyembunyikan/menampilkan sidebar agar konten
+// bisa penuh layar; pilihan disimpan. Layar kecil: sidebar laci seperti biasa.
+const SIDEBAR_STORAGE_KEY = 'perdinku-sidebar';
+const isDesktopSidebar = () => window.innerWidth > 1024;
+
+function syncBurgerState() {
   const btn = document.querySelector('.burger');
-  if (btn) btn.setAttribute('aria-expanded', document.body.classList.contains('sidebar-open') ? 'true' : 'false');
+  if (!btn) return;
+  const shown = isDesktopSidebar()
+    ? !document.documentElement.classList.contains('sidebar-collapsed')
+    : document.body.classList.contains('sidebar-open');
+  btn.setAttribute('aria-expanded', shown ? 'true' : 'false');
+  const label = shown ? 'Sembunyikan menu' : 'Tampilkan menu';
+  btn.setAttribute('aria-label', label);
+  btn.title = label;
 }
+
+function toggleSidebar() {
+  if (isDesktopSidebar()) {
+    const collapsed = document.documentElement.classList.toggle('sidebar-collapsed');
+    try { localStorage.setItem(SIDEBAR_STORAGE_KEY, collapsed ? 'collapsed' : 'expanded'); } catch (e) { /* abaikan */ }
+  } else {
+    document.body.classList.toggle('sidebar-open');
+  }
+  syncBurgerState();
+}
+
+window.addEventListener('resize', () => {
+  let saved = null;
+  try { saved = localStorage.getItem(SIDEBAR_STORAGE_KEY); } catch (e) { /* abaikan */ }
+  document.documentElement.classList.toggle('sidebar-collapsed', isDesktopSidebar() && saved === 'collapsed');
+  if (isDesktopSidebar()) document.body.classList.remove('sidebar-open');
+  syncBurgerState();
+});
+syncBurgerState();
 
 function closeSidebar() {
   document.body.classList.remove('sidebar-open');
   const btn = document.querySelector('.burger');
   if (btn) btn.setAttribute('aria-expanded', 'false');
+  syncBurgerState();
 }
 
 const ALAT_ANGKUT_ORDER = ['darat', 'laut', 'udara'];
