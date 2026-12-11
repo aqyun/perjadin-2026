@@ -122,6 +122,11 @@
                       <option value="Sewa Kendaraan">Sewa Kendaraan</option>
                     </select>
                     <small style="display:block; margin-top:4px; color:var(--text-muted, #64748b); font-size:11px;">KDO: tarif SBM dikurangi Rp170.000 per hari. Sewa: 60% tarif SBM.</small>
+                    <div id="rc_uhFacilityProvWrap" class="uh-prov-facility-wrap" style="display:none;">
+                      <div class="uh-prov-facility-title">Berlaku di Provinsi Mana?</div>
+                      <div id="rc_uhFacilityProvList" class="uh-prov-check-grid"></div>
+                      <small id="rc_uhFacilityProvHint" class="uh-prov-facility-hint"></small>
+                    </div>
                   </div>
                 </div>
                 <div class="form-group">
@@ -146,10 +151,10 @@
                 <div class="rincian-subbox-head" style="margin-bottom:8px;">
                   <span style="font-weight:600; color:var(--primary, #2563eb); font-size:13px; display:inline-flex; align-items:center; gap:6px;">
                     <svg class="ico" style="width:15px;height:15px;"><use href="#i-sliders"></use></svg>
-                    Pembagian Hari KDO, Sewa Kendaraan, dan Mandiri
+                    <span id="rc_uhMixedTitle">Pembagian Hari KDO, Sewa Kendaraan, dan Mandiri</span>
                   </span>
                 </div>
-                <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px;">
+                <div id="rc_uhMixedSingleGrid" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px;">
                   <div class="form-group" style="margin-bottom:0;">
                     <label for="rc_uhDaysKdo" class="field-label-pro" style="font-size:12px; margin-bottom:4px;">
                       Hari KDO
@@ -172,6 +177,7 @@
                     <small style="color:var(--text-muted, #64748b); font-size:11px;" id="rc_uhFullRateSub">@ Rp 0 / hari</small>
                   </div>
                 </div>
+                <div id="rc_uhMixedMultiWrap" class="uh-mp-mixed-list" style="display:none;"></div>
                 <div id="rc_uhMixedInfo" style="margin-top:8px; font-size:12px; color:var(--text-2, #475569); line-height:1.4;"></div>
               </div>
 

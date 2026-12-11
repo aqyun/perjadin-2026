@@ -5,7 +5,12 @@
 // Backend PocketBase tetap memakai domain produksi, termasuk saat aplikasi dibuka
 // melalui alamat lokal cadangan.
 // Lapisan js/01-shim/01-pocketbase-shim.js meniru antarmuka supabase-js di atas PocketBase.
-const DEFAULT_SUPABASE_URL = (typeof window !== 'undefined' && window.location.hostname.includes('thearchiver.my.id'))
+const IS_LOCAL_OR_PREVIEW_HOST = (typeof window !== 'undefined') && (
+  window.location.hostname === 'localhost' ||
+  window.location.hostname === '127.0.0.1' ||
+  window.location.hostname.endsWith('.run.app')
+);
+const DEFAULT_SUPABASE_URL = (typeof window !== 'undefined' && (window.location.hostname.includes('thearchiver.my.id') || IS_LOCAL_OR_PREVIEW_HOST))
   ? window.location.origin
   : 'https://perdinku.thearchiver.my.id';
 const DEFAULT_SUPABASE_ANON_KEY = 'pocketbase';

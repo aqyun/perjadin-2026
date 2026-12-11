@@ -841,4 +841,212 @@ html[data-theme="dark"] .deduction-tag-gross {
   color: #e2e8f0;
 }
 
+/* ===== Multi-Provinsi Fasilitas Kendaraan & Campuran per Provinsi ===== */
+.uh-prov-facility-wrap {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(31, 111, 242, 0.04);
+  border: 1px dashed rgba(31, 111, 242, 0.35);
+}
+.uh-prov-facility-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink, #0c1a2c);
+  margin-bottom: 8px;
+}
+.uh-prov-check-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.uh-prov-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+.uh-prov-check-item:hover {
+  border-color: #94a3b8;
+}
+.uh-prov-check-item.is-checked {
+  border-color: #2563eb;
+  background: rgba(37, 99, 235, 0.06);
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.1);
+}
+.uh-prov-check-item.is-disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  background: #f8fafc;
+}
+.uh-prov-check-item input[type="checkbox"] {
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  accent-color: #2563eb;
+  flex-shrink: 0;
+}
+.uh-prov-check-body {
+  flex: 1;
+  min-width: 0;
+}
+.uh-prov-check-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.uh-prov-check-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.uh-prov-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+.uh-prov-badge.is-active {
+  background: rgba(37, 99, 235, 0.12);
+  color: #1d4ed8;
+  border-color: rgba(37, 99, 235, 0.3);
+}
+.uh-prov-badge.is-muted {
+  background: #f1f5f9;
+  color: #64748b;
+}
+.uh-prov-check-meta {
+  font-size: 11.5px;
+  color: #475569;
+  margin-top: 3px;
+}
+.uh-prov-facility-hint {
+  display: block;
+  margin-top: 7px;
+  font-size: 11px;
+  color: var(--text-muted, #64748b);
+  line-height: 1.4;
+}
+
+.uh-mp-mixed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.uh-mp-mixed-card {
+  background: #ffffff;
+  border: 1.5px solid #dbeafe;
+  border-radius: 10px;
+  padding: 11px 13px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+.uh-mp-mixed-card.is-dki-no-uh {
+  border-color: #e2e8f0;
+  background: #f8fafc;
+}
+.uh-mp-mixed-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 9px;
+  padding-bottom: 7px;
+  border-bottom: 1px dashed #e2e8f0;
+}
+.uh-mp-mixed-prov {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #0f172a;
+}
+.uh-prov-days-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(37, 99, 235, 0.1);
+  color: #1d4ed8;
+}
+.uh-mp-mixed-sub {
+  font-size: 12px;
+  color: #475569;
+}
+.uh-mp-mixed-sub strong {
+  color: #1d4ed8;
+}
+.uh-mp-mixed-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 720px) {
+  .uh-mp-mixed-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.uh-mp-rate-hint {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--text-muted, #64748b);
+}
+.uh-mp-mixed-dki-note {
+  font-size: 12px;
+  color: #64748b;
+}
+
+html[data-theme="dark"] .uh-prov-facility-wrap {
+  background: rgba(59, 130, 246, 0.08);
+  border-color: rgba(96, 165, 250, 0.35);
+}
+html[data-theme="dark"] .uh-prov-facility-title,
+html[data-theme="dark"] .uh-prov-check-name,
+html[data-theme="dark"] .uh-mp-mixed-prov {
+  color: #f1f5f9;
+}
+html[data-theme="dark"] .uh-prov-check-item,
+html[data-theme="dark"] .uh-mp-mixed-card {
+  background: #0f172a;
+  border-color: #334155;
+}
+html[data-theme="dark"] .uh-prov-check-item.is-checked {
+  background: rgba(37, 99, 235, 0.18);
+  border-color: #3b82f6;
+}
+html[data-theme="dark"] .uh-prov-check-meta,
+html[data-theme="dark"] .uh-mp-mixed-sub,
+html[data-theme="dark"] .uh-mp-rate-hint {
+  color: #94a3b8;
+}
+html[data-theme="dark"] .uh-mp-mixed-card-head {
+  border-bottom-color: #334155;
+}
+html[data-theme="dark"] .uh-prov-badge {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+html[data-theme="dark"] .uh-prov-badge.is-active,
+html[data-theme="dark"] .uh-prov-days-tag {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  border-color: rgba(59, 130, 246, 0.4);
+}
+html[data-theme="dark"] .uh-mp-mixed-sub strong {
+  color: #60a5fa;
+}
+
+
 

@@ -129,7 +129,10 @@ function buildRincianHtml(emp) {
     : (is60 ? facilityDescription : '');
 
   if (cbUH && (b.uhGross > 0 || b.uh > 0)) {
-    const legList = (b.isMultiProv && Array.isArray(b.multiLegs) && b.multiLegs.length >= 2)
+    const hasMultiDisplayRows = !!(b.isMultiProv && Array.isArray(b.uhMultiDisplayRows) && b.uhMultiDisplayRows.length > 0);
+    const legList = hasMultiDisplayRows
+      ? b.uhMultiDisplayRows
+      : (b.isMultiProv && Array.isArray(b.multiLegs) && b.multiLegs.length >= 2)
       ? b.multiLegs
       : (b.isMultiProv && b.multiProvData
         ? [
@@ -195,12 +198,13 @@ function buildRincianHtml(emp) {
       const legRowsHtml = legList.map((leg, idx) => {
         const isFirst = idx === 0;
         const isLastLeg = idx === legList.length - 1;
+        const rowKet = hasMultiDisplayRows ? (leg.keterangan || '') : (isFirst ? uhKeterangan : '');
         return `
         <tr class="rincian-item-${isFirst ? 'main has-sub' : 'sub'}${isLastLeg && !hasDeductions ? ' rincian-item-last' : ''}">
           ${isFirst ? `<td class="tc rincian-no-cell" rowspan="${totalRows}">${no++}</td>` : ''}
           <td class="live-editable" contenteditable="true">${leg.title}<br><span style="padding-left:12px">${leg.days} hari &nbsp; X &nbsp; ${rp(leg.uhRate)}</span></td>
           <td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:${isFirst ? 'top' : 'bottom'};">${rp(leg.uhGross)}</td>
-          <td class="live-editable" contenteditable="true">${isFirst ? uhKeterangan : ''}</td>
+          <td class="live-editable" contenteditable="true" style="vertical-align:top;">${rowKet}</td>
         </tr>`;
       }).join('');
 

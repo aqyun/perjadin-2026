@@ -41,6 +41,275 @@ function getMixedUhDayCounts(cfg, totalDays) {
   return { daysKdo, daysSewa, daysFull };
 }
 
+function getUhLegKey(leg) {
+  if (!leg || !leg.sbm) return '';
+  return `${leg.sbm.id}|${leg.isKepSeribu ? 'kep' : ''}|${leg.isDkiNoUh ? 'dki0' : ''}`;
+}
+
+function getMultiProvMixedLegCounts(cfg, groupedUhLegs) {
+  const saved = (cfg && cfg.uhMultiLegMixed && typeof cfg.uhMultiLegMixed === 'object')
+    ? cfg.uhMultiLegMixed
+    : null;
+  const result = {};
+
+  (groupedUhLegs || []).forEach(leg => {
+    const key = getUhLegKey(leg);
+    if (!key) return;
+    const legDays = Math.max(0, Number(leg.days) || 0);
+    if (leg.isDkiNoUh || legDays <= 0) {
+      result[key] = { daysKdo: 0, daysSewa: 0, daysFull: 0 };
+      return;
+    }
+
+    const entry = saved && saved[key];
+    if (entry && typeof entry === 'object') {
+      let daysKdo = Math.max(0, parseInt(entry.daysKdo, 10) || 0);
+      let daysSewa = Math.max(0, parseInt(entry.daysSewa, 10) || 0);
+      if (daysKdo + daysSewa > legDays) {
+        daysSewa = Math.min(daysSewa, legDays);
+        daysKdo = Math.min(daysKdo, Math.max(0, legDays - daysSewa));
+      }
+      const daysFull = Math.max(0, legDays - daysKdo - daysSewa);
+      result[key] = { daysKdo, daysSewa, daysFull };
+    } else {
+      // Default per-provinsi: seluruh hari mandiri (100%) sampai user memilih hari KDO/sewa di provinsi terkait
+      result[key] = { daysKdo: 0, daysSewa: 0, daysFull: legDays };
+    }
+  });
+
+  return result;
+}
+
+function calculateMultiProvUhLegs(groupedUhLegs, cfg, jenisKeg, uhPercent, cbUH) {
+  const safeCfg = cfg || {};
+  const isMixedUh = uhPercent === 'custom';
+  const supportsFacilityRule = jenisKeg !== 'diklat' && jenisKeg !== 'fullboard';
+  const facility = safeCfg.uhAlasan60 || 'Sewa Kendaraan';
+  const isKdoFacility = facility === 'Menggunakan Kendaraan Dinas Operasional';
+  const facilityKeterangan = isKdoFacility
+    ? 'Menggunakan Kendaraan Dinas Operasional, maka Uang Harian dikurangi transport lokal sebesar Rp170.000'
+    : 'Sewa Kendaraan';
+
+  const legBaseRates = groupedUhLegs.map(leg => {
+    if (!leg.sbm || leg.isDkiNoUh) return 0;
+    if (jenisKeg === 'diklat') return leg.sbm.diklat || 110000;
+    if (jenisKeg === 'fullboard') return leg.sbm.fullboard || 130000;
+    if (leg.isKepSeribu) return 210000;
+    return leg.sbm.uh || 0;
+  });
+
+  const legBaseGrosses = groupedUhLegs.map((leg, idx) => Math.round(legBaseRates[idx] * leg.days));
+  const baseGross = legBaseGrosses.reduce((sum, v) => sum + v, 0);
+
+  const validNonDkiKeys = new Set(
+    groupedUhLegs.filter(l => l.sbm && !l.isDkiNoUh).map(l => getUhLegKey(l))
+  );
+  const selectedFacilityKeys = Array.isArray(safeCfg.uhFacilityProvIds)
+    ? safeCfg.uhFacilityProvIds.map(String).filter(k => validNonDkiKeys.has(k))
+    : [];
+
+  const mixedByLeg = getMultiProvMixedLegCounts(safeCfg, groupedUhLegs);
+  const multiLegs = [];
+  const uhMultiDisplayRows = [];
+  const uhMultiLegDetails = [];
+
+  let totalDaysKdo = 0;
+  let totalDaysSewa = 0;
+  let totalDaysFull = 0;
+  let totalGrossKdo = 0;
+  let totalGrossSewa = 0;
+  let totalGrossFull = 0;
+
+  groupedUhLegs.forEach((leg, idx) => {
+    const legKey = getUhLegKey(leg);
+    const provShort = leg.sbm
+      ? (typeof getProvShortName === 'function' ? getProvShortName(leg.sbm.provinsi) : leg.sbm.provinsi)
+      : '';
+    const baseRate = legBaseRates[idx];
+    const rateKdo = leg.isDkiNoUh ? 0 : getUhFacilityRate(baseRate, 'kdo');
+    const rateSewa = leg.isDkiNoUh ? 0 : getUhFacilityRate(baseRate, 'sewa');
+    const rateFull = leg.isDkiNoUh ? 0 : baseRate;
+
+    let legGross = 0;
+    let legDisplayRate = baseRate;
+    let legTitle = buildMultiLegUhTitle(leg, jenisKeg, 1, facility);
+    const breakdownRows = [];
+    let legMixedCounts = { daysKdo: 0, daysSewa: 0, daysFull: leg.isDkiNoUh ? 0 : leg.days };
+    let facilityAppliesHere = false;
+
+    if (!cbUH) {
+      legGross = 0;
+      legDisplayRate = baseRate;
+    } else if (leg.isDkiNoUh) {
+      legGross = 0;
+      legDisplayRate = 0;
+      legTitle = buildMultiLegUhTitle(leg, jenisKeg, 1, facility);
+      breakdownRows.push({
+        legKey,
+        provShort,
+        title: legTitle,
+        days: leg.days,
+        uhRate: 0,
+        uhGross: 0,
+        keterangan: '',
+        kind: 'dki0'
+      });
+    } else if (isMixedUh && supportsFacilityRule) {
+      legMixedCounts = mixedByLeg[legKey] || { daysKdo: 0, daysSewa: 0, daysFull: leg.days };
+      const grossKdo = Math.round(rateKdo * legMixedCounts.daysKdo);
+      const grossSewa = Math.round(rateSewa * legMixedCounts.daysSewa);
+      const grossFull = Math.round(rateFull * legMixedCounts.daysFull);
+      legGross = grossKdo + grossSewa + grossFull;
+      legDisplayRate = leg.days > 0 ? Math.round(legGross / leg.days) : baseRate;
+
+      totalDaysKdo += legMixedCounts.daysKdo;
+      totalDaysSewa += legMixedCounts.daysSewa;
+      totalDaysFull += legMixedCounts.daysFull;
+      totalGrossKdo += grossKdo;
+      totalGrossSewa += grossSewa;
+      totalGrossFull += grossFull;
+
+      if (legMixedCounts.daysKdo > 0) {
+        breakdownRows.push({
+          legKey,
+          provShort,
+          title: provShort ? `Uang Harian (${provShort})` : 'Uang Harian',
+          days: legMixedCounts.daysKdo,
+          uhRate: rateKdo,
+          uhGross: grossKdo,
+          keterangan: 'Menggunakan Kendaraan Dinas Operasional, transport dikurangi transport lokal sebesar Rp170.000',
+          kind: 'kdo'
+        });
+      }
+      if (legMixedCounts.daysSewa > 0) {
+        breakdownRows.push({
+          legKey,
+          provShort,
+          title: provShort ? `Uang Harian 60% (${provShort})` : 'Uang Harian 60%',
+          days: legMixedCounts.daysSewa,
+          uhRate: rateSewa,
+          uhGross: grossSewa,
+          keterangan: 'Sewa Kendaraan',
+          kind: 'sewa'
+        });
+      }
+      if (legMixedCounts.daysFull > 0) {
+        breakdownRows.push({
+          legKey,
+          provShort,
+          title: provShort ? `Uang Harian (${provShort})` : 'Uang Harian',
+          days: legMixedCounts.daysFull,
+          uhRate: rateFull,
+          uhGross: grossFull,
+          keterangan: '',
+          kind: 'full'
+        });
+      }
+      if (!breakdownRows.length) {
+        breakdownRows.push({
+          legKey,
+          provShort,
+          title: legTitle,
+          days: leg.days,
+          uhRate: baseRate,
+          uhGross: 0,
+          keterangan: '',
+          kind: 'full'
+        });
+      }
+    } else if (Number(uhPercent) === 0.6 && supportsFacilityRule) {
+      facilityAppliesHere = selectedFacilityKeys.includes(legKey);
+      const appliedRate = facilityAppliesHere ? getUhFacilityRate(baseRate, facility) : baseRate;
+      legGross = Math.round(appliedRate * leg.days);
+      legDisplayRate = appliedRate;
+      legTitle = buildMultiLegUhTitle(leg, jenisKeg, facilityAppliesHere ? 0.6 : 1, facility);
+      breakdownRows.push({
+        legKey,
+        provShort,
+        title: legTitle,
+        days: leg.days,
+        uhRate: appliedRate,
+        uhGross: legGross,
+        keterangan: facilityAppliesHere ? facilityKeterangan : '',
+        kind: facilityAppliesHere ? (isKdoFacility ? 'kdo' : 'sewa') : 'full'
+      });
+    } else {
+      legGross = Math.round(baseRate * leg.days);
+      legDisplayRate = baseRate;
+      legTitle = buildMultiLegUhTitle(leg, jenisKeg, 1, facility);
+      const defaultKet = idx === 0
+        ? (jenisKeg === 'fullboard' ? 'Paket Fullboard' : jenisKeg === 'diklat' ? 'Diklat / Pelatihan' : '')
+        : '';
+      breakdownRows.push({
+        legKey,
+        provShort,
+        title: legTitle,
+        days: leg.days,
+        uhRate: baseRate,
+        uhGross: legGross,
+        keterangan: defaultKet,
+        kind: 'full'
+      });
+    }
+
+    uhMultiDisplayRows.push(...breakdownRows);
+    multiLegs.push({
+      legKey,
+      sbm: leg.sbm,
+      provShort,
+      kota: (leg.kotas && leg.kotas.length ? leg.kotas.join(' dan ') : leg.kota) || '',
+      days: leg.days,
+      sbmUhRate: baseRate,
+      uhRate: legDisplayRate,
+      uhGross: legGross,
+      title: legTitle,
+      isDkiNoUh: !!leg.isDkiNoUh,
+      facilityApplies: facilityAppliesHere,
+      breakdownRows
+    });
+    uhMultiLegDetails.push({
+      legKey,
+      provId: leg.sbm ? leg.sbm.id : '',
+      provShort,
+      days: leg.days,
+      isDkiNoUh: !!leg.isDkiNoUh,
+      baseRate,
+      rateKdo,
+      rateSewa,
+      rateFull,
+      daysKdo: legMixedCounts.daysKdo,
+      daysSewa: legMixedCounts.daysSewa,
+      daysFull: legMixedCounts.daysFull,
+      grossKdo: Math.round(rateKdo * legMixedCounts.daysKdo),
+      grossSewa: Math.round(rateSewa * legMixedCounts.daysSewa),
+      grossFull: Math.round(rateFull * legMixedCounts.daysFull),
+      uhGross: legGross,
+      facilityApplies: facilityAppliesHere
+    });
+  });
+
+  const uhGross = multiLegs.reduce((sum, item) => sum + (item.uhGross || 0), 0);
+  const effectivePercent = baseGross > 0 ? uhGross / baseGross : 0;
+
+  return {
+    multiLegs,
+    uhMultiDisplayRows,
+    uhMultiLegDetails,
+    uhGross,
+    effectivePercent,
+    uhDaysKdo: totalDaysKdo,
+    uhDaysSewa: totalDaysSewa,
+    uhDaysFull: totalDaysFull,
+    uhRateKdo: totalDaysKdo > 0 ? Math.round(totalGrossKdo / totalDaysKdo) : 0,
+    uhRateSewa: totalDaysSewa > 0 ? Math.round(totalGrossSewa / totalDaysSewa) : 0,
+    uhRateFull: totalDaysFull > 0 ? Math.round(totalGrossFull / totalDaysFull) : 0,
+    uhGrossKdo: totalGrossKdo,
+    uhGrossSewa: totalGrossSewa,
+    uhGrossFull: totalGrossFull,
+    selectedFacilityKeys
+  };
+}
+
 function isGlobalTripOnlyDkiNoUh() {
   const kotaTujuan = typeof document !== 'undefined' ? (document.getElementById('kotaTujuan')?.value || '') : '';
   const sekitar = typeof getSbmSekitarJakarta === 'function' ? getSbmSekitarJakarta(kotaTujuan) : null;
@@ -707,64 +976,29 @@ function hitungBiaya(emp) {
   const effectiveSingleDays = groupedUhLegs.length === 1 ? Math.max(days, groupedUhLegs[0].days) : days;
   const isMultiProv = groupedUhLegs.length >= 2;
   let multiLegs = [];
+  let uhMultiDisplayRows = [];
+  let uhMultiLegDetails = [];
+  let uhSelectedFacilityKeys = [];
 
   if (isMultiProv) {
-    const legRates = groupedUhLegs.map(leg => {
-      if (!leg.sbm || leg.isDkiNoUh) return 0;
-      if (jenisKeg === 'diklat') return leg.sbm.diklat || 110000;
-      if (jenisKeg === 'fullboard') return leg.sbm.fullboard || 130000;
-      if (leg.isKepSeribu) return 210000;
-      return leg.sbm.uh || 0;
-    });
-    const legBaseGrosses = groupedUhLegs.map((leg, idx) => Math.round(legRates[idx] * leg.days));
-    const baseGross = legBaseGrosses.reduce((sum, v) => sum + v, 0);
-    const supportsFacilityRule = jenisKeg !== 'diklat' && jenisKeg !== 'fullboard';
+    const mpCalc = calculateMultiProvUhLegs(groupedUhLegs, cfg, jenisKeg, uhPercent, cbUH);
+    multiLegs = mpCalc.multiLegs;
+    uhMultiDisplayRows = mpCalc.uhMultiDisplayRows;
+    uhMultiLegDetails = mpCalc.uhMultiLegDetails;
+    uhSelectedFacilityKeys = mpCalc.selectedFacilityKeys;
+    effectivePercent = mpCalc.effectivePercent;
 
-    let legActualGrosses = groupedUhLegs.map(() => 0);
-    let legAppliedRates = [...legRates];
-
-    if (cbUH) {
-      if (isMixedUh && supportsFacilityRule) {
-        const totalLegDays = groupedUhLegs.reduce((sum, l) => sum + l.days, 0);
-        const mixedDays = getMixedUhDayCounts(cfg, totalLegDays);
-        uhDaysKdo = mixedDays.daysKdo;
-        uhDaysSewa = mixedDays.daysSewa;
-        uhDaysFull = mixedDays.daysFull;
-
-        const averageRate = totalLegDays > 0 ? baseGross / totalLegDays : 0;
-        uhRateKdo = getUhFacilityRate(averageRate, 'kdo');
-        uhRateSewa = getUhFacilityRate(averageRate, 'sewa');
-        uhRateFull = averageRate;
-        uhGrossKdo = Math.round(uhRateKdo * uhDaysKdo);
-        uhGrossSewa = Math.round(uhRateSewa * uhDaysSewa);
-        uhGrossFull = Math.round(uhRateFull * uhDaysFull);
-        const mixedGross = uhGrossKdo + uhGrossSewa + uhGrossFull;
-        effectivePercent = baseGross > 0 ? mixedGross / baseGross : 0;
-
-        let allocated = 0;
-        legActualGrosses = groupedUhLegs.map((leg, idx) => {
-          if (idx === groupedUhLegs.length - 1) return Math.max(0, mixedGross - allocated);
-          const part = Math.round(legBaseGrosses[idx] * effectivePercent);
-          allocated += part;
-          return part;
-        });
-      } else {
-        const facility = supportsFacilityRule && Number(uhPercent) === 0.6 ? (cfg.uhAlasan60 || 'Sewa Kendaraan') : null;
-        legAppliedRates = legRates.map(r => (facility ? getUhFacilityRate(r, facility) : r));
-        legActualGrosses = groupedUhLegs.map((leg, idx) => Math.round(legAppliedRates[idx] * leg.days));
-        const actualGross = legActualGrosses.reduce((sum, v) => sum + v, 0);
-        effectivePercent = baseGross > 0 ? actualGross / baseGross : 0;
-      }
+    if (isMixedUh && jenisKeg !== 'diklat' && jenisKeg !== 'fullboard') {
+      uhDaysKdo = mpCalc.uhDaysKdo;
+      uhDaysSewa = mpCalc.uhDaysSewa;
+      uhDaysFull = mpCalc.uhDaysFull;
+      uhRateKdo = mpCalc.uhRateKdo;
+      uhRateSewa = mpCalc.uhRateSewa;
+      uhRateFull = mpCalc.uhRateFull;
+      uhGrossKdo = mpCalc.uhGrossKdo;
+      uhGrossSewa = mpCalc.uhGrossSewa;
+      uhGrossFull = mpCalc.uhGrossFull;
     }
-
-    multiLegs = groupedUhLegs.map((leg, idx) => ({
-      sbm: leg.sbm,
-      kota: leg.kotas.join(' dan ') || leg.kota,
-      days: leg.days,
-      uhRate: leg.days > 0 ? Math.round(legActualGrosses[idx] / leg.days) : legAppliedRates[idx],
-      uhGross: legActualGrosses[idx],
-      title: buildMultiLegUhTitle(leg, jenisKeg, uhPercent, cfg.uhAlasan60 || 'Sewa Kendaraan')
-    }));
   }
 
   const uhGross = isMultiProv
@@ -926,6 +1160,9 @@ function hitungBiaya(emp) {
     uhAlasan60: cfg.uhAlasan60 || 'Sewa Kendaraan',
     isMultiProv,
     multiLegs,
+    uhMultiDisplayRows,
+    uhMultiLegDetails,
+    uhSelectedFacilityKeys,
     multiProvData: (isMultiProv && multiLegs.length >= 2) ? {
       sbm1: multiLegs[0].sbm,
       sbm2: multiLegs[1].sbm,
@@ -938,6 +1175,19 @@ function hitungBiaya(emp) {
       title1: multiLegs[0].title,
       title2: multiLegs[1].title
     } : null
+  };
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    UH_KDO_DEDUCTION,
+    getUhFacilityRate,
+    getMixedUhDayCounts,
+    getUhLegKey,
+    getMultiProvMixedLegCounts,
+    buildMultiLegUhTitle,
+    groupUhLegsByProvince,
+    calculateMultiProvUhLegs
   };
 }
 

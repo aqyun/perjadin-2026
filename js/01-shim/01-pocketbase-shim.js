@@ -93,7 +93,9 @@
   function makeClient(baseUrl) {
     let targetUrl = baseUrl;
     if (!targetUrl || targetUrl.includes('supabase.co')) {
-      targetUrl = (typeof window !== 'undefined' && window.location.hostname.includes('thearchiver.my.id'))
+      const host = (typeof window !== 'undefined' && window.location && window.location.hostname) || '';
+      const useSameOrigin = host.includes('thearchiver.my.id') || host === 'localhost' || host === '127.0.0.1' || host.endsWith('.run.app');
+      targetUrl = useSameOrigin
         ? window.location.origin
         : 'https://perdinku.thearchiver.my.id';
     }
