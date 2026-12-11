@@ -7685,3 +7685,192 @@
     margin-bottom: 0;
   }
 }
+
+/* =========================================================================
+   POLES DARK MODE — kontras & sisa warna navy dari tema gelap lama
+   Tema gelap aktif bernuansa hitam netral + kuning; beberapa komponen masih
+   memakai navy (#101c31 dst.) atau pill terang, sehingga tampak "nabrak",
+   dan beberapa teks/ikon terlalu redup.
+   ========================================================================= */
+@media screen {
+  /* Ikon kalender input tanggal: color-scheme dark sudah membuatnya terang,
+     invert() lama justru menggelapkannya lagi. */
+  html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: none;
+    opacity: .7;
+  }
+
+  html[data-theme="dark"] input[type="date"]:hover::-webkit-calendar-picker-indicator {
+    opacity: 1;
+  }
+
+  /* Label sidebar & pemisah topbar: biru keabu -> netral hangat */
+  html[data-theme="dark"] .nav-label,
+  html[data-theme="dark"] .theme-label {
+    color: var(--muted);
+  }
+
+  html[data-theme="dark"] .topbar-meta-sep {
+    color: var(--faint);
+  }
+
+  /* Input Perjalanan: daftar pegawai & pegawai terpilih */
+  html[data-theme="dark"] .emp-list-box,
+  html[data-theme="dark"] .selected-box {
+    background: var(--surface-2);
+    border-color: var(--line-strong);
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  }
+
+  html[data-theme="dark"] .emp-list-box::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: var(--surface-2);
+  }
+
+  html[data-theme="dark"] .emp-search-input::placeholder {
+    color: var(--muted);
+  }
+
+  html[data-theme="dark"] .emp-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  html[data-theme="dark"] .emp-item.selected {
+    background: rgba(244, 200, 66, 0.1);
+    border-color: rgba(244, 200, 66, 0.35);
+  }
+
+  html[data-theme="dark"] .emp-avatar {
+    color: var(--ft-yellow);
+    background: rgba(244, 200, 66, 0.1);
+    border-color: rgba(244, 200, 66, 0.28);
+  }
+
+  html[data-theme="dark"] .emp-detail,
+  html[data-theme="dark"] .selected-label,
+  html[data-theme="dark"] .empty-note {
+    color: var(--muted);
+  }
+
+  html[data-theme="dark"] .emp-detail .sep {
+    color: var(--faint);
+  }
+
+  html[data-theme="dark"] .st-prefix-wrap {
+    border-color: var(--line-strong) !important;
+  }
+
+  /* Kartu "Buat Dokumen": ikon navy & panah putih mencolok */
+  html[data-theme="dark"] .action-ico {
+    background: rgba(244, 200, 66, 0.1);
+    border-color: rgba(244, 200, 66, 0.28);
+    color: var(--ft-yellow);
+  }
+
+  html[data-theme="dark"] .action-card .action-arrow {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--line-strong);
+    color: var(--ink-2);
+  }
+
+  html[data-theme="dark"] .action-card:hover .action-arrow {
+    background: var(--ft-yellow);
+    border-color: var(--ft-yellow);
+    color: var(--ft-black);
+  }
+
+  html[data-theme="dark"] .action-danger .action-ico {
+    background: rgba(224, 69, 79, .14);
+    border-color: rgba(224, 69, 79, .35);
+    color: #ff8a90;
+  }
+
+  /* Dashboard: pill & tombol bernuansa navy/slate */
+  html[data-theme="dark"] .breakdown-pill,
+  html[data-theme="dark"] .recent-pelaksana-badge,
+  html[data-theme="dark"] .btn-recent-pdf {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--line-strong);
+    color: var(--ink-2);
+  }
+
+  html[data-theme="dark"] .btn-recent-pdf:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--ink);
+  }
+
+  html[data-theme="dark"] .dash-feat-tag {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--ink-2);
+  }
+
+  /* Riwayat: pill terang & label redup */
+  html[data-theme="dark"] .history-local-pill {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--line-strong);
+    color: var(--ink-2);
+  }
+
+  html[data-theme="dark"] .rev-role-tag.rev-role-admin {
+    background: rgba(244, 200, 66, 0.12);
+    border-color: rgba(244, 200, 66, 0.35);
+    color: #F7D774;
+  }
+
+  html[data-theme="dark"] .rev-role-tag.rev-role-operator {
+    background: rgba(96, 165, 250, 0.12);
+    border-color: rgba(96, 165, 250, 0.35);
+    color: #93C5FD;
+  }
+
+  html[data-theme="dark"] .rev-role-tag.rev-role-viewer {
+    background: rgba(74, 222, 128, 0.12);
+    border-color: rgba(74, 222, 128, 0.32);
+    color: #86EFAC;
+  }
+
+  html[data-theme="dark"] .history-meta-item .meta-label,
+  html[data-theme="dark"] #tab-riwayat .history-meta-item .meta-label,
+  html[data-theme="dark"] .rev-latest-time,
+  html[data-theme="dark"] .rev-chevron {
+    color: var(--muted) !important;
+  }
+
+  html[data-theme="dark"] .history-role-banner.banner-guest {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--line-strong);
+    color: var(--ink-2);
+  }
+
+  /* Reimburse BBM: header tabel redup & panel otomatis navy */
+  html[data-theme="dark"] #tab-bbm .bbm-items-table th {
+    color: var(--muted) !important;
+  }
+
+  html[data-theme="dark"] #tab-bbm .bbm-auto-panel-badge {
+    color: #F7D774 !important;
+    background: rgba(244, 200, 66, 0.12) !important;
+    border-color: rgba(244, 200, 66, 0.32) !important;
+  }
+
+  html[data-theme="dark"] #tab-bbm #bbm_cat_card_pribadi .bbm-category-icon {
+    background: rgba(74, 222, 128, 0.14) !important;
+    color: #86EFAC !important;
+  }
+
+  html[data-theme="dark"] #tab-bbm .bbm-auto-panel .form-label {
+    color: var(--muted);
+  }
+
+  html[data-theme="dark"] #tab-bbm .bbm-auto-panel .form-control {
+    border-color: var(--line-strong) !important;
+    background: var(--surface-2) !important;
+    background-color: var(--surface-2) !important;
+  }
+
+  /* Kamus SBM: satuan & label chip redup */
+  html[data-theme="dark"] .sbm-card-unit,
+  html[data-theme="dark"] .sbm-chips-label {
+    color: var(--muted) !important;
+  }
+}
