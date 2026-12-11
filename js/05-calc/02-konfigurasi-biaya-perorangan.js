@@ -24,6 +24,8 @@ function getDefaultCostConfig(empId) {
     uhDaysSewa: null,
     uhDaysFull: null,
     uhAlasan60: 'Sewa Kendaraan',
+    uhFacilityProvIds: null,
+    uhMultiLegMixed: null,
     jenisKeg: document.getElementById('jenisKegiatan')?.value || 'biasa',
     hasKonsumsi: hasKonsumsi,
     mealMode: isMealManual ? 'manual' : 'sbm',
@@ -280,7 +282,7 @@ function renderRincianCockpit(targetEmpId) {
   if (uhBodyEl) uhBodyEl.style.display = cfg.uhActive ? 'block' : 'none';
   if (uhRateEl) {
     if (b.isMultiProv && Array.isArray(b.multiLegs) && b.multiLegs.length >= 2) {
-      const legsText = b.multiLegs.map(l => `${typeof rp === 'function' ? rp(l.uhRate) : 'Rp ' + l.uhRate} (${l.days}h)`).join(' + ');
+      const legsText = b.multiLegs.map(l => `${typeof rp === 'function' ? rp(l.sbmUhRate ?? l.uhRate) : 'Rp ' + (l.sbmUhRate ?? l.uhRate)} (${l.days}h)`).join(' + ');
       uhRateEl.textContent = `Tarif SBM: ${legsText} (${days} hari)`;
     } else {
       uhRateEl.textContent = `Tarif SBM: ${typeof rp === 'function' ? rp(sbm ? sbm.uh : 0) : 'Rp ' + (sbm ? sbm.uh : 0)} / hari (${days} hari)`;
@@ -296,8 +298,14 @@ function renderRincianCockpit(targetEmpId) {
   if (konsumsiBodyEl) konsumsiBodyEl.style.display = cfg.hasKonsumsi ? 'block' : 'none';
 
   // Mixed Uang Harian (KDO, sewa kendaraan, dan mandiri)
+  const formatRp = typeof rp === 'function' ? rp : (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+  const safeEsc = (s) => (typeof escHtml === 'function' ? escHtml(s) : String(s || ''));
+  const isMultiProvUh = !!(b.isMultiProv && Array.isArray(b.uhMultiLegDetails) && b.uhMultiLegDetails.length >= 2);
   const isMixedUh = cfg.uhPercent === 'custom' && supportsFacilityRule;
   const uhMixedWrapEl = document.getElementById('rc_uhMixedWrap');
+  const uhMixedTitleEl = document.getElementById('rc_uhMixedTitle');
+  const uhMixedSingleGridEl = document.getElementById('rc_uhMixedSingleGrid');
+  const uhMixedMultiWrapEl = document.getElementById('rc_uhMixedMultiWrap');
   const uhDaysKdoEl = document.getElementById('rc_uhDaysKdo');
   const uhDaysSewaEl = document.getElementById('rc_uhDaysSewa');
   const uhDaysFullEl = document.getElementById('rc_uhDaysFull');
@@ -310,41 +318,168 @@ function renderRincianCockpit(targetEmpId) {
     uhMixedWrapEl.style.display = isMixedUh ? 'block' : 'none';
   }
   if (isMixedUh) {
-    const isKepSeribu = typeof isKepulauanSeribuTarget === 'function' ? isKepulauanSeribuTarget(sbm) : false;
-    const sbmUhRate = sbm ? (isKepSeribu ? 210000 : (sbm.uh || 0)) : 0;
-    const rateKdo = b.uhRateKdo ?? getUhFacilityRate(sbmUhRate, 'kdo');
-    const rateSewa = b.uhRateSewa ?? getUhFacilityRate(sbmUhRate, 'sewa');
-    const rateFull = b.uhRateFull ?? sbmUhRate;
-    const mixedDays = getMixedUhDayCounts(cfg, days);
-    const daysKdo = mixedDays.daysKdo;
-    const daysSewa = mixedDays.daysSewa;
-    const daysFull = mixedDays.daysFull;
+    if (uhMixedTitleEl) {
+      uhMixedTitleEl.textContent = isMultiProvUh
+        ? 'Pembagian Hari KDO, Sewa Kendaraan, dan Mandiri per Provinsi'
+        : 'Pembagian Hari KDO, Sewa Kendaraan, dan Mandiri';
+    }
+    if (uhMixedSingleGridEl) uhMixedSingleGridEl.style.display = isMultiProvUh ? 'none' : 'grid';
+    if (uhMixedMultiWrapEl) uhMixedMultiWrapEl.style.display = isMultiProvUh ? 'flex' : 'none';
 
-    if (uhDaysKdoEl) uhDaysKdoEl.value = daysKdo;
-    if (uhDaysSewaEl) uhDaysSewaEl.value = daysSewa;
-    if (uhDaysFullEl) uhDaysFullEl.value = daysFull;
-    if (uhKdoRateSubEl) uhKdoRateSubEl.textContent = `@ ${typeof rp === 'function' ? rp(rateKdo) : 'Rp ' + rateKdo} / hari (potong Rp170.000)`;
-    if (uhSewaRateSubEl) uhSewaRateSubEl.textContent = `@ ${typeof rp === 'function' ? rp(rateSewa) : 'Rp ' + rateSewa} / hari (60%)`;
-    if (uhFullRateSubEl) uhFullRateSubEl.textContent = `@ ${typeof rp === 'function' ? rp(rateFull) : 'Rp ' + rateFull} / hari`;
-    if (uhMixedInfoEl) {
-      const grossKdo = Math.round(rateKdo * daysKdo);
-      const grossSewa = Math.round(rateSewa * daysSewa);
-      const grossFull = Math.round(rateFull * daysFull);
-      const totalGross = grossKdo + grossSewa + grossFull;
-      const formatRp = typeof rp === 'function' ? rp : (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-      uhMixedInfoEl.innerHTML = `Rincian: <strong>${daysKdo} hr KDO</strong> &times; ${formatRp(rateKdo)} (${formatRp(grossKdo)}) + <strong>${daysSewa} hr sewa</strong> &times; ${formatRp(rateSewa)} (${formatRp(grossSewa)}) + <strong>${daysFull} hr mandiri</strong> &times; ${formatRp(rateFull)} (${formatRp(grossFull)}) = <strong>${formatRp(totalGross)}</strong>`;
+    if (isMultiProvUh) {
+      if (uhMixedMultiWrapEl) {
+        uhMixedMultiWrapEl.innerHTML = b.uhMultiLegDetails.map(leg => {
+          const safeId = String(leg.legKey || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+          const safeAttrKey = String(leg.legKey || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          const provLabel = safeEsc(leg.provShort || 'Provinsi');
+          if (leg.isDkiNoUh) {
+            return `
+              <div class="uh-mp-mixed-card is-dki-no-uh">
+                <div class="uh-mp-mixed-card-head">
+                  <div class="uh-mp-mixed-prov">
+                    <strong>${provLabel}</strong>
+                    <span class="uh-prov-days-tag">${leg.days} hari</span>
+                  </div>
+                  <span class="uh-mp-mixed-sub">Rp 0 (DKI Jakarta)</span>
+                </div>
+                <div class="uh-mp-mixed-dki-note">DKI Jakarta: Uang harian tidak dibayarkan (menggunakan DPR transport lokal).</div>
+              </div>
+            `;
+          }
+          return `
+            <div class="uh-mp-mixed-card" data-leg-key="${safeEsc(leg.legKey)}">
+              <div class="uh-mp-mixed-card-head">
+                <div class="uh-mp-mixed-prov">
+                  <strong>${provLabel}</strong>
+                  <span class="uh-prov-days-tag">${leg.days} hari dinas</span>
+                </div>
+                <span class="uh-mp-mixed-sub">Subtotal: <strong>${formatRp(leg.uhGross)}</strong></span>
+              </div>
+              <div class="uh-mp-mixed-grid">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="rc_mp_kdo_${safeId}" class="field-label-pro" style="font-size:12px; margin-bottom:4px;">Hari KDO</label>
+                  <input type="number" id="rc_mp_kdo_${safeId}" min="0" max="${leg.days}" class="field-input-pro" value="${leg.daysKdo}" oninput="onCockpitMultiProvMixedDaysChange('${safeAttrKey}', 'kdo', this.value)">
+                  <small class="uh-mp-rate-hint">@ ${formatRp(leg.rateKdo)} / hari (potong Rp170.000)</small>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="rc_mp_sewa_${safeId}" class="field-label-pro" style="font-size:12px; margin-bottom:4px;">Hari Sewa Kendaraan</label>
+                  <input type="number" id="rc_mp_sewa_${safeId}" min="0" max="${leg.days}" class="field-input-pro" value="${leg.daysSewa}" oninput="onCockpitMultiProvMixedDaysChange('${safeAttrKey}', 'sewa', this.value)">
+                  <small class="uh-mp-rate-hint">@ ${formatRp(leg.rateSewa)} / hari (60%)</small>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="rc_mp_full_${safeId}" class="field-label-pro" style="font-size:12px; margin-bottom:4px;">Hari Dinas Mandiri</label>
+                  <input type="number" id="rc_mp_full_${safeId}" min="0" max="${leg.days}" class="field-input-pro" value="${leg.daysFull}" oninput="onCockpitMultiProvMixedDaysChange('${safeAttrKey}', 'full', this.value)">
+                  <small class="uh-mp-rate-hint">@ ${formatRp(leg.rateFull)} / hari (100%)</small>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      if (uhMixedInfoEl) {
+        const legParts = b.uhMultiLegDetails
+          .filter(l => !l.isDkiNoUh)
+          .map(l => {
+            const chunks = [];
+            if (l.daysKdo > 0) chunks.push(`${l.daysKdo} hr KDO`);
+            if (l.daysSewa > 0) chunks.push(`${l.daysSewa} hr sewa`);
+            if (l.daysFull > 0) chunks.push(`${l.daysFull} hr mandiri`);
+            return `<strong>${safeEsc(l.provShort)}</strong>: ${chunks.join(' + ') || '0 hr'} (${formatRp(l.uhGross)})`;
+          });
+        uhMixedInfoEl.innerHTML = `${legParts.join(' &bull; ')} &rarr; Total: <strong>${formatRp(b.uhGross)}</strong>`;
+      }
+    } else {
+      const isKepSeribu = typeof isKepulauanSeribuTarget === 'function' ? isKepulauanSeribuTarget(sbm) : false;
+      const sbmUhRate = sbm ? (isKepSeribu ? 210000 : (sbm.uh || 0)) : 0;
+      const rateKdo = b.uhRateKdo ?? getUhFacilityRate(sbmUhRate, 'kdo');
+      const rateSewa = b.uhRateSewa ?? getUhFacilityRate(sbmUhRate, 'sewa');
+      const rateFull = b.uhRateFull ?? sbmUhRate;
+      const mixedDays = getMixedUhDayCounts(cfg, days);
+      const daysKdo = mixedDays.daysKdo;
+      const daysSewa = mixedDays.daysSewa;
+      const daysFull = mixedDays.daysFull;
+
+      if (uhDaysKdoEl) uhDaysKdoEl.value = daysKdo;
+      if (uhDaysSewaEl) uhDaysSewaEl.value = daysSewa;
+      if (uhDaysFullEl) uhDaysFullEl.value = daysFull;
+      if (uhKdoRateSubEl) uhKdoRateSubEl.textContent = `@ ${formatRp(rateKdo)} / hari (potong Rp170.000)`;
+      if (uhSewaRateSubEl) uhSewaRateSubEl.textContent = `@ ${formatRp(rateSewa)} / hari (60%)`;
+      if (uhFullRateSubEl) uhFullRateSubEl.textContent = `@ ${formatRp(rateFull)} / hari`;
+      if (uhMixedInfoEl) {
+        const grossKdo = Math.round(rateKdo * daysKdo);
+        const grossSewa = Math.round(rateSewa * daysSewa);
+        const grossFull = Math.round(rateFull * daysFull);
+        const totalGross = grossKdo + grossSewa + grossFull;
+        uhMixedInfoEl.innerHTML = `Rincian: <strong>${daysKdo} hr KDO</strong> &times; ${formatRp(rateKdo)} (${formatRp(grossKdo)}) + <strong>${daysSewa} hr sewa</strong> &times; ${formatRp(rateSewa)} (${formatRp(grossSewa)}) + <strong>${daysFull} hr mandiri</strong> &times; ${formatRp(rateFull)} (${formatRp(grossFull)}) = <strong>${formatRp(totalGross)}</strong>`;
+      }
     }
   }
 
   // Jenis fasilitas kendaraan untuk perjalanan dengan satu jenis fasilitas.
   const uhAlasan60El = document.getElementById('rc_uhAlasan60');
   const uhAlasan60Wrap = document.getElementById('rc_uhAlasan60Wrap');
+  const uhFacilityProvWrap = document.getElementById('rc_uhFacilityProvWrap');
+  const uhFacilityProvList = document.getElementById('rc_uhFacilityProvList');
+  const uhFacilityProvHint = document.getElementById('rc_uhFacilityProvHint');
   const uhAlasanVal = cfg.uhAlasan60 || 'Sewa Kendaraan';
   if (uhAlasan60El) uhAlasan60El.value = uhAlasanVal;
 
   // Tampilkan pilihan jenis fasilitas hanya untuk skema satu jenis kendaraan.
   const isOnly60 = Number(cfg.uhPercent) === 0.6 && supportsFacilityRule;
   if (uhAlasan60Wrap) uhAlasan60Wrap.style.display = isOnly60 ? 'block' : 'none';
+
+  const isKdoFacility = uhAlasanVal === 'Menggunakan Kendaraan Dinas Operasional';
+  if (uhFacilityProvWrap) {
+    if (isOnly60 && isMultiProvUh) {
+      uhFacilityProvWrap.style.display = 'block';
+      if (uhFacilityProvList) {
+        uhFacilityProvList.innerHTML = b.uhMultiLegDetails.map(leg => {
+          const safeAttrKey = String(leg.legKey || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          const provLabel = safeEsc(leg.provShort || 'Provinsi');
+          if (leg.isDkiNoUh) {
+            return `
+              <label class="uh-prov-check-item is-disabled">
+                <input type="checkbox" disabled>
+                <div class="uh-prov-check-body">
+                  <div class="uh-prov-check-top">
+                    <span class="uh-prov-check-name">${provLabel}</span>
+                    <span class="uh-prov-badge is-muted">Tidak Dibayarkan</span>
+                  </div>
+                  <div class="uh-prov-check-meta">${leg.days} hari &bull; DKI Jakarta (DPR)</div>
+                </div>
+              </label>
+            `;
+          }
+          const appliedRate = leg.facilityApplies
+            ? (isKdoFacility ? leg.rateKdo : leg.rateSewa)
+            : leg.baseRate;
+          const badgeText = leg.facilityApplies
+            ? (isKdoFacility ? 'KDO (-Rp170rb)' : 'Sewa (60%)')
+            : 'Penuh (100%)';
+          return `
+            <label class="uh-prov-check-item ${leg.facilityApplies ? 'is-checked' : ''}">
+              <input type="checkbox" ${leg.facilityApplies ? 'checked' : ''} onchange="onCockpitUHFacilityProvChange('${safeAttrKey}', this.checked)">
+              <div class="uh-prov-check-body">
+                <div class="uh-prov-check-top">
+                  <span class="uh-prov-check-name">${provLabel}</span>
+                  <span class="uh-prov-badge ${leg.facilityApplies ? 'is-active' : ''}">${badgeText}</span>
+                </div>
+                <div class="uh-prov-check-meta">${leg.days} hari &times; ${formatRp(appliedRate)} = <strong>${formatRp(leg.uhGross)}</strong></div>
+              </div>
+            </label>
+          `;
+        }).join('');
+      }
+      if (uhFacilityProvHint) {
+        const appliedNames = b.uhMultiLegDetails.filter(l => l.facilityApplies && !l.isDkiNoUh).map(l => l.provShort);
+        uhFacilityProvHint.textContent = appliedNames.length > 0
+          ? `${isKdoFacility ? 'KDO' : 'Sewa kendaraan'} diterapkan di ${appliedNames.join(' & ')}. Provinsi lain tetap 100% penuh.`
+          : 'Pilih provinsi yang menggunakan fasilitas kendaraan. Provinsi yang tidak dicentang tetap dihitung 100% penuh.';
+      }
+    } else {
+      uhFacilityProvWrap.style.display = 'none';
+    }
+  }
 
   // Meal submode
   const btnMealSbm = document.getElementById('rc_btnMealSbm');
@@ -400,6 +535,12 @@ function renderRincianCockpit(targetEmpId) {
   if (uhEffectiveSubEl) {
     if (b.isMixedUh) {
       uhEffectiveSubEl.textContent = `${b.uhDaysKdo}h KDO + ${b.uhDaysSewa}h sewa + ${b.uhDaysFull}h mandiri • Total ${days} hari`;
+    } else if (Number(cfg.uhPercent) === 0.6 && supportsFacilityRule && isMultiProvUh) {
+      const appliedNames = b.uhMultiLegDetails.filter(l => l.facilityApplies && !l.isDkiNoUh).map(l => l.provShort);
+      const facText = appliedNames.length > 0
+        ? `${isKdoFacility ? 'KDO' : 'Sewa kendaraan'} di ${appliedNames.join(', ')}`
+        : 'Belum ada provinsi dipilih (100% penuh)';
+      uhEffectiveSubEl.textContent = `${facText} • ${days} hari dinas`;
     } else {
       const persenText = cfg.jenisKeg === 'diklat'
         ? 'Tarif Uang Harian Diklat'
@@ -584,6 +725,96 @@ function onCockpitUHMixedDaysChange(trigger) {
   renderRincianCockpit(empId);
   renderRincianEmpPills();
   if (typeof renderRincian === 'function') renderRincian();
+}
+
+function onCockpitUHFacilityProvChange(legKey, isChecked) {
+  const select = document.getElementById('rincianPegawai');
+  if (!select || select.value === '') return;
+  const empId = Number(select.value);
+  if (isNaN(empId) || !legKey) return;
+
+  const cfg = getEmployeeCostConfig(empId);
+  cfg.isCustomized = true;
+  const current = Array.isArray(cfg.uhFacilityProvIds) ? cfg.uhFacilityProvIds.map(String) : [];
+  const next = new Set(current);
+  if (isChecked) next.add(String(legKey));
+  else next.delete(String(legKey));
+  cfg.uhFacilityProvIds = [...next];
+
+  renderRincianCockpit(empId);
+  renderRincianEmpPills();
+  if (typeof renderRincian === 'function') renderRincian();
+  if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
+}
+
+function onCockpitMultiProvMixedDaysChange(legKey, trigger, rawVal) {
+  const select = document.getElementById('rincianPegawai');
+  if (!select || select.value === '') return;
+  const empId = Number(select.value);
+  if (isNaN(empId) || !legKey) return;
+
+  const emp = employees.find(e => e.id === empId);
+  if (!emp) return;
+
+  const activeEl = document.activeElement;
+  const activeId = activeEl && activeEl.id ? activeEl.id : null;
+  const cfg = getEmployeeCostConfig(empId);
+  cfg.isCustomized = true;
+
+  const legs = typeof getEmpDestinationLegs === 'function' ? getEmpDestinationLegs(empId) : [];
+  const grouped = typeof groupUhLegsByProvince === 'function' ? groupUhLegsByProvince(legs) : [];
+  const currentByLeg = typeof getMultiProvMixedLegCounts === 'function' ? getMultiProvMixedLegCounts(cfg, grouped) : {};
+  const targetLeg = grouped.find(l => (typeof getUhLegKey === 'function' ? getUhLegKey(l) : '') === String(legKey));
+  if (!targetLeg || targetLeg.isDkiNoUh) return;
+
+  const legDays = Math.max(0, Number(targetLeg.days) || 0);
+  const prev = currentByLeg[legKey] || { daysKdo: 0, daysSewa: 0, daysFull: legDays };
+  let kdoVal = prev.daysKdo;
+  let sewaVal = prev.daysSewa;
+  let fullVal = prev.daysFull;
+
+  let parsed = parseInt(rawVal, 10);
+  if (isNaN(parsed) || parsed < 0) parsed = 0;
+
+  if (trigger === 'kdo') {
+    kdoVal = Math.min(parsed, legDays);
+    sewaVal = Math.min(sewaVal, Math.max(0, legDays - kdoVal));
+    fullVal = Math.max(0, legDays - kdoVal - sewaVal);
+  } else if (trigger === 'sewa') {
+    sewaVal = Math.min(parsed, legDays);
+    kdoVal = Math.min(kdoVal, Math.max(0, legDays - sewaVal));
+    fullVal = Math.max(0, legDays - kdoVal - sewaVal);
+  } else if (trigger === 'full') {
+    fullVal = Math.min(parsed, legDays);
+    const facilityDays = Math.max(0, legDays - fullVal);
+    sewaVal = Math.min(sewaVal, facilityDays);
+    kdoVal = facilityDays - sewaVal;
+  }
+
+  const nextMap = {};
+  grouped.forEach(l => {
+    const k = typeof getUhLegKey === 'function' ? getUhLegKey(l) : '';
+    if (!k) return;
+    nextMap[k] = k === String(legKey)
+      ? { daysKdo: kdoVal, daysSewa: sewaVal, daysFull: fullVal }
+      : (currentByLeg[k] || { daysKdo: 0, daysSewa: 0, daysFull: l.isDkiNoUh ? 0 : Math.max(0, Number(l.days) || 0) });
+  });
+  cfg.uhMultiLegMixed = nextMap;
+
+  renderRincianCockpit(empId);
+  renderRincianEmpPills();
+  if (typeof renderRincian === 'function') renderRincian();
+  if (typeof scheduleAutoSaveDraft === 'function') scheduleAutoSaveDraft();
+
+  if (activeId) {
+    const refocused = document.getElementById(activeId);
+    if (refocused) {
+      refocused.focus();
+      if (typeof refocused.select === 'function') {
+        try { refocused.setSelectionRange(refocused.value.length, refocused.value.length); } catch (_) {}
+      }
+    }
+  }
 }
 
 function toggleRincianUhAlasan(empId) {

@@ -28,9 +28,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Explain private repository behavior
+        if: github.event.repository.private == true
+        run: echo "Repository is private; Pages deployment is unavailable on the current plan."
       - name: Setup Pages
+        if: github.event.repository.private == false
         uses: actions/configure-pages@v5
       - name: Upload artifact
+        if: github.event.repository.private == false
         uses: actions/upload-pages-artifact@v3
         with:
           # Upload entire repository
@@ -44,6 +49,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
+      - name: Confirm no Pages deployment for private repository
+        if: github.event.repository.private == true
+        run: echo "No site was deployed; the repository remains private."
       - name: Deploy to GitHub Pages
+        if: github.event.repository.private == false
         id: deployment
         uses: actions/deploy-pages@v4
