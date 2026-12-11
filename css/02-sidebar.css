@@ -331,3 +331,84 @@ html[data-theme="dark"] .side-note span {
 html[data-theme="dark"] .side-credit {
   color: #546a88;
 }
+
+/* ---------- Panel "Tampilan" bisa dilipat ---------- */
+.sidebar-foot {
+  gap: 0;
+}
+
+.sidebar-foot-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  width: calc(100% + 12px);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background .18s ease;
+}
+
+.sidebar-foot-toggle:hover {
+  background: rgba(10, 10, 11, 0.05);
+}
+
+.sidebar-foot-toggle:focus-visible {
+  outline: 2px solid var(--brand-500, #1f6ff2);
+  outline-offset: 1px;
+}
+
+.sidebar-foot-toggle .ico {
+  width: 16px;
+  height: 16px;
+  color: #64748b;
+  transition: transform .22s ease;
+}
+
+.sidebar-foot.is-collapsed .sidebar-foot-toggle .ico {
+  transform: rotate(180deg);
+}
+
+.sidebar-foot-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows .22s ease;
+}
+
+.sidebar-foot.is-collapsed .sidebar-foot-body {
+  grid-template-rows: 0fr;
+}
+
+.sidebar-foot-inner {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 8px;
+  transition: opacity .18s ease, visibility .22s;
+}
+
+.sidebar-foot.is-collapsed .sidebar-foot-inner {
+  opacity: 0;
+  visibility: hidden;
+}
+
+html[data-theme="dark"] .sidebar-foot-toggle:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="dark"] .sidebar-foot-toggle .ico {
+  color: #94a3b8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-foot-body,
+  .sidebar-foot-inner,
+  .sidebar-foot-toggle .ico {
+    transition: none;
+  }
+}

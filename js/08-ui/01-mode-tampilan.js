@@ -43,3 +43,26 @@ function initTheme() {
 
 initTheme();
 
+
+// =====================================================================
+// LIPAT / BUKA PANEL "TAMPILAN" DI BAWAH SIDEBAR
+// Status awal diterapkan oleh skrip kecil di index.html agar tidak berkedip.
+// =====================================================================
+const SIDEBAR_FOOT_STORAGE_KEY = 'perdinku-sidebar-foot';
+
+function toggleSidebarFoot(forceCollapsed) {
+  const foot = document.getElementById('sidebarFoot');
+  const btn = document.getElementById('sidebarFootToggle');
+  if (!foot) return;
+  const collapsed = typeof forceCollapsed === 'boolean'
+    ? forceCollapsed
+    : !foot.classList.contains('is-collapsed');
+  foot.classList.toggle('is-collapsed', collapsed);
+  if (btn) {
+    btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    btn.title = collapsed ? 'Tampilkan pengaturan tampilan' : 'Sembunyikan pengaturan tampilan';
+  }
+  try {
+    localStorage.setItem(SIDEBAR_FOOT_STORAGE_KEY, collapsed ? 'collapsed' : 'expanded');
+  } catch (e) { /* abaikan */ }
+}

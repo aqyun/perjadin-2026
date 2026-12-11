@@ -33,7 +33,7 @@
     "js/06-documents/04-render-bbm.js?v=20261207_02",
     "js/07-excel/01-ekspor-impor-excel.js?v=20261207_03",
     "js/07-excel/02-ekspor-bbm-excel.js?v=20261207_02",
-    "js/08-ui/01-mode-tampilan.js?v=20261126_13",
+    "js/08-ui/01-mode-tampilan.js?v=20261211_01",
     "js/08-ui/02-init-aplikasi.js?v=20261207_02",
     "js/08-ui/03-validasi-form.js?v=20261208_01",
     "js/08-ui/04-nomor-surat-tugas.js?v=20261208_01",

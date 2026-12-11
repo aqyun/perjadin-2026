@@ -18,7 +18,7 @@
        Urutan di bawah WAJIB sama dengan urutan css/01..33 (hasilnya identik dengan style.css lama).
        Naikkan ?v= setiap kali isi file CSS diubah supaya cache peramban ikut diperbarui. -->
   <link rel="stylesheet" href="css/01-tokens-dan-reset.css?v=20261126_13">
-  <link rel="stylesheet" href="css/02-sidebar.css?v=20261208_01">
+  <link rel="stylesheet" href="css/02-sidebar.css?v=20261211_01">
   <link rel="stylesheet" href="css/03-topbar-dan-workspace.css?v=20261126_13">
   <link rel="stylesheet" href="css/04-hero-kartu-dan-form.css?v=20261126_13">
   <link rel="stylesheet" href="css/05-validasi-input.css?v=20261126_13">
@@ -452,24 +452,39 @@
     </button>
   </nav>
 
-  <div class="sidebar-foot">
-    <div class="theme-switch">
+  <div class="sidebar-foot" id="sidebarFoot">
+    <button type="button" class="sidebar-foot-toggle" id="sidebarFootToggle" onclick="toggleSidebarFoot()" aria-expanded="true" aria-controls="sidebarFootBody" title="Sembunyikan pengaturan tampilan">
       <span class="theme-label">Tampilan</span>
-      <div class="theme-seg" role="group" aria-label="Mode tampilan">
-        <button type="button" class="theme-opt" data-theme-mode="light" onclick="setThemeMode('light')">Terang</button>
-        <button type="button" class="theme-opt" data-theme-mode="dark" onclick="setThemeMode('dark')">Gelap</button>
-        <button type="button" class="theme-opt" data-theme-mode="auto" onclick="setThemeMode('auto')">Otomatis</button>
+      <svg class="ico" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+    </button>
+    <div class="sidebar-foot-body" id="sidebarFootBody">
+      <div class="sidebar-foot-inner">
+        <div class="theme-switch">
+          <div class="theme-seg" role="group" aria-label="Mode tampilan">
+            <button type="button" class="theme-opt" data-theme-mode="light" onclick="setThemeMode('light')">Terang</button>
+            <button type="button" class="theme-opt" data-theme-mode="dark" onclick="setThemeMode('dark')">Gelap</button>
+            <button type="button" class="theme-opt" data-theme-mode="auto" onclick="setThemeMode('auto')">Otomatis</button>
+          </div>
+        </div>
+        <div class="side-note">
+          <span class="side-note-dot"></span>
+          <div>
+            <strong>Mode siap cetak</strong>
+            <span>Dokumen mengikuti format resmi</span>
+          </div>
+        </div>
+        <p class="side-credit">Biro Komunikasi Publik · TA 2026</p>
       </div>
     </div>
-    <div class="side-note">
-      <span class="side-note-dot"></span>
-      <div>
-        <strong>Mode siap cetak</strong>
-        <span>Dokumen mengikuti format resmi</span>
-      </div>
-    </div>
-    <p class="side-credit">Biro Komunikasi Publik · TA 2026</p>
   </div>
+  <script>
+    try {
+      if (localStorage.getItem('perdinku-sidebar-foot') === 'collapsed') {
+        document.getElementById('sidebarFoot').classList.add('is-collapsed');
+        document.getElementById('sidebarFootToggle').setAttribute('aria-expanded', 'false');
+      }
+    } catch (e) {}
+  </script>
 </aside>
 
 <div class="scrim no-print" id="scrim" onclick="closeSidebar()"></div>
@@ -650,6 +665,6 @@
     return false;
   }
 </script>
-<script src="js/00-load-pages.js?v=20261211_01"></script>
+<script src="js/00-load-pages.js?v=20261211_02"></script>
 </body>
 </html>
