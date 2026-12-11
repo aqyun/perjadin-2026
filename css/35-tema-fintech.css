@@ -7598,3 +7598,44 @@
     display: none !important;
   }
 }
+
+/* ---------- Multi-Kota / Multi-Provinsi: kontras kotak & input ----------
+   Kartu, kolom, dan input sebelumnya sama-sama --surface-2 dengan border
+   transparan, sehingga kotak isian tidak terlihat. Kolom dibuat --surface
+   (putih / gelap pekat) dan input diberi garis tepi. */
+@media screen {
+  html .multi-prov-card {
+    border-color: rgba(10, 10, 11, 0.18);
+  }
+
+  html .multi-prov-card .multi-prov-col {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 6px 16px -12px rgba(10, 10, 11, 0.35);
+  }
+
+  html .multi-prov-col .form-group input:not([type="checkbox"]):not([type="radio"]),
+  html .multi-prov-col .form-group select {
+    background: var(--surface-2);
+    border: 1.5px solid rgba(10, 10, 11, 0.16);
+  }
+
+  html .multi-prov-col .form-group input:not([type="checkbox"]):not([type="radio"]):hover,
+  html .multi-prov-col .form-group select:hover {
+    border-color: rgba(10, 10, 11, 0.28);
+  }
+
+  html[data-theme="dark"] .multi-prov-card {
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  html[data-theme="dark"] .multi-prov-col .form-group input:not([type="checkbox"]):not([type="radio"]),
+  html[data-theme="dark"] .multi-prov-col .form-group select {
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+
+  html[data-theme="dark"] .multi-prov-col .form-group input:not([type="checkbox"]):not([type="radio"]):hover,
+  html[data-theme="dark"] .multi-prov-col .form-group select:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+}
