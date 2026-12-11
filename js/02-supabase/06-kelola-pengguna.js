@@ -441,7 +441,9 @@ window.handleAuthUpdatePassword = handleAuthUpdatePassword;
 window.openUserManagementModal = openUserManagementModal;
 window.closeUserManagementModal = closeUserManagementModal;
 window.closeUserMgmtModal = closeUserMgmtModal;
-window.copySchemaSqlToClipboard = copySchemaSqlToClipboard;
+if (typeof copySchemaSqlToClipboard === 'function') {
+  window.copySchemaSqlToClipboard = copySchemaSqlToClipboard;
+}
 window.handleUserMgmtBackdrop = handleUserMgmtBackdrop;
 window.loadUserManagementList = loadUserManagementList;
 window.filterUserManagementList = filterUserManagementList;
