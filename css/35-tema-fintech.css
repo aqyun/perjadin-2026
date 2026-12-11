@@ -7676,3 +7676,12 @@
     transition: none;
   }
 }
+
+/* ---------- Dashboard: tinggi card Insight & donat sejajar ----------
+   .card memberi margin-bottom 20px; card Insight sudah 0 tetapi card donat
+   belum, sehingga di grid (align-items: stretch) card donat 20px lebih pendek. */
+@media screen {
+  .dash-progress-grid .dash-donut-card {
+    margin-bottom: 0;
+  }
+}
