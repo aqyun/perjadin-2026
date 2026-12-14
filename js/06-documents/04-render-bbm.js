@@ -152,10 +152,8 @@ function getBbmUraianKegiatan(data = {}) {
 }
 
 function getBbmUraianKuitansi(data = {}) {
-  const doc = typeof document !== 'undefined' ? document : null;
   const base = getBbmUraianKegiatan(data).replace(/\s+Output\s*:?\s*.*$/i, '').trim();
-  const output = data.namaAkun || doc?.getElementById('bbm_namaAkun')?.value || 'Belanja Pemeliharaan Peralatan dan Mesin';
-  return `${base} Output ${output}`;
+  return `${base} Output Perawatan Kendaraan Bermotor`;
 }
 
 function getDefaultBbmData() {
