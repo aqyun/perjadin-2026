@@ -627,7 +627,10 @@ async function generatePdfBlobFromHtml(htmlContent, optOverrides = {}) {
       scale: 1.6,
       useCORS: true,
       logging: false,
-      backgroundColor: '#ffffff'
+      backgroundColor: '#ffffff',
+      // Tanpa ini html2canvas ikut memakai posisi scroll halaman, sehingga PDF terpotong atau kosong
+      scrollX: 0,
+      scrollY: 0
     },
     jsPDF: { unit: 'mm', format: 'a4', orientation: orientation },
     pagebreak: { mode: ['css', 'legacy'] }
