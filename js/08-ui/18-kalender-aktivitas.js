@@ -61,6 +61,12 @@
     const y = view.getFullYear(), m = view.getMonth();
     document.getElementById('kalTitle').textContent = MONTHS[m] + ' ' + y;
     const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate(), prev = new Date(y, m, 0).getDate();
+    const monthStart = iso(new Date(y, m, 1)), monthEnd = iso(new Date(y, m + 1, 0));
+    const inMonth = trips().filter(t => t.a <= monthEnd && t.b >= monthStart);
+    const put = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = n; };
+    put('kalStatTotal', inMonth.length);
+    put('kalStatProc', inMonth.filter(t => t.s !== 'done').length);
+    put('kalStatDone', inMonth.filter(t => t.s === 'done').length);
     const todayIso = iso(today());
     let h = '';
     for (let i = 0; i < 42; i++) {
@@ -74,6 +80,7 @@
         + '" data-d="' + k + '"' + (out ? ' tabindex="-1" aria-hidden="true"' : '') + ' aria-label="' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ', ' + ts.length + ' berkas">'
         + '<span class="kal-n">' + d.getDate() + '</span>'
         + (ts.length ? '<span class="kal-dots">' + ts.slice(0, 3).map(t => '<i style="--c:' + COLOR[t.s] + '"></i>').join('') + (ts.length > 3 ? '<span class="kal-more">+' + (ts.length - 3) + '</span>' : '') + '</span>' : '')
+        + (ts.length ? '<span class="kal-chips">' + ts.slice(0, 2).map(t => '<em style="--c:' + COLOR[t.s] + '">' + esc(String(t.st).split('/')[0]) + '</em>').join('') + '</span>' : '')
         + bar + '</button>';
     }
     grid.innerHTML = h;
@@ -202,16 +209,17 @@
     card = document.createElement('section');
     card.id = 'dashActivityCard';
     card.className = 'card dash-activity-card no-print';
-    card.innerHTML = '<div class="act-head"><h3 class="act-title"><span class="act-live" aria-hidden="true"></span>Aktivitas Terbaru</h3></div>'
-      + '<div class="act-layout"><div class="act-main"><div class="act-chips" id="actChips" role="group" aria-label="Filter aktivitas">'
+    card.innerHTML = '<div class="act-head"><h3 class="act-title"><span class="act-live" aria-hidden="true"></span>Aktivitas Terbaru</h3>'
+      + '<div class="act-chips" id="actChips" role="group" aria-label="Filter aktivitas">'
       + '<button type="button" data-f="all" aria-pressed="true">Semua</button><button type="button" data-f="buat" aria-pressed="false">Dibuat</button>'
-      + '<button type="button" data-f="revisi" aria-pressed="false">Revisi</button><button type="button" data-f="cair" aria-pressed="false">Dicairkan</button></div>'
+      + '<button type="button" data-f="revisi" aria-pressed="false">Revisi</button><button type="button" data-f="cair" aria-pressed="false">Dicairkan</button></div></div>'
+      + '<div class="act-layout"><div class="act-main">'
       + '<ul class="act-feed" id="actFeed" aria-live="polite"></ul></div>'
       + '<aside class="act-side" aria-label="Ringkasan aktivitas">'
       + '<div class="act-stat" style="--c:#2563eb"><b id="actStatToday">0</b><span>Aktivitas hari ini</span></div>'
       + '<div class="act-stat" style="--c:#ea7a1a"><b id="actStatRev">0</b><span>Revisi 7 hari terakhir</span></div>'
       + '<div class="act-stat" style="--c:#0f9d58"><b id="actStatCair">0</b><span>Dicairkan 7 hari terakhir</span></div>'
-      + '<p class="act-side-note" id="actStatWho"></p></aside></div>';
+      + '</aside></div>';
     host.appendChild(card);   // paling bawah dashboard
     card.querySelector('#actChips').addEventListener('click', function (e) {
       const b = e.target.closest('button[data-f]');
@@ -239,10 +247,6 @@
     setN('actStatToday', all.filter(a => a.t >= d0.getTime()).length);
     setN('actStatRev', all.filter(a => a.k === 'revisi' && a.t >= wk).length);
     setN('actStatCair', all.filter(a => a.k === 'cair' && a.t >= wk).length);
-    const who = {}; all.filter(a => a.t >= wk).forEach(a => { who[a.who] = (who[a.who] || 0) + 1; });
-    const top = Object.keys(who).sort((x, y) => who[y] - who[x])[0];
-    const noteEl = card.querySelector('#actStatWho');
-    if (noteEl) noteEl.textContent = top ? 'Paling aktif minggu ini: ' + top + ' (' + who[top] + ' aktivitas)' : 'Belum ada aktivitas minggu ini.';
     const sig = actFilter + '|' + list.map(a => a.id + a.t + a.k).join(',');
     const feed = card.querySelector('#actFeed');
     if (!force && sig === lastSig) { feed.querySelectorAll('.act-time').forEach((el, i) => { if (list[i]) el.firstChild.textContent = relTime(list[i].t); }); return; }

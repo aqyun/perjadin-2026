@@ -20,7 +20,7 @@
     "js/03-data/03-transport-sekitar-jakarta.js?v=20261126_13",
     "js/03-data/04-master-kota.js?v=20261126_13",
     "js/03-data/05-state-global.js?v=20261207_01",
-    "js/03-data/06-riwayat-arsip-awal.js?v=20261126_19",
+    "js/03-data/06-riwayat-arsip-awal.js?v=20261126_20",
     "js/04-utils/01-format-helper.js?v=20261208_04",
     "js/05-calc/01-sbm-dan-lama-tugas.js?v=20261208_04",
     "js/05-calc/02-konfigurasi-biaya-perorangan.js?v=20261210_01",
@@ -49,7 +49,7 @@
     "js/08-ui/15-umpan-balik.js?v=20261215_03",
     "js/08-ui/16-gerak-dinamis.js?v=20261215_06",
     "js/08-ui/17-karakter.js?v=20261215_07",
-    "js/08-ui/18-kalender-aktivitas.js?v=20261215_18"
+    "js/08-ui/18-kalender-aktivitas.js?v=20261215_20"
 ];
   const documentReady = new Promise(resolve => {
     if (document.readyState === 'loading') {

@@ -15,6 +15,11 @@
           <button type="button" class="kal-today" id="kalToday">Hari ini</button>
         </div>
 
+        <div class="kal-stats" aria-live="polite">
+          <div class="kal-stat" style="--c:#0b0b0b"><b id="kalStatTotal">0</b><span>Berkas bulan ini</span></div>
+          <div class="kal-stat" style="--c:#ea7a1a"><b id="kalStatProc">0</b><span>Diproses</span></div>
+          <div class="kal-stat" style="--c:#0f9d58"><b id="kalStatDone">0</b><span>Dicairkan</span></div>
+        </div>
         <div class="kal-filters" id="kalFilters" role="group" aria-label="Filter status berkas">
           <button type="button" data-f="all" aria-pressed="true">Semua</button>
           <button type="button" data-f="proc" aria-pressed="false" style="--c:#ea7a1a"><span class="kal-dot"></span>Diproses</button>
