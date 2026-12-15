@@ -164,6 +164,8 @@
         const t = new Date(r.at).getTime();
         if (!t || isNaN(t)) return;
         const key = (r.id || '') + '|' + item.id + '|' + r.at;
+        const dupe = out.some(o => o.id === item.id && o.note === (r.note || '') && Math.abs(o.t - t) < 600000);
+        if (dupe) return;
         if (seen.has(key)) return;
         seen.add(key);
         let k = 'revisi', verb = r.note || 'merevisi berkas';
@@ -173,7 +175,7 @@
           k = cair ? 'cair' : 'proses';
           verb = cair ? 'mencairkan berkas' : 'mengembalikan berkas ke status diproses';
         }
-        out.push({ k: k, t: t, who: r.actorName || r.actorEmail || 'Pengguna', role: r.actorRoleLabel || '', verb: verb, st: item.noST || '-', id: item.id });
+        out.push({ note: r.note || '', k: k, t: t, who: r.actorName || r.actorEmail || 'Pengguna', role: r.actorRoleLabel || '', verb: verb, st: item.noST || '-', id: item.id });
       });
     });
     return out.sort((a, b) => b.t - a.t);

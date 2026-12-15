@@ -62,7 +62,7 @@
   .act-ico { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--surface-1, #fff); border: 2px solid var(--c); color: var(--c); z-index: 1; font-size: 15px; transition: transform .2s; }
   .act-item:hover .act-ico { transform: scale(1.12) rotate(-6deg); }
   .act-body { flex: 1; min-width: 0; padding-top: 1px; }
-  .act-line { font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+  .act-line { font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .act-st { font-weight: 800; background: rgba(245, 197, 66, .25); border-radius: 6px; padding: 1px 6px; font-size: 12px; white-space: nowrap; }
   .act-time { font-size: 11.5px; color: var(--text-muted, #6b7280); margin-top: 2px; }
   .act-new { font-style: normal; font-size: 10px; font-weight: 800; color: #0f9d58; background: rgba(15, 157, 88, .14); border-radius: 99px; padding: 1px 7px; margin-left: 4px; animation: actBlink 2s ease-in-out infinite; }

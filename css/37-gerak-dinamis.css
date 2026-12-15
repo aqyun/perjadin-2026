@@ -17,20 +17,15 @@
   body.is-first-sync #dashHeroTotalDicairkan strong,
   body.is-first-sync [id^="dashHoldVal"],
   body.is-first-sync #dashDonutTotal {
-    color: transparent !important;
-    border-radius: 8px;
-    background: linear-gradient(90deg, rgba(148, 163, 184, .22) 25%, rgba(148, 163, 184, .42) 50%, rgba(148, 163, 184, .22) 75%);
-    background-size: 200% 100%;
-    animation: skShimmer 1.2s linear infinite;
-    user-select: none;
-  }
+    animation: skNum 1.2s ease-in-out infinite;
+ }
   body.is-first-sync #dashboardRecentList,
   body.is-first-sync #historyListContainer {
     opacity: .5;
     pointer-events: none;
     animation: skPulse 1.2s ease-in-out infinite;
   }
-  @keyframes skShimmer { to { background-position: -200% 0; } }
+  @keyframes skNum { 50% { opacity: .45; } }
   @keyframes skPulse { 50% { opacity: .3; } }
 
   /* Bar progres terisi halus */
