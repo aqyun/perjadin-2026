@@ -8,10 +8,15 @@
     #tab-kalender .kal-n { font-size: 14px; width: 28px; height: 28px; }
   }
   .kal-card { padding: 16px; }
-  .kal-page-head { display: flex; align-items: center; gap: 14px; margin: 0 2px 16px; grid-column: 1 / -1; }
-  .kal-page-head .card-heading { min-width: 0; }
-  .kal-page-head .card-title { margin: 0; }
-  .kal-page-head .card-sub { margin: 2px 0 0; }
+  .kal-page-head { display: flex; align-items: center; gap: 16px; padding: 4px 2px 18px; grid-column: 1 / -1; }
+  .kal-page-head .card-heading { flex: 1; min-width: 0; }
+  .kal-page-head .card-ico { width: 48px; height: 48px; border-radius: 15px; background: #0A0A0B; color: #F4C842; border: 0; }
+  .kal-page-head .card-ico .ico { width: 20px; height: 20px; }
+  .kal-page-head .card-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #0A0A0B; margin: 0 0 3px; line-height: 1.3; }
+  .kal-page-head .card-sub { font-size: 12.5px; color: var(--muted, #64748b); margin: 0; line-height: 1.45; }
+  html[data-theme="dark"] .kal-page-head .card-ico { background: rgba(244, 200, 66, 0.14); }
+  html[data-theme="dark"] .kal-page-head .card-title { color: #F5F2EB; }
+  @media (max-width: 599px) { .kal-page-head { padding: 2px 0 14px; gap: 10px; } .kal-page-head .card-title { font-size: 18px; } }
   .kal-top { display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; }
   .kal-title { flex: 1; margin: 0; font-size: 18px; font-weight: 800; animation: kalPop .35s ease; }
   .kal-nav { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line, #e5e7eb); background: var(--surface-1, #fff); color: inherit; font-size: 18px; line-height: 1; cursor: pointer; transition: background .2s, color .2s; }
