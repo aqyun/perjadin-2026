@@ -1,0 +1,40 @@
+
+      <header class="kal-page-head no-print">
+        <span class="card-ico"><svg class="ico"><use href="#i-calendar"></use></svg></span>
+        <div class="card-heading">
+          <h2 class="card-title">Kalender Berkas</h2>
+          <p class="card-sub">Berkas perjalanan dinas dikelompokkan menurut tanggal berangkat sampai kembali. Klik tanggal untuk melihat berkasnya.</p>
+        </div>
+      </header>
+
+<section class="card kal-card no-print">
+
+        <div class="kal-top">
+          <button type="button" class="kal-nav" id="kalPrev" aria-label="Bulan sebelumnya">&lsaquo;</button>
+          <h3 id="kalTitle" class="kal-title" aria-live="polite"></h3>
+          <button type="button" class="kal-nav" id="kalNext" aria-label="Bulan berikutnya">&rsaquo;</button>
+          <button type="button" class="kal-today" id="kalToday">Hari ini</button>
+        </div>
+
+        <div class="kal-stats" aria-live="polite">
+          <div class="kal-stat" style="--c:#0b0b0b"><b id="kalStatTotal">0</b><span>Berkas bulan ini</span></div>
+          <div class="kal-stat" style="--c:#ea7a1a"><b id="kalStatProc">0</b><span>Diproses</span></div>
+          <div class="kal-stat" style="--c:#0f9d58"><b id="kalStatDone">0</b><span>Dicairkan</span></div>
+        </div>
+        <div class="kal-filters" id="kalFilters" role="group" aria-label="Filter status berkas">
+          <button type="button" data-f="all" aria-pressed="true">Semua</button>
+          <button type="button" data-f="proc" aria-pressed="false" style="--c:#ea7a1a"><span class="kal-dot"></span>Diproses</button>
+          <button type="button" data-f="done" aria-pressed="false" style="--c:#0f9d58"><span class="kal-dot"></span>Dicairkan</button>
+          <button type="button" data-f="kkp" aria-pressed="false" style="--c:#2563eb"><span class="kal-dot"></span>KKP</button>
+        </div>
+
+        <div class="kal-dow" aria-hidden="true"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
+        <div class="kal-grid" id="kalGrid"></div>
+      </section>
+
+      <div class="kal-side">
+      <section class="kal-list-wrap no-print">
+        <div class="kal-list-head"><h3 id="kalListTitle"></h3><span id="kalListCount"></span></div>
+        <div id="kalList"></div>
+      </section>
+    </div>

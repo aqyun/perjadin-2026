@@ -1,0 +1,62 @@
+/* Tahap 3: karakter visual. Hanya untuk layar (tidak ikut tercetak). */
+@media screen {
+  /* ---- Cuaca di sapaan ---- */
+  .kx-weather { display: flex; width: fit-content; max-width: 100%; align-self: flex-start; align-items: center; gap: 8px; margin: 2px 0 10px; padding: 4px 14px 4px 6px; border-radius: 99px;
+    background: rgba(11, 11, 11, .06); font-size: 12.5px; font-weight: 700; color: inherit; animation: kxIn .5s ease both; }
+  .kx-weather b { font-size: 15px; font-variant-numeric: tabular-nums; }
+  .kx-weather.is-night { background: rgba(15, 26, 51, .9); color: #fff; }
+  .kx-wx-icon { width: 34px; height: 34px; display: inline-block; flex: none; }
+  .kx-wx-icon svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  html[data-theme="dark"] .kx-weather { background: rgba(255, 255, 255, .1); }
+  @keyframes kxIn { from { opacity: 0; transform: translateY(6px); } }
+
+  .kx-rays { transform-origin: 42px 42px; animation: kxSpin 18s linear infinite; }
+  .kx-core { transform-origin: 42px 42px; animation: kxPulse 3s ease-in-out infinite; }
+  .kx-cloud { animation: kxDrift 7s ease-in-out infinite; }
+  .kx-drop { stroke: #38bdf8; stroke-width: 2.6; stroke-linecap: round; animation: kxFall .9s linear infinite; }
+  .kx-drop:nth-of-type(2) { animation-delay: -.3s; } .kx-drop:nth-of-type(3) { animation-delay: -.6s; } .kx-drop:nth-of-type(4) { animation-delay: -.15s; }
+  .kx-bolt { fill: #f5c542; stroke: #0b0b0b; stroke-width: 2; stroke-linejoin: round; animation: kxFlash 2.6s steps(1) infinite; }
+  @keyframes kxSpin { to { transform: rotate(360deg); } }
+  @keyframes kxPulse { 50% { transform: scale(1.07); } }
+  @keyframes kxDrift { 50% { transform: translateX(6px); } }
+  @keyframes kxFall { from { transform: translateY(-6px); opacity: 0; } 25% { opacity: 1; } to { transform: translateY(18px); opacity: 0; } }
+  @keyframes kxFlash { 0%, 55%, 62%, 100% { opacity: 0; } 56%, 60% { opacity: 1; } }
+
+  /* ---- Keadaan kosong ---- */
+  .history-empty-icon.kx-empty-art { width: 150px; height: 130px; background: none; border-radius: 0; margin: 0 auto 6px; }
+  .history-empty-icon.kx-empty-art svg { width: 150px; height: 130px; }
+  .kx-recent-empty { text-align: center; padding: 18px 16px 24px; color: var(--text-muted, #64748b); }
+  .kx-recent-empty p { margin: 0 0 14px; }
+  .kx-empty-art svg { width: 130px; height: 113px; }
+  .kx-bob { animation: kxBob 3.4s ease-in-out infinite; }
+  .kx-shadow { transform-origin: 75px 118px; animation: kxShadow 3.4s ease-in-out infinite; }
+  .kx-dust { opacity: 0; animation: kxUp 3s ease-in infinite; } .kx-dust:nth-of-type(3) { animation-delay: -1s; } .kx-dust:nth-of-type(4) { animation-delay: -2s; }
+  @keyframes kxBob { 50% { transform: translateY(-7px); } }
+  @keyframes kxShadow { 50% { transform: scaleX(.8); opacity: .5; } }
+  @keyframes kxUp { 0% { transform: translateY(8px); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateY(-16px); opacity: 0; } }
+
+  /* ---- Login: rute perjalanan ---- */
+  .kx-route { margin: 4px 0 14px; max-width: 420px; }
+  .kx-route svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .kx-path-bg { fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 2; stroke-dasharray: 3 7; stroke-linecap: round; }
+  .kx-path-fg { fill: none; stroke: #f5c542; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 420; stroke-dashoffset: 420; animation: kxDraw 3.4s ease-in-out infinite; }
+  .kx-pin { fill: #f5c542; }
+  .kx-ring { fill: none; stroke: #f5c542; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: kxRing 2s ease-out infinite; }
+  .kx-city { font-size: 11px; font-weight: 700; fill: rgba(255, 255, 255, .85); }
+  .kx-plane { offset-path: path("M30 110 C 90 10, 200 10, 270 70"); offset-rotate: auto; animation: kxFly 3.4s ease-in-out infinite; }
+  @keyframes kxDraw { 0% { stroke-dashoffset: 420; } 55%, 100% { stroke-dashoffset: 0; } }
+  @keyframes kxRing { from { transform: scale(.4); opacity: .9; } to { transform: scale(2.4); opacity: 0; } }
+  @keyframes kxFly { 0% { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; } 55%, 100% { offset-distance: 100%; } 92% { opacity: 1; } 100% { opacity: 0; } }
+  @media (max-height: 700px) { .kx-route { display: none; } }
+
+  /* ---- Konfeti ---- */
+  .kx-confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1000001; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kx-weather, .kx-rays, .kx-core, .kx-cloud, .kx-drop, .kx-bolt, .kx-bob, .kx-shadow, .kx-dust, .kx-ring { animation: none !important; }
+    .kx-bolt { opacity: 0; }
+    .kx-dust { opacity: .6; }
+    .kx-path-fg { animation: none; stroke-dashoffset: 0; }
+    .kx-plane { animation: none; offset-distance: 100%; }
+  }
+}

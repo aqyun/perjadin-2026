@@ -1,0 +1,202 @@
+/* Halaman Kalender dan kartu Aktivitas Terbaru. Hanya layar. */
+@media screen {
+  /* ---------- Kalender ---------- */
+  #tab-kalender .kal-card, #tab-kalender .kal-list-wrap { width: 100%; }
+  @media (min-width: 1080px) {
+    #tab-kalender.active { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+    #tab-kalender .kal-side { margin-top: 0; }
+    #tab-kalender .kal-n { font-size: 14px; width: 28px; height: 28px; }
+  }
+  .kal-card { padding: 16px; }
+  .kal-page-head { display: flex; align-items: center; gap: 16px; padding: 4px 2px 18px; grid-column: 1 / -1; }
+  .kal-page-head .card-heading { flex: 1; min-width: 0; }
+  .kal-page-head .card-ico { width: 48px; height: 48px; border-radius: 15px; background: #0A0A0B; color: #F4C842; border: 0; }
+  .kal-page-head .card-ico .ico { width: 20px; height: 20px; }
+  .kal-page-head .card-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #0A0A0B; margin: 0 0 3px; line-height: 1.3; }
+  .kal-page-head .card-sub { font-size: 12.5px; color: var(--muted, #64748b); margin: 0; line-height: 1.45; }
+  html[data-theme="dark"] .kal-page-head .card-ico { background: rgba(244, 200, 66, 0.14); }
+  html[data-theme="dark"] .kal-page-head .card-title { color: #F5F2EB; }
+  @media (max-width: 599px) { .kal-page-head { padding: 2px 0 14px; gap: 10px; } .kal-page-head .card-title { font-size: 18px; } }
+  .kal-top { display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; }
+  .kal-title { flex: 1; margin: 0; font-size: 18px; font-weight: 800; animation: kalPop .35s ease; }
+  .kal-nav { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line, #e5e7eb); background: var(--surface-1, #fff); color: inherit; font-size: 18px; line-height: 1; cursor: pointer; transition: background .2s, color .2s; }
+  .kal-nav:hover { background: #0b0b0b; color: #f5c542; }
+  .kal-today { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--line, #e5e7eb); background: var(--surface-1, #fff); color: inherit; border-radius: 99px; padding: 8px 12px; cursor: pointer; }
+  .kal-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+  .kal-filters button { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--line, #e5e7eb); background: var(--surface-1, #fff); color: inherit; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background .2s; }
+  .kal-filters button[aria-pressed="true"] { background: #0b0b0b; color: #f5c542; border-color: #0b0b0b; }
+  .kal-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+  .kal-dow, .kal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .kal-dow span { text-align: center; font-size: 11px; font-weight: 800; color: var(--text-muted, #6b7280); padding: 6px 0; }
+  .kal-dow span:first-child, .kal-day.sun .kal-n { color: #dc2626; }
+  .kal-grid { gap: 2px; animation: kalPop .35s ease; }
+  .kal-day { position: relative; height: 46px; border: 0; background: none; color: inherit; border-radius: 14px; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; padding: 6px 0 0; gap: 3px; transition: background .15s, transform .15s; }
+  .kal-day:hover:not(.out) { background: rgba(245, 197, 66, .22); transform: translateY(-1px); }
+  .kal-day:focus-visible, .kal-item:focus-visible, .act-item:focus-visible { outline: 2px solid #f5c542; outline-offset: 2px; }
+  .kal-day.out { opacity: .3; cursor: default; }
+  .kal-n { font-size: 12.5px; font-weight: 700; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; }
+  .kal-day.today .kal-n { background: #0b0b0b; color: #f5c542; }
+  .kal-day.sel { background: rgba(245, 197, 66, .3); outline: 2px solid #f5c542; }
+  .kal-dots { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; max-width: 80%; }
+  .kal-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+  .kal-more { font-size: 9px; font-weight: 800; color: var(--text-muted, #6b7280); }
+  .kal-bar { position: absolute; left: 0; right: 0; bottom: 3px; height: 4px; background: var(--c); opacity: .75; }
+  .kal-bar.s { left: 12%; border-radius: 4px 0 0 4px; } .kal-bar.e { right: 12%; border-radius: 0 4px 4px 0; } .kal-bar.s.e { border-radius: 4px; }
+  .kal-list-wrap { margin-top: 16px; }
+  .kal-list-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 2px 8px; }
+  .kal-list-head h3 { margin: 0; font-size: 14px; font-weight: 800; } .kal-list-head span { font-size: 12px; font-weight: 700; color: var(--text-muted, #6b7280); }
+  .kal-item { width: 100%; text-align: left; font: inherit; color: inherit; display: flex; gap: 12px; align-items: center; background: var(--surface-1, #fff); border: 1px solid var(--line, #e5e7eb); border-left: 5px solid var(--c); border-radius: 16px; padding: 12px; margin-bottom: 8px; cursor: pointer; animation: kalSlide .45s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i) * 60ms); transition: transform .15s, box-shadow .2s; }
+  .kal-item:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, .08); }
+  .kal-item-main { flex: 1; min-width: 0; } .kal-item b { font-size: 13.5px; }
+  .kal-item small { display: block; color: var(--text-muted, #6b7280); font-size: 12px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kal-tag { font-size: 11px; font-weight: 800; border-radius: 99px; padding: 4px 10px; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); white-space: nowrap; }
+  .kal-empty { text-align: center; color: var(--text-muted, #6b7280); font-size: 13px; padding: 22px 10px; border: 1.5px dashed var(--line-strong, #cbd5e1); border-radius: 16px; }
+  .history-card.kal-flash { animation: kalFlash 2.2s ease; }
+  @keyframes kalPop { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes kalSlide { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes kalFlash { 0%, 60% { box-shadow: 0 0 0 4px rgba(245, 197, 66, .85); } 100% { box-shadow: 0 0 0 0 rgba(245, 197, 66, 0); } }
+
+  /* ---------- Aktivitas terbaru ---------- */
+  #tab-dashboard .dash-activity-card { order: 99; margin-bottom: 0; }
+  .dash-activity-card { padding: 20px 22px 14px; }
+  .act-title { margin: 0; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 12px; }
+  .act-live { width: 8px; height: 8px; border-radius: 50%; background: #0f9d58; position: relative; }
+  .act-live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #0f9d58; animation: actPing 1.8s ease-out infinite; }
+  @keyframes actPing { to { transform: scale(3.2); opacity: 0; } }
+  .act-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+  .act-chips { display: flex; gap: 6px; margin: 0; overflow-x: auto; padding-bottom: 2px; }
+  @media (max-width: 599px) { .act-head { align-items: flex-start; } .act-chips { width: 100%; } }
+  .act-chips button { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--line, #e5e7eb); background: var(--surface-1, #fff); color: inherit; border-radius: 99px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+  .act-chips button[aria-pressed="true"] { background: #0b0b0b; color: #f5c542; border-color: #0b0b0b; }
+  .act-layout { display: flex; flex-direction: column; gap: 4px; }
+  .act-side { order: -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 14px; }
+  .act-stat { display: flex; align-items: baseline; gap: 12px; padding: 14px 18px; border-radius: 16px; background: color-mix(in srgb, var(--c) 9%, transparent); border: 1px solid color-mix(in srgb, var(--c) 22%, transparent); }
+  .act-stat b { font-size: 28px; font-weight: 800; line-height: 1; color: var(--c); font-variant-numeric: tabular-nums; }
+  .act-stat span { font-size: 12.5px; font-weight: 700; color: var(--text-muted, #6b7280); line-height: 1.3; }
+  @media (max-width: 599px) {
+    .act-stat { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; }
+    .act-stat b { font-size: 22px; } .act-stat span { font-size: 11px; }
+  }
+  @media (min-width: 1000px) {
+    .act-feed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; }
+    .act-feed::before { display: none; }
+  }
+  .act-feed { list-style: none; padding: 0; margin: 0; position: relative; }
+  .act-feed::before { content: ""; position: absolute; left: 17px; top: 14px; bottom: 14px; width: 2px; background: var(--line, #e5e7eb); }
+  .act-item { display: flex; gap: 12px; padding: 10px 0; position: relative; cursor: pointer; animation: kalSlide .5s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i) * 70ms); --c: #ea7a1a; }
+  .act-item[data-k="buat"] { --c: #2563eb; } .act-item[data-k="cair"] { --c: #0f9d58; }
+  .act-ico { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; line-height: 0; flex: none; background: var(--surface-1, #fff); border: 2px solid var(--c); color: var(--c); z-index: 1; font-size: 15px; transition: transform .2s; }
+  .act-item:hover .act-ico { transform: scale(1.12) rotate(-6deg); }
+  .act-body { flex: 1; min-width: 0; padding-top: 1px; }
+  .act-line { font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .act-st { font-weight: 800; background: rgba(245, 197, 66, .25); border-radius: 6px; padding: 1px 6px; font-size: 12px; white-space: nowrap; }
+  .act-time { font-size: 11.5px; color: var(--text-muted, #6b7280); margin-top: 2px; }
+  .act-new { font-style: normal; font-size: 10px; font-weight: 800; color: #0f9d58; background: rgba(15, 157, 88, .14); border-radius: 99px; padding: 1px 7px; margin-left: 4px; animation: actBlink 2s ease-in-out infinite; }
+  @keyframes actBlink { 50% { opacity: .45; } }
+  .act-empty { text-align: center; color: var(--text-muted, #6b7280); font-size: 13px; padding: 22px 10px; }
+
+  /* ---------- Dashboard: kartu fitur lebih ringkas ---------- */
+  @media (min-width: 600px) and (max-width: 960px) {
+    #tab-dashboard .dash-features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  }
+  @media (max-width: 599px) {
+    #tab-dashboard .dash-features-grid { gap: 10px; }
+    #tab-dashboard .dash-feat-card { display: grid !important; grid-template-columns: 46px minmax(0, 1fr) 24px; grid-template-areas: "icon body arrow"; align-items: center; gap: 12px; padding: 12px 14px !important; min-height: 0; }
+    #tab-dashboard .dash-feat-top { display: contents; }
+    #tab-dashboard .dash-feat-icon { grid-area: icon; width: 46px; height: 46px; }
+    #tab-dashboard .dash-feat-tag { display: none; }
+    #tab-dashboard .dash-feat-body { grid-area: body; min-width: 0; }
+    #tab-dashboard .dash-feat-body h4 { margin: 0; font-size: 14.5px; }
+    #tab-dashboard .dash-feat-body p { margin: 3px 0 0; font-size: 12px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    #tab-dashboard .dash-feat-bottom { grid-area: arrow; border: 0 !important; padding: 0 !important; margin: 0 !important; justify-content: flex-end; }
+    #tab-dashboard .dash-feat-bottom span { display: none; }
+  }
+  @media (max-width: 599px) {
+    /* Daftar Pengajuan Terkini: tabel jadi kartu bertumpuk (tanpa geser samping) */
+    .dashboard-recent-card .card-head { flex-wrap: wrap; gap: 10px 12px; }
+    .dashboard-recent-card .card-head .card-heading { flex: 1 1 0; min-width: 0; }
+    .dashboard-recent-card .card-head > .btn { flex: 1 1 100%; justify-content: center; }
+    #dashboardRecentList .dashboard-recent-table, #dashboardRecentList tbody { display: block; width: 100%; }
+    #dashboardRecentList thead, #dashboardRecentList colgroup { display: none; }
+    #dashboardRecentList tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "st status" "agenda agenda" "emp cost" "act act"; gap: 6px 10px; align-items: center; padding: 12px; margin-bottom: 10px; border: 1px solid var(--line, #e5e7eb); border-radius: 14px; background: var(--surface-1, #fff); }
+    #dashboardRecentList td { display: block; padding: 0 !important; border: 0 !important; width: auto !important; text-align: left !important; }
+    #dashboardRecentList td.col-st { grid-area: st; min-width: 0; }
+    #dashboardRecentList td.col-status { grid-area: status; }
+    #dashboardRecentList td.col-agenda { grid-area: agenda; }
+    #dashboardRecentList td.col-emp { grid-area: emp; }
+    #dashboardRecentList td.col-cost { grid-area: cost; text-align: right !important; }
+    #dashboardRecentList td.col-act { grid-area: act; text-align: right !important; }
+    #dashboardRecentList .recent-agenda-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  }
+  /* Kalender: lebih berisi */
+  .kal-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; margin-bottom: 4px; }
+  .kal-stat { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--c) 7%, transparent); border: 1px solid color-mix(in srgb, var(--c) 18%, transparent); }
+  .kal-stat b { font-size: 26px; font-weight: 800; line-height: 1; color: var(--c); font-variant-numeric: tabular-nums; }
+  .kal-stat span { font-size: 11.5px; font-weight: 700; color: var(--text-muted, #6b7280); }
+  .kal-grid { gap: 6px; margin-top: 4px; }
+  .kal-day { border: 1px solid var(--line, #e5e7eb); background: var(--surface-1, #fff); border-radius: 14px; height: 64px; padding: 6px 4px 0; justify-content: flex-start; }
+  .kal-day.out { background: transparent; border-color: transparent; }
+  .kal-day.today { border-color: #0b0b0b; }
+  .kal-day.sel { background: rgba(245, 197, 66, .28); border-color: #f5c542; }
+  .kal-chips { display: none; }
+  .kal-rest-top { display: none; }
+  .kal-bar { bottom: 5px; }
+  @media (min-width: 720px) {
+    .kal-day { height: 96px; align-items: stretch; padding: 8px 8px 6px; overflow: hidden; }
+    .kal-day .kal-n { align-self: flex-start; }
+    .kal-dots { display: none; }
+    .kal-chips { display: flex; flex-direction: column; gap: 3px; margin-top: 2px; }
+    .kal-chips em { font-style: normal; font-size: 10.5px; font-weight: 800; line-height: 1; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border-radius: 6px; padding: 3px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+    .kal-bar { display: none; }
+    .kal-rest-top { display: block; position: absolute; top: 9px; right: 7px; min-width: 20px; padding: 3px 6px; border-radius: 999px; text-align: center; font-size: 10.5px; font-weight: 800; line-height: 1; color: #7a5a00; background: rgba(245, 197, 66, .35); white-space: nowrap; }
+    .kal-more { position: absolute; top: 10px; right: 10px; }
+  }
+  /* Kalender: panel samping + agenda mendatang */
+  .kal-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; min-width: 0; }
+  .kal-upcoming-wrap { margin-top: 0; }
+  .kal-up { position: relative; width: 100%; text-align: left; font: inherit; color: inherit; display: block; background: var(--surface-1, #fff); border: 1px solid var(--line, #e5e7eb); border-left: 5px solid var(--c); border-radius: 16px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; animation: kalSlide .45s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i) * 60ms); transition: transform .15s, box-shadow .2s; }
+  .kal-up:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, .08); }
+  .kal-up:focus-visible { outline: 2px solid #f5c542; outline-offset: 2px; }
+  .kal-up b { display: block; font-size: 13.5px; margin-top: 4px; }
+  .kal-up small { display: block; color: var(--text-muted, #6b7280); font-size: 12px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kal-up-when { display: inline-block; font-size: 11px; font-weight: 800; color: var(--c); background: color-mix(in srgb, var(--c) 13%, transparent); border-radius: 99px; padding: 3px 10px; }
+  .kal-up-when.live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--c); margin-right: 6px; animation: actBlink 1.6s ease-in-out infinite; }
+  .kal-up-bar { display: block; height: 5px; border-radius: 5px; background: color-mix(in srgb, var(--c) 16%, transparent); margin-top: 10px; overflow: hidden; }
+  .kal-up-bar u { display: block; height: 100%; border-radius: 5px; background: var(--c); transition: width 1s cubic-bezier(.16, 1, .3, 1); }
+  .kal-grid.kal-from-r { animation: kalFromR .35s cubic-bezier(.16, 1, .3, 1); }
+  .kal-grid.kal-from-l { animation: kalFromL .35s cubic-bezier(.16, 1, .3, 1); }
+  @keyframes kalFromR { from { opacity: 0; transform: translateX(24px); } }
+  @keyframes kalFromL { from { opacity: 0; transform: translateX(-24px); } }
+  .kal-today { background: #0b0b0b; color: #f5c542; border-color: #0b0b0b; }
+
+  @media (prefers-reduced-motion: reduce) { .kal-up, .kal-grid.kal-from-r, .kal-grid.kal-from-l, .kal-up-when.live::before { animation: none !important; } }
+  html[data-theme="dark"] .kal-day.sel { background: rgba(245, 197, 66, .22); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kal-title, .kal-grid, .kal-item, .act-item, .act-live::after, .act-new, .history-card.kal-flash { animation: none !important; }
+    .kal-day, .kal-item, .act-ico { transition: none; }
+  }
+}
+
+/* Dashboard: hero kiri mengikuti tinggi kartu komposisi (setelah bagian duplikat dihapus) */
+#tab-dashboard .dash-bento-left { display: flex; flex-direction: column; }
+#tab-dashboard .dash-bento-left .dash-obsidian-card { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; }
+
+/* Mode gelap: pastikan semua teks kalender & aktivitas kontras (WCAG AA) */
+html[data-theme="dark"] .kal-stat[style*="#0b0b0b"] { --c: #f5f2eb !important; }
+html[data-theme="dark"] .kal-stat[style*="#0b0b0b"] b { color: #f5f2eb; }
+html[data-theme="dark"] .kal-stat span { color: #b8b3a8; }
+html[data-theme="dark"] .kal-dow span { color: #b8b3a8; }
+html[data-theme="dark"] .kal-dow span:first-child, html[data-theme="dark"] .kal-day.sun .kal-n { color: #f87171; }
+html[data-theme="dark"] .kal-day.out { opacity: .6; }
+html[data-theme="dark"] .kal-day.out .kal-n { color: #b8b3a8; }
+html[data-theme="dark"] .kal-rest-top { color: #f5c542; background: rgba(245, 197, 66, .18); }
+html[data-theme="dark"] .act-stat span { color: #b8b3a8; }
+html[data-theme="dark"] .kal-filters button { color: #e8e4da; }
+html[data-theme="dark"] .kal-filters button[aria-pressed="true"] { background: #f5c542; color: #0b0b0b; border-color: #f5c542; }
+html[data-theme="dark"] .kal-today { background: #f5c542; color: #0b0b0b; }
+html[data-theme="dark"] .kal-day .kal-n { color: #f5f2eb; }
+html[data-theme="dark"] .kal-day.sun .kal-n { color: #f87171; }
+html[data-theme="dark"] .kal-day.today .kal-n { color: #f5c542; background: #0b0b0b; }
+html[data-theme="dark"] .kal-day.out .kal-n { color: #b8b3a8; }
+html[data-theme="dark"] .kal-chips em, html[data-theme="dark"] .kal-tag { color: color-mix(in srgb, var(--c) 45%, #ffffff); background: color-mix(in srgb, var(--c) 24%, transparent); }

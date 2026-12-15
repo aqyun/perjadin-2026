@@ -2,6 +2,12 @@
 // PROSES AUTHENTICATION (LOGIN, SIGNUP, LOGOUT)
 // =====================================================================
 
+const EMAIL_FORMAT_MSG = 'Format email tidak valid. Gunakan alamat lengkap, contoh: nama@gmail.com atau nama@instansi.go.id.';
+// Wajib: nama@domain.tld (mis. .com, .co.id, .go.id); "nama@gmail" tanpa akhiran ditolak.
+function isValidEmailFormat(email) {
+  return /^[^\s@]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(String(email || '').trim());
+}
+
 async function handleAuthLogin(e) {
   if (e) e.preventDefault();
   const email = (document.getElementById('authLoginEmail')?.value || '').trim();
@@ -17,6 +23,10 @@ async function handleAuthLogin(e) {
     showAuthAlert(alertEl, 'error', 'Alamat Email wajib diisi.');
     return;
   }
+  if (!isValidEmailFormat(email)) {
+    showAuthAlert(alertEl, 'error', EMAIL_FORMAT_MSG);
+    return;
+  }
   if (!password) {
     showAuthAlert(alertEl, 'error', 'Kata Sandi wajib diisi.');
     return;
@@ -30,7 +40,7 @@ async function handleAuthLogin(e) {
 
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = 'Memproses masuk...';
+    btn.innerHTML = '<span class="btn-spin" aria-hidden="true"></span>Memproses masuk...';
   }
 
   try {
@@ -155,6 +165,10 @@ async function handleAuthSignUp(e) {
     showAuthAlert(alertEl, 'error', 'Alamat Email wajib diisi.');
     return;
   }
+  if (!isValidEmailFormat(email)) {
+    showAuthAlert(alertEl, 'error', EMAIL_FORMAT_MSG);
+    return;
+  }
   if (!password) {
     showAuthAlert(alertEl, 'error', 'Kata Sandi Baru wajib diisi.');
     return;
@@ -188,7 +202,7 @@ async function handleAuthSignUp(e) {
 
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = 'Mendaftarkan akun...';
+    btn.innerHTML = '<span class="btn-spin" aria-hidden="true"></span>Mendaftarkan akun...';
   }
 
   try {
@@ -307,6 +321,10 @@ async function handleGateLogin(e) {
     showAuthAlert(alertEl, 'error', 'Alamat Email wajib diisi.');
     return;
   }
+  if (!isValidEmailFormat(email)) {
+    showAuthAlert(alertEl, 'error', EMAIL_FORMAT_MSG);
+    return;
+  }
   if (!password) {
     showAuthAlert(alertEl, 'error', 'Kata Sandi wajib diisi.');
     return;
@@ -320,7 +338,7 @@ async function handleGateLogin(e) {
 
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = 'Memverifikasi akun...';
+    btn.innerHTML = '<span class="btn-spin" aria-hidden="true"></span>Memverifikasi akun...';
   }
 
   try {
@@ -389,6 +407,10 @@ async function handleGateSignUp(e) {
     showAuthAlert(alertEl, 'error', 'Alamat Email wajib diisi.');
     return;
   }
+  if (!isValidEmailFormat(email)) {
+    showAuthAlert(alertEl, 'error', EMAIL_FORMAT_MSG);
+    return;
+  }
   if (!password) {
     showAuthAlert(alertEl, 'error', 'Kata Sandi Baru wajib diisi.');
     return;
@@ -423,7 +445,7 @@ async function handleGateSignUp(e) {
 
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = 'Mendaftarkan akun...';
+    btn.innerHTML = '<span class="btn-spin" aria-hidden="true"></span>Mendaftarkan akun...';
   }
 
   try {
@@ -484,6 +506,10 @@ async function handleGateForgotPassword(e) {
     showAuthAlert(alertEl, 'error', 'Alamat Email Terdaftar wajib diisi.');
     return;
   }
+  if (!isValidEmailFormat(email)) {
+    showAuthAlert(alertEl, 'error', EMAIL_FORMAT_MSG);
+    return;
+  }
 
   const client = getSupabaseClient();
   if (!client) {
@@ -493,7 +519,7 @@ async function handleGateForgotPassword(e) {
 
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = 'Mengirim tautan...';
+    btn.innerHTML = '<span class="btn-spin" aria-hidden="true"></span>Mengirim tautan...';
   }
 
   try {
@@ -516,3 +542,64 @@ async function handleGateForgotPassword(e) {
   }
 }
 
+
+// ---------------------------------------------------------------------
+// Peringatan langsung di bawah kolom email saat format belum lengkap
+// (mis. "nama@gmail" tanpa .com / .co.id). Muncul saat keluar dari kolom,
+// lalu ikut berubah saat mengetik.
+// ---------------------------------------------------------------------
+(function () {
+  const EMAIL_FIELD = /^(gate|auth)(Login|Signup|Reset)Email$/;
+
+  if (!document.getElementById('emailHintStyle')) {
+    const st = document.createElement('style');
+    st.id = 'emailHintStyle';
+    st.textContent =
+      '.email-hint{display:flex;align-items:flex-start;gap:6px;margin:6px 2px 0;font-size:12px;font-weight:600;line-height:1.4;color:#dc2626;animation:emailHintIn .2s ease}' +
+      '.email-hint::before{content:"!";flex:none;width:15px;height:15px;margin-top:1px;border-radius:50%;background:#dc2626;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center}' +
+      'input.is-invalid-email{border-color:#dc2626 !important;box-shadow:0 0 0 3px rgba(220,38,38,.14) !important}' +
+      'html[data-theme="dark"] .email-hint{color:#f87171}html[data-theme="dark"] .email-hint::before{background:#f87171;color:#0b0b0b}' +
+      '@keyframes emailHintIn{from{opacity:0;transform:translateY(-3px)}}';
+    document.head.appendChild(st);
+  }
+
+  function messageFor(v) {
+    if (!v) return '';
+    if (!v.includes('@')) return 'Email harus memuat tanda @, contoh: nama@gmail.com';
+    const dom = v.split('@')[1] || '';
+    if (!dom) return 'Tambahkan nama domain setelah @, contoh: @gmail.com atau @instansi.go.id';
+    if (!/\.[A-Za-z]{2,}$/.test(dom)) return 'Domain belum lengkap. Tambahkan akhiran seperti .com, .co.id, atau .go.id setelah @' + dom;
+    return isValidEmailFormat(v) ? '' : EMAIL_FORMAT_MSG;
+  }
+
+  function show(input) {
+    const msg = messageFor(input.value.trim());
+    const holder = input.closest('.gate-input-wrap, .form-group, .gate-field-wrap') || input.parentElement;
+    let hint = holder.parentElement.querySelector('.email-hint[data-for="' + input.id + '"]');
+    if (!msg) {
+      if (hint) hint.remove();
+      input.classList.remove('is-invalid-email');
+      input.removeAttribute('aria-invalid');
+      return;
+    }
+    if (!hint) {
+      hint = document.createElement('div');
+      hint.className = 'email-hint';
+      hint.setAttribute('role', 'alert');
+      hint.dataset.for = input.id;
+      holder.insertAdjacentElement('afterend', hint);
+    }
+    hint.textContent = msg;
+    input.classList.add('is-invalid-email');
+    input.setAttribute('aria-invalid', 'true');
+  }
+
+  document.addEventListener('focusout', function (e) {
+    const t = e.target;
+    if (t && t.id && EMAIL_FIELD.test(t.id)) { t.dataset.touched = '1'; show(t); }
+  });
+  document.addEventListener('input', function (e) {
+    const t = e.target;
+    if (t && t.id && EMAIL_FIELD.test(t.id) && t.dataset.touched === '1') show(t);
+  });
+})();

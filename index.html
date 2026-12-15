@@ -53,8 +53,38 @@
   <link rel="stylesheet" href="css/33-kalkulator-simulasi.css?v=20261126_21">
   <link rel="stylesheet" href="css/34-reimburse-bbm.css?v=20261207_01">
   <link rel="stylesheet" href="css/35-tema-fintech.css?v=20261215_01">
+  <link rel="stylesheet" href="css/36-umpan-balik.css?v=20261215_02">
+  <link rel="stylesheet" href="css/37-gerak-dinamis.css?v=20261215_12">
+  <link rel="stylesheet" href="css/38-karakter.css?v=20261215_08">
+  <link rel="stylesheet" href="css/39-kalender-aktivitas.css?v=20261215_35">
 </head>
 <body class="auth-locked">
+<script>
+  // Sesi masih aktif? Langsung buka aplikasi di balik splash, jangan tampilkan halaman login sama sekali.
+  // Jika token ternyata tidak valid, gerbang login tetap muncul lewat lockAuthGate().
+  (function () {
+    try {
+      // Browser ditutup = logout otomatis. Penanda "browser masih hidup" adalah cookie sesi:
+      // hilang saat browser ditutup, tetap ada saat refresh, idle, atau buka tab baru.
+      var alive = /(?:^|;\s*)pd_alive=1/.test(document.cookie);
+      var viaCookie = (location.protocol !== 'file:');
+      if (!viaCookie) { alive = sessionStorage.getItem('pd_alive') === '1'; sessionStorage.setItem('pd_alive', '1'); }
+      else document.cookie = 'pd_alive=1; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+      if (!alive) localStorage.removeItem('pocketbase_auth');
+      var raw = localStorage.getItem('pocketbase_auth');
+      if (!raw) return;
+      var tok = (JSON.parse(raw) || {}).token;
+      if (!tok) return;
+      var p = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      if (p.exp && p.exp * 1000 < Date.now()) return;
+      document.body.classList.remove('auth-locked');
+      var st = document.createElement('style');
+      st.textContent = '#authGateScreen{display:none}';
+      st.id = 'sessionPrecheckStyle';
+      document.head.appendChild(st);
+    } catch (e) { /* biarkan gerbang login tampil */ }
+  })();
+</script>
 
 <svg class="svg-sprite" aria-hidden="true" focusable="false">
   <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d="M15 10h2a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 3 0V9l-3-3"/><path d="M3 22h12"/><path d="M7 9h4"/></symbol>
@@ -179,6 +209,18 @@
           Platform digital Biro Komunikasi Publik untuk otomasi perhitungan biaya perjalanan dinas sesuai Standar Biaya Masukan (SBM) PMK Kemenkeu RI dan penerbitan berkas pertanggungjawaban lengkap.
         </p>
 
+        <!-- Ilustrasi rute perjalanan (dekoratif) -->
+        <div class="kx-route" aria-hidden="true">
+          <svg viewBox="0 0 300 140" focusable="false">
+            <path class="kx-path-bg" d="M30 110 C 90 10, 200 10, 270 70"/>
+            <path class="kx-path-fg" d="M30 110 C 90 10, 200 10, 270 70"/>
+            <circle class="kx-ring" cx="30" cy="110" r="7"/><circle class="kx-pin" cx="30" cy="110" r="6"/>
+            <circle class="kx-ring" cx="270" cy="70" r="7" style="animation-delay:1.2s"/><circle class="kx-pin" cx="270" cy="70" r="6"/>
+            <text class="kx-city" x="14" y="130">Jakarta</text><text class="kx-city" x="238" y="92">Tujuan</text>
+            <g class="kx-plane"><path d="M-9 0 L9 0 M0 -9 L9 0 L0 9 M-9 -5 L-4 0 L-9 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+          </svg>
+        </div>
+
         <!-- 3 Feature Highlights Cards -->
         <div class="gate-features-list">
           <div class="gate-feature-item">
@@ -198,7 +240,7 @@
           <div class="gate-feature-item">
             <div class="feat-icon-box"><svg class="ico"><use href="#i-file-lines"></use></svg></div>
             <div class="feat-text-box">
-              <strong>Paket Berkas Siap Cetak &amp; TTE</strong>
+              <strong>Paket Berkas Siap Cetak</strong>
               <span>Menerbitkan SPT, SPD, Kuitansi, Rincian Riil, dan Daftar Nominatif (DNP) standar audit.</span>
             </div>
           </div>
@@ -239,7 +281,7 @@
               <label for="gateLoginEmail">Alamat Email <span class="label-req" style="color:#ef4444; font-weight:700;">*</span></label>
               <div class="input-with-icon">
                 <svg class="input-icon"><use href="#i-mail"></use></svg>
-                <input type="email" id="gateLoginEmail" placeholder="contoh: nama@gmail.com" required autocomplete="email">
+                <input type="email" id="gateLoginEmail" placeholder="Masukkan email anda" required autocomplete="email">
               </div>
             </div>
 
@@ -276,7 +318,7 @@
               <label for="gateSignupName">Nama Lengkap <span class="label-req" style="color:#ef4444; font-weight:700;">*</span></label>
               <div class="input-with-icon">
                 <svg class="input-icon"><use href="#i-user"></use></svg>
-                <input type="text" id="gateSignupName" placeholder="Contoh: Aqyun Rista Maulidin" required autocomplete="name">
+                <input type="text" id="gateSignupName" placeholder="Masukkan nama lengkap anda" required autocomplete="name">
               </div>
             </div>
 
@@ -284,7 +326,7 @@
               <label for="gateSignupEmail">Alamat Email<span class="label-req" style="color:#ef4444; font-weight:700;">*</span></label>
               <div class="input-with-icon">
                 <svg class="input-icon"><use href="#i-mail"></use></svg>
-                <input type="email" id="gateSignupEmail" placeholder="contoh: nama@gmail.com" required autocomplete="email">
+                <input type="email" id="gateSignupEmail" placeholder="Masukkan email anda" required autocomplete="email">
               </div>
             </div>
 
@@ -324,7 +366,7 @@
               <label for="gateResetEmail">Alamat Email Terdaftar <span class="label-req" style="color:#ef4444; font-weight:700;">*</span> <span style="font-size:11px; color:#ef4444; font-weight:600; margin-left:3px;">(Wajib diisi)</span></label>
               <div class="input-with-icon">
                 <svg class="input-icon"><use href="#i-mail"></use></svg>
-                <input type="email" id="gateResetEmail" placeholder="contoh: nama@gmail.com" required autocomplete="email">
+                <input type="email" id="gateResetEmail" placeholder="Masukkan email anda" required autocomplete="email">
               </div>
             </div>
 
@@ -383,6 +425,10 @@
     <button type="button" class="tab-btn" data-tab="riwayat" onclick="showTab('riwayat')">
       <span class="nav-ico"><svg class="ico"><use href="#i-clipboard"></use></svg></span>
       <span class="nav-text">Riwayat Perjalanan</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="kalender" onclick="showTab('kalender')">
+      <span class="nav-ico"><svg class="ico"><use href="#i-calendar"></use></svg></span>
+      <span class="nav-text">Kalender Berkas</span>
     </button>
     <button type="button" class="tab-btn" data-tab="sbm" onclick="showTab('sbm')">
       <span class="nav-ico"><svg class="ico"><use href="#i-wallet"></use></svg></span>
@@ -554,6 +600,9 @@
     <!-- ============================================================ TAB DPR PERORANGAN -->
     <div id="tab-dpr" class="tab-content" data-partial="partials/pages/dpr.html"></div>
 
+    <!-- ============================================================ TAB KALENDER -->
+    <div id="tab-kalender" class="tab-content" data-partial="partials/pages/kalender.html"></div>
+
     <!-- ============================================================ TAB PENGATURAN -->
     <div id="tab-pengaturan" class="tab-content" data-partial="partials/pages/pengaturan.html"></div>
 
@@ -644,6 +693,6 @@
     return false;
   }
 </script>
-<script src="js/00-load-pages.js?v=20261215_01"></script>
+<script src="js/00-load-pages.js?v=20261215_35"></script>
 </body>
 </html>
