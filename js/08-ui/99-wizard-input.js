@@ -6,6 +6,7 @@
   const KEY = 'perdinku_wizard_off';
   let step = 1;
   let navEl = null;
+  let botEl = null;
 
   const root = () => document.getElementById('tab-input');
   const cards = () => [...(root()?.querySelectorAll('section.card') || [])].slice(0, 3);
@@ -61,6 +62,11 @@
     navEl.querySelector('.wiz-fill').style.width = on ? ((step - 1) / 2 * 100) + '%' : '100%';
     navEl.querySelector('.wiz-back').style.visibility = on && step > 1 ? 'visible' : 'hidden';
     navEl.querySelector('.wiz-next').textContent = step === 1 ? 'Lanjut: pilih pegawai →' : step === 2 ? 'Lanjut: dokumen per pegawai →' : 'Lanjut: berkas rekap →';
+    if (botEl) {
+      const nx = navEl.querySelector('.wiz-next'), bk = navEl.querySelector('.wiz-back');
+      botEl.querySelector('.wiz-next').textContent = nx.textContent;
+      botEl.querySelector('.wiz-back').style.visibility = bk.style.visibility;
+    }
   }
 
   function go(n) {
@@ -83,6 +89,12 @@
       '<button type="button" class="wiz-back">← Kembali</button><span class="wiz-sp"></span><button type="button" class="wiz-next"></button></div>';
     navEl.querySelectorAll('.wiz-step').forEach(b => b.onclick = () => { if (enabled()) go(+b.dataset.i); });
     cards()[0].before(navEl);
+    botEl = document.createElement('div');
+    botEl.className = 'wiz-actions-bot no-print';
+    botEl.innerHTML = '<button type="button" class="wiz-back">← Kembali</button><button type="button" class="wiz-next"></button>';
+    cards()[2].after(botEl);
+    botEl.querySelector('.wiz-back').onclick = () => go(step - 1);
+    botEl.querySelector('.wiz-next').onclick = () => { if (step === 3) showTab('rekap'); else go(step + 1); };
     navEl.querySelector('.wiz-back').onclick = () => go(step - 1);
     navEl.querySelector('.wiz-next').onclick = () => { if (step === 3) showTab('rekap'); else go(step + 1); };
     r.querySelectorAll('.flow-steps li').forEach((li, i) => {
