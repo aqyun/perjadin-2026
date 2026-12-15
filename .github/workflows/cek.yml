@@ -1,0 +1,37 @@
+# Pengecekan otomatis: memberi centang hijau di commit bila berkas aplikasi utuh.
+name: Cek berkas
+
+on:
+  push:
+    branches: ["main", "server-kantor"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Semua berkas yang dipanggil index.html harus ada
+        shell: bash
+        run: |
+          gagal=0
+          while IFS= read -r ref; do
+            f="${ref%%\?*}"
+            if [ ! -f "$f" ]; then echo "HILANG: $f"; gagal=1; fi
+          done < <(grep -oE '(src|href)="(css|js)/[^"]+"' index.html | sed -E 's/^(src|href)="//; s/"$//')
+          [ "$gagal" -eq 0 ] && echo "Semua berkas CSS/JS ada."
+          exit $gagal
+
+      - name: Sintaks JavaScript
+        shell: bash
+        run: |
+          gagal=0
+          while IFS= read -r f; do
+            if ! node --check "$f" 2> /tmp/err.txt; then echo "SINTAKS ERROR: $f"; cat /tmp/err.txt; gagal=1; fi
+          done < <(find js -name '*.js' | sort)
+          exit $gagal
