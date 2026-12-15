@@ -16,6 +16,7 @@ const tabMeta = {
   'lembar-kendali': ['Lembar Kendali', 'Rekapitulasi'],
   'rekap-rincian': ['Rekap Rincian', 'Rekapitulasi'],
   'rekap-spt': ['Rekap Surat Tugas', 'Rekapitulasi'],
+  rekap: ['Berkas Rekap', 'Rekapitulasi'],
   rincian: ['Rincian per Orang', 'Dokumen'],
   dpr: ['DPR Perorangan', 'Dokumen'],
   pengaturan: ['Pengaturan', 'Sistem']
@@ -55,7 +56,7 @@ function showTab(name) {
   if (currentActive && currentActive.id === 'tab-' + name) {
     return;
   }
-  if (!['input', 'pengaturan', 'dashboard', 'riwayat', 'kalender', 'sbm', 'simulasi', 'bbm'].includes(name)) {
+  if (!['input', 'pengaturan', 'dashboard', 'riwayat', 'kalender', 'sbm', 'simulasi', 'bbm', 'rekap'].includes(name)) {
     const val = validateTripForm();
     if (!val.valid) {
       showValidationToast(val.missing, val.dateMismatch ? 'Tanggal kembali tidak boleh sebelum tanggal berangkat!' : null);

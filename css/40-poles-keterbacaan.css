@@ -1,0 +1,94 @@
+/* =====================================================================
+   POLES KETERBACAAN & KEMUDAHAN SENTUH
+   1) Teks kecil (9,5-11px) dinaikkan ke 12px agar terbaca.
+   2) Target sentuh di HP minimal 40px.
+   3) Cincin fokus keyboard yang jelas di semua tombol dan tautan.
+   Hanya mengubah ukuran dan fokus; tidak menyentuh logika maupun warna.
+   ===================================================================== */
+
+/* 1. Ukuran teks minimum untuk label, lencana, dan keterangan */
+html body .emp-detail,
+html body .meta-label,
+html body .form-label,
+html body .history-metode-pill,
+html body .history-mak-pill,
+html body .history-local-pill,
+html body .history-status-badge,
+html body .rev-badge-count,
+html body .rev-role-tag,
+html body .bbm-kpi-label,
+html body .bbm-kpi-sub,
+html body .bbm-pejabat-card-role,
+html body .bbm-pejabat-card-nip,
+html body .bbm-hero-tag,
+html body .bbm-spt-status-pill,
+html body .bbm-auto-panel-sub,
+html body .bbm-total-info-label,
+html body .flow-kicker,
+html body .selected-label,
+html body .delta-pos,
+html body .delta-neutral,
+html body .delta-warn,
+html body .obsidian-currency-pill,
+html body .obsidian-delta-pill,
+html body .obsidian-spark-tag,
+html body .dash-hero-badge,
+html body .holding-meta small,
+html body .card-badge,
+html body .badge {
+  font-size: 12px !important;
+  line-height: 1.4;
+}
+
+/* 2. Target sentuh nyaman di layar kecil */
+@media (max-width: 720px) {
+  html body .btn-recent-pdf,
+  html body .holdings-see-all,
+  html body .alat-angkut-pill,
+  html body #tab-bbm .btn-xs,
+  html body #tab-kalender .kal-filters button,
+  html body #tab-kalender #kalToday,
+  html body #tab-kalender .kal-nav button,
+  html body #tab-riwayat .history-link,
+  html body #tab-riwayat a {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  html body .alat-angkut-pill { height: auto; }
+}
+
+/* 3. Fokus keyboard terlihat jelas */
+html body button:focus-visible,
+html body a:focus-visible,
+html body summary:focus-visible,
+html body [role="button"]:focus-visible,
+html body input:focus-visible,
+html body select:focus-visible,
+html body textarea:focus-visible {
+  outline: 2px solid #F4C842;
+  outline-offset: 2px;
+}
+html[data-theme="dark"] body button:focus-visible,
+html[data-theme="dark"] body a:focus-visible,
+html[data-theme="dark"] body summary:focus-visible,
+html[data-theme="dark"] body [role="button"]:focus-visible {
+  outline-color: #F4C842;
+}
+
+/* Tema lama memakai "#tab-… .kelas { font-size: 11px !important }".
+   Selektor ber-ID di bawah ini sengaja dipakai agar angka 12px menang. */
+html body :is(#tab-dashboard, #tab-input, #tab-riwayat, #tab-bbm, #tab-kalender, #tab-sbm, #tab-simulasi, #tab-pengaturan)
+  :is(.emp-detail, .meta-label, .form-label, .history-metode-pill, .history-mak-pill, .history-local-pill,
+      .history-status-badge, .rev-badge-count, .rev-role-tag, .bbm-kpi-label, .bbm-kpi-sub,
+      .bbm-pejabat-card-role, .bbm-pejabat-card-nip, .bbm-hero-tag, .bbm-spt-status-pill,
+      .bbm-auto-panel-sub, .bbm-total-info-label, .flow-kicker, .selected-label, .delta-pos,
+      .delta-neutral, .delta-warn, .obsidian-currency-pill, .obsidian-delta-pill, .obsidian-spark-tag,
+      .dash-hero-badge, .card-badge, .badge) {
+  font-size: 12px !important;
+}
+
+/* Menu samping urut alur kerja (Siapkan > Buat > Cetak > Rekap).
+   Label "2 · Buat" ikut disembunyikan untuk akun viewer karena isinya disembunyikan. */
+body.role-viewer .nav-label-buat { display: none !important; }

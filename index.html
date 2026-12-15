@@ -57,6 +57,9 @@
   <link rel="stylesheet" href="css/37-gerak-dinamis.css?v=20261215_12">
   <link rel="stylesheet" href="css/38-karakter.css?v=20261215_08">
   <link rel="stylesheet" href="css/39-kalender-aktivitas.css?v=20261215_36">
+  <link rel="stylesheet" href="css/40-poles-keterbacaan.css?v=20261215_46">
+  <link rel="stylesheet" href="css/41-dokumen-per-pegawai.css?v=20261215_54">
+  <link rel="stylesheet" href="css/42-wizard-input.css?v=20261215_48">
 </head>
 <body class="auth-locked">
 <script>
@@ -409,18 +412,10 @@
   </div>
 
   <nav class="sidebar-nav">
-    <p class="nav-label nav-label-utama">Utama</p>
-    <button type="button" class="tab-btn active" data-tab="dashboard" onclick="showTab('dashboard')">
+    <p class="nav-label nav-label-utama">Harian</p>
+    <button type="button" class="tab-btn" data-tab="dashboard" onclick="showTab('dashboard')">
       <span class="nav-ico"><svg class="ico"><use href="#i-chart"></use></svg></span>
       <span class="nav-text">Dashboard</span>
-    </button>
-    <button type="button" class="tab-btn" data-tab="input" onclick="showTab('input')">
-      <span class="nav-ico"><svg class="ico"><use href="#i-edit"></use></svg></span>
-      <span class="nav-text">Input Perjalanan</span>
-    </button>
-    <button type="button" class="tab-btn nav-btn-bbm" data-tab="bbm" onclick="showTab('bbm')">
-      <span class="nav-ico"><svg class="ico"><use href="#i-fuel"></use></svg></span>
-      <span class="nav-text">Reimburse BBM</span>
     </button>
     <button type="button" class="tab-btn" data-tab="riwayat" onclick="showTab('riwayat')">
       <span class="nav-ico"><svg class="ico"><use href="#i-clipboard"></use></svg></span>
@@ -430,16 +425,32 @@
       <span class="nav-ico"><svg class="ico"><use href="#i-calendar"></use></svg></span>
       <span class="nav-text">Kalender Berkas</span>
     </button>
+
+    <p class="nav-label nav-label-siapkan">1 · Siapkan</p>
     <button type="button" class="tab-btn" data-tab="sbm" onclick="showTab('sbm')">
       <span class="nav-ico"><svg class="ico"><use href="#i-wallet"></use></svg></span>
       <span class="nav-text">Kamus Tarif SBM</span>
     </button>
-    <button type="button" class="tab-btn" data-tab="simulasi" onclick="showTab('simulasi')" style="display:none;">
+    <button type="button" class="tab-btn style="display:none;"" data-tab="simulasi" onclick="showTab('simulasi')">
       <span class="nav-ico"><svg class="ico"><use href="#i-sliders"></use></svg></span>
       <span class="nav-text">Simulasi Biaya</span>
     </button>
 
-    <p class="nav-label nav-label-dokumen">Dokumen</p>
+    <p class="nav-label nav-label-buat">2 · Buat</p>
+    <button type="button" class="tab-btn" data-tab="input" onclick="showTab('input')">
+      <span class="nav-ico"><svg class="ico"><use href="#i-edit"></use></svg></span>
+      <span class="nav-text">Input Perjalanan</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="bbm" onclick="showTab('bbm')">
+      <span class="nav-ico"><svg class="ico"><use href="#i-fuel"></use></svg></span>
+      <span class="nav-text">Reimburse BBM</span>
+    </button>
+
+    <p class="nav-label nav-label-dokumen">Dokumen per pegawai</p>
+    <button type="button" class="tab-btn" data-tab="sppd-perorangan" onclick="showTab('sppd-perorangan')">
+      <span class="nav-ico"><svg class="ico"><use href="#i-file"></use></svg></span>
+      <span class="nav-text">SPPD Perorangan</span>
+    </button>
     <button type="button" class="tab-btn" data-tab="kuitansi-perorangan" onclick="showTab('kuitansi-perorangan')">
       <span class="nav-ico"><svg class="ico"><use href="#i-user"></use></svg></span>
       <span class="nav-text">Kuitansi Perorangan</span>
@@ -452,31 +463,11 @@
       <span class="nav-ico"><svg class="ico"><use href="#i-wallet"></use></svg></span>
       <span class="nav-text">DPR Perorangan</span>
     </button>
-    <button type="button" class="tab-btn" data-tab="sppd-perorangan" onclick="showTab('sppd-perorangan')">
-      <span class="nav-ico"><svg class="ico"><use href="#i-file"></use></svg></span>
-      <span class="nav-text">SPPD Perorangan</span>
-    </button>
 
-    <p class="nav-label nav-label-rekap">Rekapitulasi</p>
-    <button type="button" class="tab-btn" data-tab="lembar-kendali" onclick="showTab('lembar-kendali')">
-      <span class="nav-ico"><svg class="ico"><use href="#i-clipboard"></use></svg></span>
-      <span class="nav-text">Lembar Kendali</span>
-    </button>
-    <button type="button" class="tab-btn" data-tab="rekap-kuitansi" onclick="showTab('rekap-kuitansi')">
-      <span class="nav-ico"><svg class="ico"><use href="#i-receipt"></use></svg></span>
-      <span class="nav-text">Rekap Kuitansi</span>
-    </button>
-    <button type="button" class="tab-btn" data-tab="nominatif" onclick="showTab('nominatif')">
-      <span class="nav-ico"><svg class="ico"><use href="#i-file-lines"></use></svg></span>
-      <span class="nav-text">Daftar Nominatif</span>
-    </button>
-    <button type="button" class="tab-btn" data-tab="rekap-rincian" onclick="showTab('rekap-rincian')">
-      <span class="nav-ico"><svg class="ico"><use href="#i-chart"></use></svg></span>
-      <span class="nav-text">Rekap Rincian</span>
-    </button>
-    <button type="button" class="tab-btn" data-tab="rekap-spt" onclick="showTab('rekap-spt')">
+    <p class="nav-label nav-label-laporan">3 · Rekap</p>
+    <button type="button" class="tab-btn" data-tab="rekap" onclick="showTab('rekap')">
       <span class="nav-ico"><svg class="ico"><use href="#i-files"></use></svg></span>
-      <span class="nav-text">Rekap Surat Tugas</span>
+      <span class="nav-text">Berkas Rekap</span>
     </button>
 
     <p class="nav-label nav-label-sistem">Sistem</p>
@@ -593,6 +584,7 @@
 
     <!-- ============================================================ TAB REKAP SPT -->
     <div id="tab-rekap-spt" class="tab-content" data-partial="partials/pages/rekap-spt.html"></div>
+    <div id="tab-rekap" class="tab-content"></div>
 
     <!-- ============================================================ TAB RINCIAN -->
     <div id="tab-rincian" class="tab-content" data-partial="partials/pages/rincian.html"></div> <!-- closes #tab-rincian -->
@@ -693,6 +685,9 @@
     return false;
   }
 </script>
-<script src="js/00-load-pages.js?v=20261215_36"></script>
+<script src="js/00-load-pages.js?v=20261215_56"></script>
+<script src="js/08-ui/98-rekap-hub.js?v=20261215_56"></script>
+<script src="js/08-ui/99-dokumen-per-pegawai.js?v=20261215_55"></script>
+<script src="js/08-ui/99-wizard-input.js?v=20261215_57"></script>
 </body>
 </html>
