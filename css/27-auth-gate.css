@@ -5,7 +5,6 @@ body.auth-locked #sidebar,
 body.auth-locked .app-main,
 body.auth-locked .bottom-nav-mobile,
 body.auth-locked .app-footer,
-body.auth-locked #appLoader,
 body.auth-locked #welcomeOverlay {
   display: none !important;
 }
