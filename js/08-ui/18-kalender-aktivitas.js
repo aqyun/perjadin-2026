@@ -142,6 +142,19 @@
     renderKal();
   };
 
+  // Jaga-jaga: render kalender setiap kali tab-nya menjadi aktif, apa pun jalur pembukanya.
+  function watchKalenderTab() {
+    const pane = document.getElementById('tab-kalender');
+    if (!pane || pane._kalWatch) return;
+    pane._kalWatch = true;
+    const check = function () { if (pane.classList.contains('active') && !document.querySelector('#kalGrid .kal-day')) window.initKalenderModule(); };
+    new MutationObserver(check).observe(pane, { attributes: true, attributeFilter: ['class'] });
+    check();
+  }
+  document.addEventListener('DOMContentLoaded', watchKalenderTab);
+  document.addEventListener('perdinku:modules-ready', watchKalenderTab);
+  if (document.readyState !== 'loading') watchKalenderTab();
+
   /* ================= AKTIVITAS TERBARU (DASHBOARD) ================= */
   const ACT_ICON = { buat: '+', revisi: '✎', cair: '✓', proses: '↺' };
   let actFilter = 'all';
@@ -190,10 +203,15 @@
     card.id = 'dashActivityCard';
     card.className = 'card dash-activity-card no-print';
     card.innerHTML = '<div class="act-head"><h3 class="act-title"><span class="act-live" aria-hidden="true"></span>Aktivitas Terbaru</h3></div>'
-      + '<div class="act-chips" id="actChips" role="group" aria-label="Filter aktivitas">'
+      + '<div class="act-layout"><div class="act-main"><div class="act-chips" id="actChips" role="group" aria-label="Filter aktivitas">'
       + '<button type="button" data-f="all" aria-pressed="true">Semua</button><button type="button" data-f="buat" aria-pressed="false">Dibuat</button>'
       + '<button type="button" data-f="revisi" aria-pressed="false">Revisi</button><button type="button" data-f="cair" aria-pressed="false">Dicairkan</button></div>'
-      + '<ul class="act-feed" id="actFeed" aria-live="polite"></ul>';
+      + '<ul class="act-feed" id="actFeed" aria-live="polite"></ul></div>'
+      + '<aside class="act-side" aria-label="Ringkasan aktivitas">'
+      + '<div class="act-stat" style="--c:#2563eb"><b id="actStatToday">0</b><span>Aktivitas hari ini</span></div>'
+      + '<div class="act-stat" style="--c:#ea7a1a"><b id="actStatRev">0</b><span>Revisi 7 hari terakhir</span></div>'
+      + '<div class="act-stat" style="--c:#0f9d58"><b id="actStatCair">0</b><span>Dicairkan 7 hari terakhir</span></div>'
+      + '<p class="act-side-note" id="actStatWho"></p></aside></div>';
     host.appendChild(card);   // paling bawah dashboard
     card.querySelector('#actChips').addEventListener('click', function (e) {
       const b = e.target.closest('button[data-f]');
@@ -215,6 +233,16 @@
     if (!card) return;
     const all = collectActivity();
     const list = all.filter(a => actFilter === 'all' || a.k === actFilter).slice(0, 5);
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    const wk = Date.now() - 7 * 86400000;
+    const setN = (id, n) => { const el = card.querySelector('#' + id); if (el) el.textContent = n; };
+    setN('actStatToday', all.filter(a => a.t >= d0.getTime()).length);
+    setN('actStatRev', all.filter(a => a.k === 'revisi' && a.t >= wk).length);
+    setN('actStatCair', all.filter(a => a.k === 'cair' && a.t >= wk).length);
+    const who = {}; all.filter(a => a.t >= wk).forEach(a => { who[a.who] = (who[a.who] || 0) + 1; });
+    const top = Object.keys(who).sort((x, y) => who[y] - who[x])[0];
+    const noteEl = card.querySelector('#actStatWho');
+    if (noteEl) noteEl.textContent = top ? 'Paling aktif minggu ini: ' + top + ' (' + who[top] + ' aktivitas)' : 'Belum ada aktivitas minggu ini.';
     const sig = actFilter + '|' + list.map(a => a.id + a.t + a.k).join(',');
     const feed = card.querySelector('#actFeed');
     if (!force && sig === lastSig) { feed.querySelectorAll('.act-time').forEach((el, i) => { if (list[i]) el.firstChild.textContent = relTime(list[i].t); }); return; }
