@@ -3,9 +3,17 @@
 // =====================================================================
 
 function lockAuthGate() {
+  const wasUnlocked = !document.body.classList.contains('auth-locked');
   document.body.classList.add('auth-locked');
   const gate = document.getElementById('authGateScreen');
-  if (gate) gate.style.display = 'flex';
+  if (gate) {
+    gate.style.display = 'flex';
+    gate.classList.remove('is-leaving');
+    if (wasUnlocked) {
+      gate.classList.add('is-entering');
+      setTimeout(() => gate.classList.remove('is-entering'), 450);
+    }
+  }
   const cfg = getSupabaseConfig();
   const notice = document.getElementById('gateConfigNotice');
   if (notice) {
@@ -15,9 +23,23 @@ function lockAuthGate() {
 }
 
 function unlockAuthGate() {
+  const wasLocked = document.body.classList.contains('auth-locked');
   document.body.classList.remove('auth-locked');
   const gate = document.getElementById('authGateScreen');
-  if (gate) gate.style.display = 'none';
+  if (gate) {
+    if (wasLocked && gate.style.display !== 'none') {
+      // Gerbang memudar sementara aplikasi masuk dari bawahnya
+      gate.classList.add('is-leaving');
+      document.body.classList.add('app-entering');
+      setTimeout(() => {
+        gate.style.display = 'none';
+        gate.classList.remove('is-leaving');
+        document.body.classList.remove('app-entering');
+      }, 650);
+    } else {
+      gate.style.display = 'none';
+    }
+  }
   window.hideAppLoader?.();
 }
 

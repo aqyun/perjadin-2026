@@ -529,13 +529,13 @@ function resetPerjadinForm(isSilent = false) {
   }
 }
 
-function confirmResetPerjadinDraft() {
+async function confirmResetPerjadinDraft() {
   const dirty = typeof isPerjadinDraftDirty === 'function' ? isPerjadinDraftDirty() : false;
   const msg = dirty
     ? 'Apakah Anda yakin ingin mengosongkan formulir?\n\nSemua isian formulir saat ini akan dikosongkan untuk memulai perjalanan baru. Data yang pernah disimpan tetap aman di tab Riwayat.'
     : 'Kosongkan formulir dan mulai perjalanan baru?';
 
-  if (!confirm(msg)) return;
+  if (!(await uiConfirm({ title: 'Kosongkan formulir?', message: msg, confirmText: 'Ya, kosongkan', danger: true }))) return;
 
   resetPerjadinForm(false);
 }

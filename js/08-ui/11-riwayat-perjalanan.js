@@ -831,7 +831,7 @@ async function deleteTripFromHistory(id, event = null) {
     return;
   }
 
-  if (!confirm(`Hapus perjalanan "${item.noST}" dari riwayat?`)) return;
+  if (!(await uiConfirm({ title: 'Hapus perjalanan ini?', message: `Perjalanan "${item.noST}" akan dihapus dari riwayat dan tidak bisa dikembalikan.`, confirmText: 'Ya, hapus', danger: true }))) return;
 
   window._deletingTripIds = window._deletingTripIds || new Set();
   window._deletingTripCloudIds = window._deletingTripCloudIds || new Set();

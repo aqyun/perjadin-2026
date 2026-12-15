@@ -6,6 +6,7 @@ const tabMeta = {
   bbm: ['Reimburse BBM Kendaraan Dinas', 'Pengadaan Barang & Jasa (MAK 523121)'],
   dashboard: ['Dashboard', 'Portal Pemantau'],
   riwayat: ['Riwayat Perjalanan Dinas', 'Arsip & Berkas'],
+  kalender: ['Kalender Berkas', 'Jadwal & Arsip'],
   sbm: ['Kamus & Cek Tarif SBM 2026', 'Standar Biaya Masukan'],
   simulasi: ['Simulasi Perhitungan Perdin', 'Kalkulator Estimasi SBM 2026'],
   nominatif: ['Daftar Nominatif', 'Rekapitulasi'],
@@ -42,7 +43,7 @@ function syncSidebarDocGroupsVisibility(activeTabName) {
 function showTab(name) {
   const canEdit = (typeof canCurrentUserEdit === 'function') ? canCurrentUserEdit() : (typeof isCurrentUserAdmin === 'function' && isCurrentUserAdmin());
   const isViewer = !canEdit && !!window.currentAuthUser;
-  const viewerAllowedTabs = ['dashboard', 'riwayat', 'sbm', 'simulasi'];
+  const viewerAllowedTabs = ['dashboard', 'riwayat', 'kalender', 'sbm', 'simulasi'];
   if (isViewer && !viewerAllowedTabs.includes(name)) {
     name = 'dashboard';
   }
@@ -54,7 +55,7 @@ function showTab(name) {
   if (currentActive && currentActive.id === 'tab-' + name) {
     return;
   }
-  if (!['input', 'pengaturan', 'dashboard', 'riwayat', 'sbm', 'simulasi', 'bbm'].includes(name)) {
+  if (!['input', 'pengaturan', 'dashboard', 'riwayat', 'kalender', 'sbm', 'simulasi', 'bbm'].includes(name)) {
     const val = validateTripForm();
     if (!val.valid) {
       showValidationToast(val.missing, val.dateMismatch ? 'Tanggal kembali tidak boleh sebelum tanggal berangkat!' : null);
@@ -72,6 +73,8 @@ function showTab(name) {
       initViewerSbmCockpit();
     } else if (name === 'simulasi' && typeof initSimulasiKalkulator === 'function') {
       initSimulasiKalkulator();
+    } else if (name === 'kalender' && typeof initKalenderModule === 'function') {
+      initKalenderModule();
     } else if (name === 'bbm' && typeof initBbmModule === 'function') {
       initBbmModule();
     } else if (name === 'riwayat' && typeof renderTripHistory === 'function') {

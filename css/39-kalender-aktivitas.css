@@ -1,0 +1,78 @@
+/* Halaman Kalender dan kartu Aktivitas Terbaru. Hanya layar. */
+@media screen {
+  /* ---------- Kalender ---------- */
+  #tab-kalender .kal-card, #tab-kalender .kal-list-wrap { max-width: 560px; width: 100%; }
+  @media (min-width: 1080px) {
+    #tab-kalender.active { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 480px); gap: 18px; align-items: start; justify-content: start; }
+    #tab-kalender .kal-list-wrap { margin-top: 0; }
+  }
+  .kal-top { display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; }
+  .kal-title { flex: 1; margin: 0; font-size: 18px; font-weight: 800; animation: kalPop .35s ease; }
+  .kal-nav { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line, #e5e7eb); background: var(--surface-1, #fff); color: inherit; font-size: 18px; line-height: 1; cursor: pointer; transition: background .2s, color .2s; }
+  .kal-nav:hover { background: #0b0b0b; color: #f5c542; }
+  .kal-today { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--line, #e5e7eb); background: var(--surface-1, #fff); color: inherit; border-radius: 99px; padding: 8px 12px; cursor: pointer; }
+  .kal-filters { display: flex; gap: 6px; margin: 10px 0; flex-wrap: wrap; }
+  .kal-filters button { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--line, #e5e7eb); background: var(--surface-1, #fff); color: inherit; border-radius: 99px; padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background .2s; }
+  .kal-filters button[aria-pressed="true"] { background: #0b0b0b; color: #f5c542; border-color: #0b0b0b; }
+  .kal-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+  .kal-dow, .kal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .kal-dow span { text-align: center; font-size: 11px; font-weight: 800; color: var(--text-muted, #6b7280); padding: 6px 0; }
+  .kal-dow span:first-child, .kal-day.sun .kal-n { color: #dc2626; }
+  .kal-grid { gap: 2px; animation: kalPop .35s ease; }
+  .kal-day { position: relative; height: 46px; border: 0; background: none; color: inherit; border-radius: 14px; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; padding: 6px 0 0; gap: 3px; transition: background .15s, transform .15s; }
+  .kal-day:hover:not(.out) { background: rgba(245, 197, 66, .22); transform: translateY(-1px); }
+  .kal-day:focus-visible, .kal-item:focus-visible, .act-item:focus-visible { outline: 2px solid #f5c542; outline-offset: 2px; }
+  .kal-day.out { opacity: .3; cursor: default; }
+  .kal-n { font-size: 12.5px; font-weight: 700; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; }
+  .kal-day.today .kal-n { background: #0b0b0b; color: #f5c542; }
+  .kal-day.sel { background: rgba(245, 197, 66, .3); outline: 2px solid #f5c542; }
+  .kal-dots { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; max-width: 80%; }
+  .kal-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+  .kal-more { font-size: 9px; font-weight: 800; color: var(--text-muted, #6b7280); }
+  .kal-bar { position: absolute; left: 0; right: 0; bottom: 3px; height: 4px; background: var(--c); opacity: .75; }
+  .kal-bar.s { left: 12%; border-radius: 4px 0 0 4px; } .kal-bar.e { right: 12%; border-radius: 0 4px 4px 0; } .kal-bar.s.e { border-radius: 4px; }
+  .kal-list-wrap { margin-top: 16px; }
+  .kal-list-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 2px 8px; }
+  .kal-list-head h3 { margin: 0; font-size: 14px; font-weight: 800; } .kal-list-head span { font-size: 12px; font-weight: 700; color: var(--text-muted, #6b7280); }
+  .kal-item { width: 100%; text-align: left; font: inherit; color: inherit; display: flex; gap: 12px; align-items: center; background: var(--surface-1, #fff); border: 1px solid var(--line, #e5e7eb); border-left: 5px solid var(--c); border-radius: 16px; padding: 12px; margin-bottom: 8px; cursor: pointer; animation: kalSlide .45s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i) * 60ms); transition: transform .15s, box-shadow .2s; }
+  .kal-item:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, .08); }
+  .kal-item-main { flex: 1; min-width: 0; } .kal-item b { font-size: 13.5px; }
+  .kal-item small { display: block; color: var(--text-muted, #6b7280); font-size: 12px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kal-tag { font-size: 11px; font-weight: 800; border-radius: 99px; padding: 4px 10px; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); white-space: nowrap; }
+  .kal-empty { text-align: center; color: var(--text-muted, #6b7280); font-size: 13px; padding: 22px 10px; border: 1.5px dashed var(--line-strong, #cbd5e1); border-radius: 16px; }
+  .history-card.kal-flash { animation: kalFlash 2.2s ease; }
+  @keyframes kalPop { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes kalSlide { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes kalFlash { 0%, 60% { box-shadow: 0 0 0 4px rgba(245, 197, 66, .85); } 100% { box-shadow: 0 0 0 0 rgba(245, 197, 66, 0); } }
+
+  /* ---------- Aktivitas terbaru ---------- */
+  #tab-dashboard .dash-activity-card { order: 99; margin-bottom: 0; }
+  .dash-activity-card { padding: 20px 18px 10px; }
+  .act-title { margin: 0; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .act-live { width: 8px; height: 8px; border-radius: 50%; background: #0f9d58; position: relative; }
+  .act-live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #0f9d58; animation: actPing 1.8s ease-out infinite; }
+  @keyframes actPing { to { transform: scale(3.2); opacity: 0; } }
+  .act-chips { display: flex; gap: 6px; margin: 12px 0 6px; overflow-x: auto; padding-bottom: 2px; }
+  .act-chips button { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--line, #e5e7eb); background: var(--surface-1, #fff); color: inherit; border-radius: 99px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+  .act-chips button[aria-pressed="true"] { background: #0b0b0b; color: #f5c542; border-color: #0b0b0b; }
+  .act-feed { list-style: none; padding: 0; margin: 0; position: relative; }
+  .act-feed::before { content: ""; position: absolute; left: 17px; top: 14px; bottom: 14px; width: 2px; background: var(--line, #e5e7eb); }
+  .act-item { display: flex; gap: 12px; padding: 10px 0; position: relative; cursor: pointer; animation: kalSlide .5s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i) * 70ms); --c: #ea7a1a; }
+  .act-item[data-k="buat"] { --c: #2563eb; } .act-item[data-k="cair"] { --c: #0f9d58; }
+  .act-ico { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--surface-1, #fff); border: 2px solid var(--c); color: var(--c); z-index: 1; font-size: 15px; transition: transform .2s; }
+  .act-item:hover .act-ico { transform: scale(1.12) rotate(-6deg); }
+  .act-body { flex: 1; min-width: 0; padding-top: 1px; }
+  .act-line { font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+  .act-st { font-weight: 800; background: rgba(245, 197, 66, .25); border-radius: 6px; padding: 1px 6px; font-size: 12px; white-space: nowrap; }
+  .act-time { font-size: 11.5px; color: var(--text-muted, #6b7280); margin-top: 2px; }
+  .act-new { font-style: normal; font-size: 10px; font-weight: 800; color: #0f9d58; background: rgba(15, 157, 88, .14); border-radius: 99px; padding: 1px 7px; margin-left: 4px; animation: actBlink 2s ease-in-out infinite; }
+  @keyframes actBlink { 50% { opacity: .45; } }
+  .act-empty { text-align: center; color: var(--text-muted, #6b7280); font-size: 13px; padding: 22px 10px; }
+
+  html[data-theme="dark"] .kal-day.sel { background: rgba(245, 197, 66, .22); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kal-title, .kal-grid, .kal-item, .act-item, .act-live::after, .act-new, .history-card.kal-flash { animation: none !important; }
+    .kal-day, .kal-item, .act-ico { transition: none; }
+  }
+}

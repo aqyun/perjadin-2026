@@ -169,6 +169,7 @@ function validateTripForm() {
     hideValidationToast();
   }, 5000);
 
+  if (typeof decorateFieldErrors === 'function') decorateFieldErrors(missing);
   // Return validation result so callers can check validity
   return { valid: missing.length === 0, missing, dateMismatch };
 }

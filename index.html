@@ -53,6 +53,10 @@
   <link rel="stylesheet" href="css/33-kalkulator-simulasi.css?v=20261126_21">
   <link rel="stylesheet" href="css/34-reimburse-bbm.css?v=20261207_01">
   <link rel="stylesheet" href="css/35-tema-fintech.css?v=20261215_01">
+  <link rel="stylesheet" href="css/36-umpan-balik.css?v=20261215_02">
+  <link rel="stylesheet" href="css/37-gerak-dinamis.css?v=20261215_04">
+  <link rel="stylesheet" href="css/38-karakter.css?v=20261215_08">
+  <link rel="stylesheet" href="css/39-kalender-aktivitas.css?v=20261215_11">
 </head>
 <body class="auth-locked">
 
@@ -179,6 +183,18 @@
           Platform digital Biro Komunikasi Publik untuk otomasi perhitungan biaya perjalanan dinas sesuai Standar Biaya Masukan (SBM) PMK Kemenkeu RI dan penerbitan berkas pertanggungjawaban lengkap.
         </p>
 
+        <!-- Ilustrasi rute perjalanan (dekoratif) -->
+        <div class="kx-route" aria-hidden="true">
+          <svg viewBox="0 0 300 140" focusable="false">
+            <path class="kx-path-bg" d="M30 110 C 90 10, 200 10, 270 70"/>
+            <path class="kx-path-fg" d="M30 110 C 90 10, 200 10, 270 70"/>
+            <circle class="kx-ring" cx="30" cy="110" r="7"/><circle class="kx-pin" cx="30" cy="110" r="6"/>
+            <circle class="kx-ring" cx="270" cy="70" r="7" style="animation-delay:1.2s"/><circle class="kx-pin" cx="270" cy="70" r="6"/>
+            <text class="kx-city" x="14" y="130">Jakarta</text><text class="kx-city" x="238" y="92">Tujuan</text>
+            <g class="kx-plane"><path d="M-9 0 L9 0 M0 -9 L9 0 L0 9 M-9 -5 L-4 0 L-9 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+          </svg>
+        </div>
+
         <!-- 3 Feature Highlights Cards -->
         <div class="gate-features-list">
           <div class="gate-feature-item">
@@ -198,7 +214,7 @@
           <div class="gate-feature-item">
             <div class="feat-icon-box"><svg class="ico"><use href="#i-file-lines"></use></svg></div>
             <div class="feat-text-box">
-              <strong>Paket Berkas Siap Cetak &amp; TTE</strong>
+              <strong>Paket Berkas Siap Cetak</strong>
               <span>Menerbitkan SPT, SPD, Kuitansi, Rincian Riil, dan Daftar Nominatif (DNP) standar audit.</span>
             </div>
           </div>
@@ -384,6 +400,10 @@
       <span class="nav-ico"><svg class="ico"><use href="#i-clipboard"></use></svg></span>
       <span class="nav-text">Riwayat Perjalanan</span>
     </button>
+    <button type="button" class="tab-btn" data-tab="kalender" onclick="showTab('kalender')">
+      <span class="nav-ico"><svg class="ico"><use href="#i-calendar"></use></svg></span>
+      <span class="nav-text">Kalender Berkas</span>
+    </button>
     <button type="button" class="tab-btn" data-tab="sbm" onclick="showTab('sbm')">
       <span class="nav-ico"><svg class="ico"><use href="#i-wallet"></use></svg></span>
       <span class="nav-text">Kamus Tarif SBM</span>
@@ -554,6 +574,9 @@
     <!-- ============================================================ TAB DPR PERORANGAN -->
     <div id="tab-dpr" class="tab-content" data-partial="partials/pages/dpr.html"></div>
 
+    <!-- ============================================================ TAB KALENDER -->
+    <div id="tab-kalender" class="tab-content" data-partial="partials/pages/kalender.html"></div>
+
     <!-- ============================================================ TAB PENGATURAN -->
     <div id="tab-pengaturan" class="tab-content" data-partial="partials/pages/pengaturan.html"></div>
 
@@ -644,6 +667,6 @@
     return false;
   }
 </script>
-<script src="js/00-load-pages.js?v=20261215_01"></script>
+<script src="js/00-load-pages.js?v=20261215_11"></script>
 </body>
 </html>

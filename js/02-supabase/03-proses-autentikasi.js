@@ -30,7 +30,7 @@ async function handleAuthLogin(e) {
 
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = 'Memproses masuk...';
+    btn.innerHTML = '<span class="btn-spin" aria-hidden="true"></span>Memproses masuk...';
   }
 
   try {
@@ -188,7 +188,7 @@ async function handleAuthSignUp(e) {
 
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = 'Mendaftarkan akun...';
+    btn.innerHTML = '<span class="btn-spin" aria-hidden="true"></span>Mendaftarkan akun...';
   }
 
   try {
@@ -320,7 +320,7 @@ async function handleGateLogin(e) {
 
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = 'Memverifikasi akun...';
+    btn.innerHTML = '<span class="btn-spin" aria-hidden="true"></span>Memverifikasi akun...';
   }
 
   try {
@@ -423,7 +423,7 @@ async function handleGateSignUp(e) {
 
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = 'Mendaftarkan akun...';
+    btn.innerHTML = '<span class="btn-spin" aria-hidden="true"></span>Mendaftarkan akun...';
   }
 
   try {
@@ -493,7 +493,7 @@ async function handleGateForgotPassword(e) {
 
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = 'Mengirim tautan...';
+    btn.innerHTML = '<span class="btn-spin" aria-hidden="true"></span>Mengirim tautan...';
   }
 
   try {

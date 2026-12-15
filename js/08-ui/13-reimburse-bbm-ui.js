@@ -1635,7 +1635,7 @@ async function saveCurrentBbmRecord() {
     : { isPerorangan: record.kategoriKendaraan === 'pribadi', eligiblePencairan: checkBbmDecemberRule(), badgeLabel: 'BBM' };
 
   if (!policy.eligiblePencairan) {
-    const konfirm = confirm('PERHATIAN KETENTUAN KEMENKEU / SETJEN:\nTerhitung mulai tanggal 1 Desember 2026, penggantian biaya (reimburse/klaim) pembelian BBM khusus PERORANGAN / KENDARAAN PRIBADI tidak lagi diperkenankan dan TIDAK AKAN MASUK PENCAIRAN.\n\nApakah Anda tetap ingin menyimpannya sebagai arsip non-pencairan di database?');
+    const konfirm = await uiConfirmText('PERHATIAN KETENTUAN KEMENKEU / SETJEN:\nTerhitung mulai tanggal 1 Desember 2026, penggantian biaya (reimburse/klaim) pembelian BBM khusus PERORANGAN / KENDARAAN PRIBADI tidak lagi diperkenankan dan TIDAK AKAN MASUK PENCAIRAN.\n\nApakah Anda tetap ingin menyimpannya sebagai arsip non-pencairan di database?', { title: 'Perhatian ketentuan Kemenkeu / Setjen', confirmText: 'Tetap simpan' });
     if (!konfirm) return false;
   }
 
@@ -2513,7 +2513,7 @@ async function onBbmHistoryDelete(id) {
     alert('Hanya akun Administrator yang berhak menghapus data BBM yang sudah tersimpan di Database Cloud.');
     return;
   }
-  if (!confirm(`Yakin ingin menghapus pengajuan BBM "${target.noST || target.id}"?`)) return;
+  if (!(await uiConfirm({ title: 'Hapus pengajuan BBM?', message: `Pengajuan BBM "${target.noST || target.id}" akan dihapus dan tidak bisa dikembalikan.`, confirmText: 'Ya, hapus', danger: true }))) return;
 
   window._deletingBbmIds = window._deletingBbmIds || new Set();
   window._deletingBbmIds.add(String(id));
