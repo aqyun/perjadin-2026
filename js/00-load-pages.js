@@ -49,7 +49,7 @@
     "js/08-ui/15-umpan-balik.js?v=20261215_03",
     "js/08-ui/16-gerak-dinamis.js?v=20261215_06",
     "js/08-ui/17-karakter.js?v=20261215_07",
-    "js/08-ui/18-kalender-aktivitas.js?v=20261215_23"
+    "js/08-ui/18-kalender-aktivitas.js?v=20261215_24"
 ];
   const documentReady = new Promise(resolve => {
     if (document.readyState === 'loading') {

@@ -244,7 +244,7 @@
     const card = ensureCard();
     if (!card) return;
     const all = collectActivity();
-    const list = all.filter(a => actFilter === 'all' || a.k === actFilter).slice(0, 5);
+    const list = all.filter(a => actFilter === 'all' || a.k === actFilter).slice(0, 6);
     const d0 = new Date(); d0.setHours(0, 0, 0, 0);
     const wk = Date.now() - 7 * 86400000;
     const setN = (id, n) => { const el = card.querySelector('#' + id); if (el) el.textContent = n; };
