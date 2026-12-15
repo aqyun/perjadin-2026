@@ -64,6 +64,13 @@
   // Jika token ternyata tidak valid, gerbang login tetap muncul lewat lockAuthGate().
   (function () {
     try {
+      // Browser ditutup = logout otomatis. Penanda "browser masih hidup" adalah cookie sesi:
+      // hilang saat browser ditutup, tetap ada saat refresh, idle, atau buka tab baru.
+      var alive = /(?:^|;\s*)pd_alive=1/.test(document.cookie);
+      var viaCookie = (location.protocol !== 'file:');
+      if (!viaCookie) { alive = sessionStorage.getItem('pd_alive') === '1'; sessionStorage.setItem('pd_alive', '1'); }
+      else document.cookie = 'pd_alive=1; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+      if (!alive) localStorage.removeItem('pocketbase_auth');
       var raw = localStorage.getItem('pocketbase_auth');
       if (!raw) return;
       var tok = (JSON.parse(raw) || {}).token;
