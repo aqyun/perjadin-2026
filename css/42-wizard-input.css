@@ -36,3 +36,16 @@ html[data-theme="dark"] #tab-input .wiz-step.cur b { background: #F4C842; border
   #tab-input .wiz-actions .wiz-next { flex: 1 1 100%; order: -1; }
   #tab-input .wiz-sp { display: none; }
 }
+
+/* Bar tombol bawah: hanya di layar kecil (form panjang, tombol harus dekat ujung kartu) */
+#tab-input .wiz-actions-bot { display: none; }
+@media (max-width: 720px) {
+  #tab-input .wiz-nav { padding: 12px 10px 10px; margin-bottom: 12px; }
+  #tab-input .wiz-nav .wiz-actions { display: none; }
+  #tab-input .wiz-step b { width: 34px; height: 34px; font-size: 14px; }
+  #tab-input .wiz-line { top: 15px; }
+  #tab-input .wiz-step span { font-size: 12px; }
+  #tab-input .wiz-actions-bot { display: flex; gap: 10px; margin: 14px 0 150px; }
+  #tab-input .wiz-actions-bot button { min-height: 50px; border-radius: 999px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; border: 1px solid var(--line, #e8eaee); background: var(--surface, #fff); color: inherit; padding: 0 18px; }
+  #tab-input .wiz-actions-bot .wiz-next { flex: 1; background: #F4C842; border-color: #F4C842; color: #111; box-shadow: 0 8px 18px -8px rgba(244,200,66,.9); }
+}

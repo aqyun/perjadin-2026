@@ -140,3 +140,29 @@ body.role-viewer .nav-label-laporan { display: none !important; }
 #tab-rekap .rh-pulse { animation: rhPulse .6s ease; }
 @keyframes rhPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(244,200,66,0); } 30% { box-shadow: 0 0 0 6px rgba(244,200,66,.55); } }
 @media (prefers-reduced-motion: reduce) { #tab-rekap .rh-pulse { animation: none; } }
+
+/* Layar kecil: kartu pegawai muat penuh, tanpa terpotong */
+@media (max-width: 720px) {
+  #tab-input .edc-list { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  #tab-input .edc-card { padding: 16px; gap: 14px; border-radius: 20px; min-width: 0; }
+  #tab-input .edc-av { width: 46px; height: 46px; border-radius: 15px; font-size: 16px; }
+  #tab-input .edc-who strong { font-size: 15px; }
+  #tab-input .edc-who small { font-size: 12px; }
+  #tab-input .edc-btns { gap: 8px; }
+  #tab-input .edc-btns button { min-width: 0; min-height: 64px; padding: 10px; gap: 8px; }
+  #tab-input .edc-ico { width: 32px; height: 32px; border-radius: 10px; }
+  #tab-input .edc-ico .ico { width: 17px; height: 17px; }
+  #tab-input .edc-lbl strong { font-size: 14px; }
+  #tab-input .edc-lbl small { font-size: 11.5px; }
+  /* Berkas Rekap & ringkasan */
+  #tab-rekap .rh-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #tab-rekap .rh-card { padding: 16px; flex-direction: row; align-items: center; gap: 14px; }
+  #tab-rekap .rh-ico { width: 44px; height: 44px; }
+  #tab-rekap .rh-go { top: 50%; transform: translateY(-50%); right: 14px; }
+  #tab-rekap .rh-txt { padding-right: 40px; }
+}
+@media (max-width: 720px) {
+  #tab-rekap { padding-bottom: 110px; }
+  #tab-rekap .rh-card { min-height: 0; }
+  #tab-rekap .rh-head h2 { font-size: 22px; }
+}
