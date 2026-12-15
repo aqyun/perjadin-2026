@@ -172,3 +172,7 @@
     .kal-day, .kal-item, .act-ico { transition: none; }
   }
 }
+
+/* Dashboard: hero kiri mengikuti tinggi kartu komposisi (setelah bagian duplikat dihapus) */
+#tab-dashboard .dash-bento-left { display: flex; flex-direction: column; }
+#tab-dashboard .dash-bento-left .dash-obsidian-card { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; }
