@@ -2,10 +2,8 @@
 name: Deploy static content to Pages
 
 on:
-  # Runs on pushes targeting the default branch
-  push:
-    branches: ["main"]
-
+  # Dimatikan: situs tayang dari server kantor (cabang server-kantor), bukan GitHub Pages.
+  # Menerbitkan Pages akan membuka seluruh isi repo (termasuk data pegawai) ke publik.
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 

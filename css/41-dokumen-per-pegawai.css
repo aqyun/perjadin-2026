@@ -132,3 +132,11 @@ body.role-viewer .nav-label-laporan { display: none !important; }
   #tab-rekap .rh-sum-cell { flex: 1 1 45%; border-bottom: 1px solid rgba(255,255,255,.1); }
   #tab-rekap .rh-sum-btn { margin: 12px 16px; flex: 1 1 100%; }
 }
+
+/* Berkas Rekap: kartu terkunci sampai data perjalanan lengkap */
+#tab-rekap .rh-card.rh-locked { opacity: .55; filter: grayscale(.4); cursor: not-allowed; }
+#tab-rekap .rh-card.rh-locked:hover { transform: none; border-color: var(--line, #e8eaee); box-shadow: 0 6px 18px -12px rgba(15,17,21,.22); }
+#tab-rekap .rh-sum-warn { flex: 1; padding: 16px 20px; align-self: center; font-size: 13px; color: #F4C842; font-weight: 600; }
+#tab-rekap .rh-pulse { animation: rhPulse .6s ease; }
+@keyframes rhPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(244,200,66,0); } 30% { box-shadow: 0 0 0 6px rgba(244,200,66,.55); } }
+@media (prefers-reduced-motion: reduce) { #tab-rekap .rh-pulse { animation: none; } }
