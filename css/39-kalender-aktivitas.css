@@ -69,6 +69,39 @@
   @keyframes actBlink { 50% { opacity: .45; } }
   .act-empty { text-align: center; color: var(--text-muted, #6b7280); font-size: 13px; padding: 22px 10px; }
 
+  /* ---------- Dashboard: kartu fitur lebih ringkas ---------- */
+  @media (min-width: 600px) and (max-width: 960px) {
+    #tab-dashboard .dash-features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  }
+  @media (max-width: 599px) {
+    #tab-dashboard .dash-features-grid { gap: 10px; }
+    #tab-dashboard .dash-feat-card { display: grid !important; grid-template-columns: 46px minmax(0, 1fr) 24px; grid-template-areas: "icon body arrow"; align-items: center; gap: 12px; padding: 12px 14px !important; min-height: 0; }
+    #tab-dashboard .dash-feat-top { display: contents; }
+    #tab-dashboard .dash-feat-icon { grid-area: icon; width: 46px; height: 46px; }
+    #tab-dashboard .dash-feat-tag { display: none; }
+    #tab-dashboard .dash-feat-body { grid-area: body; min-width: 0; }
+    #tab-dashboard .dash-feat-body h4 { margin: 0; font-size: 14.5px; }
+    #tab-dashboard .dash-feat-body p { margin: 3px 0 0; font-size: 12px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    #tab-dashboard .dash-feat-bottom { grid-area: arrow; border: 0 !important; padding: 0 !important; margin: 0 !important; justify-content: flex-end; }
+    #tab-dashboard .dash-feat-bottom span { display: none; }
+  }
+  @media (max-width: 599px) {
+    /* Daftar Pengajuan Terkini: tabel jadi kartu bertumpuk (tanpa geser samping) */
+    .dashboard-recent-card .card-head { flex-wrap: wrap; gap: 10px 12px; }
+    .dashboard-recent-card .card-head .card-heading { flex: 1 1 0; min-width: 0; }
+    .dashboard-recent-card .card-head > .btn { flex: 1 1 100%; justify-content: center; }
+    #dashboardRecentList .dashboard-recent-table, #dashboardRecentList tbody { display: block; width: 100%; }
+    #dashboardRecentList thead, #dashboardRecentList colgroup { display: none; }
+    #dashboardRecentList tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "st status" "agenda agenda" "emp cost" "act act"; gap: 6px 10px; align-items: center; padding: 12px; margin-bottom: 10px; border: 1px solid var(--line, #e5e7eb); border-radius: 14px; background: var(--surface-1, #fff); }
+    #dashboardRecentList td { display: block; padding: 0 !important; border: 0 !important; width: auto !important; text-align: left !important; }
+    #dashboardRecentList td.col-st { grid-area: st; min-width: 0; }
+    #dashboardRecentList td.col-status { grid-area: status; }
+    #dashboardRecentList td.col-agenda { grid-area: agenda; }
+    #dashboardRecentList td.col-emp { grid-area: emp; }
+    #dashboardRecentList td.col-cost { grid-area: cost; text-align: right !important; }
+    #dashboardRecentList td.col-act { grid-area: act; text-align: right !important; }
+    #dashboardRecentList .recent-agenda-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  }
   html[data-theme="dark"] .kal-day.sel { background: rgba(245, 197, 66, .22); }
 
   @media (prefers-reduced-motion: reduce) {
