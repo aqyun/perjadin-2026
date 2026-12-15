@@ -1,0 +1,38 @@
+/* Wizard Input Perjalanan: lihat js/08-ui/99-wizard-input.js */
+#tab-input .wiz-hide { display: none !important; }
+/* hero sudah punya penanda langkah kecil; saat dipandu diganti stepper di bawahnya */
+#tab-input.wizard-on .flow-hero .flow-steps { display: none; }
+
+#tab-input .wiz-nav {
+  margin: 0 0 16px; padding: 18px 22px 16px; border-radius: 22px;
+  background: var(--surface, #fff); border: 1px solid var(--line, #e8eaee);
+  box-shadow: 0 12px 30px -16px rgba(15,17,21,.25);
+}
+#tab-input .wiz-track { position: relative; display: flex; justify-content: space-between; }
+#tab-input .wiz-line { position: absolute; left: 6%; right: 6%; top: 19px; height: 4px; border-radius: 4px; background: var(--line, #e8eaee); }
+#tab-input .wiz-fill { display: block; height: 100%; border-radius: 4px; background: #F4C842; transition: width .35s ease; }
+#tab-input .wiz-step { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--muted, #667085); }
+#tab-input .wiz-step b { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; font-weight: 800; background: var(--surface, #fff); border: 3px solid var(--line, #e8eaee); transition: .2s; }
+#tab-input .wiz-step span { font-size: 13px; font-weight: 700; }
+#tab-input .wiz-step.done b { background: #F4C842; border-color: #F4C842; color: #111; font-size: 0; }
+#tab-input .wiz-step.done b::after { content: "✓"; font-size: 18px; }
+#tab-input .wiz-step.cur { color: inherit; }
+#tab-input .wiz-step.cur b { background: #0f1115; border-color: #0f1115; color: #F4C842; box-shadow: 0 0 0 5px rgba(244,200,66,.35); }
+html[data-theme="dark"] #tab-input .wiz-step.cur b { background: #F4C842; border-color: #F4C842; color: #111; }
+#tab-input .wiz-hint { margin: 16px 0 14px; text-align: center; font-size: 14px; color: var(--muted, #667085); }
+#tab-input .wiz-actions { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line, #e8eaee); }
+#tab-input .wiz-sp { flex: 1; }
+#tab-input .wiz-actions button { min-height: 46px; padding: 10px 20px; border-radius: 999px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; border: 1px solid var(--line, #e8eaee); background: transparent; color: inherit; }
+#tab-input .wiz-actions .wiz-next { background: #F4C842; border-color: #F4C842; color: #111; padding: 10px 26px; box-shadow: 0 8px 18px -8px rgba(244,200,66,.9); }
+#tab-input .wiz-actions .wiz-next:hover { filter: brightness(.96); }
+#tab-input .wiz-actions .wiz-mode { border-color: transparent; font-weight: 600; font-size: 13px; opacity: .7; text-decoration: underline; padding-left: 4px; }
+#tab-input .wiz-nav.wiz-off .wiz-track { display: none; }
+@media (max-width: 720px) {
+  #tab-input .wiz-nav { padding: 14px 12px; }
+  #tab-input .wiz-step b { width: 36px; height: 36px; }
+  #tab-input .wiz-line { top: 16px; }
+  #tab-input .wiz-hint { font-size: 13px; margin: 12px 0; }
+  #tab-input .wiz-actions { flex-wrap: wrap; }
+  #tab-input .wiz-actions .wiz-next { flex: 1 1 100%; order: -1; }
+  #tab-input .wiz-sp { display: none; }
+}
