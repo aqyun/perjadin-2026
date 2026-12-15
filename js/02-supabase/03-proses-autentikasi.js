@@ -2,6 +2,12 @@
 // PROSES AUTHENTICATION (LOGIN, SIGNUP, LOGOUT)
 // =====================================================================
 
+const EMAIL_FORMAT_MSG = 'Format email tidak valid. Gunakan alamat lengkap, contoh: nama@gmail.com atau nama@instansi.go.id.';
+// Wajib: nama@domain.tld (mis. .com, .co.id, .go.id); "nama@gmail" tanpa akhiran ditolak.
+function isValidEmailFormat(email) {
+  return /^[^\s@]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(String(email || '').trim());
+}
+
 async function handleAuthLogin(e) {
   if (e) e.preventDefault();
   const email = (document.getElementById('authLoginEmail')?.value || '').trim();
@@ -15,6 +21,10 @@ async function handleAuthLogin(e) {
   }
   if (!email) {
     showAuthAlert(alertEl, 'error', 'Alamat Email wajib diisi.');
+    return;
+  }
+  if (!isValidEmailFormat(email)) {
+    showAuthAlert(alertEl, 'error', EMAIL_FORMAT_MSG);
     return;
   }
   if (!password) {
@@ -153,6 +163,10 @@ async function handleAuthSignUp(e) {
   }
   if (!email) {
     showAuthAlert(alertEl, 'error', 'Alamat Email wajib diisi.');
+    return;
+  }
+  if (!isValidEmailFormat(email)) {
+    showAuthAlert(alertEl, 'error', EMAIL_FORMAT_MSG);
     return;
   }
   if (!password) {
@@ -307,6 +321,10 @@ async function handleGateLogin(e) {
     showAuthAlert(alertEl, 'error', 'Alamat Email wajib diisi.');
     return;
   }
+  if (!isValidEmailFormat(email)) {
+    showAuthAlert(alertEl, 'error', EMAIL_FORMAT_MSG);
+    return;
+  }
   if (!password) {
     showAuthAlert(alertEl, 'error', 'Kata Sandi wajib diisi.');
     return;
@@ -387,6 +405,10 @@ async function handleGateSignUp(e) {
   }
   if (!email) {
     showAuthAlert(alertEl, 'error', 'Alamat Email wajib diisi.');
+    return;
+  }
+  if (!isValidEmailFormat(email)) {
+    showAuthAlert(alertEl, 'error', EMAIL_FORMAT_MSG);
     return;
   }
   if (!password) {
@@ -482,6 +504,10 @@ async function handleGateForgotPassword(e) {
 
   if (!email) {
     showAuthAlert(alertEl, 'error', 'Alamat Email Terdaftar wajib diisi.');
+    return;
+  }
+  if (!isValidEmailFormat(email)) {
+    showAuthAlert(alertEl, 'error', EMAIL_FORMAT_MSG);
     return;
   }
 
