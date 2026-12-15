@@ -224,29 +224,8 @@
       radial-gradient(circle at 50% 50%, rgba(255, 240, 0, 0.08) 0%, #050505 70%);
   }
 
-  .loader-pulse-ring {
-    border-color: var(--ft-yellow);
-    opacity: 0.55;
-  }
-
   .loader-logo {
     filter: drop-shadow(0 8px 22px rgba(214, 244, 245, 0.3));
-  }
-
-  .loader-fill {
-    background: linear-gradient(90deg, var(--ft-mint), var(--ft-yellow), var(--ft-lavender));
-    box-shadow: 0 0 14px rgba(255, 240, 0, 0.45);
-  }
-
-  .loader-badge {
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: var(--ft-mint);
-  }
-
-  .loader-badge-dot {
-    background: var(--ft-mint-bright);
-    box-shadow: 0 0 8px var(--ft-mint-bright);
   }
 
   .tab-progress {

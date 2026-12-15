@@ -11,16 +11,14 @@ function lockAuthGate() {
   if (notice) {
     notice.style.display = (!cfg.anonKey) ? 'flex' : 'none';
   }
-  const loader = document.getElementById('appLoader');
-  if (loader) loader.classList.add('is-hidden');
+  window.hideAppLoader?.();
 }
 
 function unlockAuthGate() {
   document.body.classList.remove('auth-locked');
   const gate = document.getElementById('authGateScreen');
   if (gate) gate.style.display = 'none';
-  const loader = document.getElementById('appLoader');
-  if (loader) loader.classList.add('is-hidden');
+  window.hideAppLoader?.();
 }
 
 // Inisialisasi Auth saat aplikasi dimuat

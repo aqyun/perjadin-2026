@@ -2,13 +2,6 @@
 // INIT
 // =====================================================================
 function bootPerdinKu() {
-  // Always trigger loader early so progress begins immediately
-  try {
-    initAppLoader();
-  } catch (e) {
-    console.warn('initAppLoader early launch error:', e);
-  }
-
   try {
     // Populate provinsi dropdowns
     ['provinsiTujuan', 'provinsiTujuan1', 'provinsiTujuan2'].forEach(id => {

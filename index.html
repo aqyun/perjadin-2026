@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="css/03-topbar-dan-workspace.css?v=20261126_13">
   <link rel="stylesheet" href="css/04-hero-kartu-dan-form.css?v=20261126_13">
   <link rel="stylesheet" href="css/05-validasi-input.css?v=20261126_13">
-  <link rel="stylesheet" href="css/06-loader-dan-toast.css?v=20261126_13">
+  <link rel="stylesheet" href="css/06-loader-dan-toast.css?v=20261215_01">
   <link rel="stylesheet" href="css/07-form-komponen-biaya.css?v=20261207_01">
   <link rel="stylesheet" href="css/08-form-nomor-surat.css?v=20261208_01">
   <link rel="stylesheet" href="css/09-tema-gelap-dasar.css?v=20261130_07">
@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="css/24-modal-ekspor-dan-topbar-modern.css?v=20261207_01">
   <link rel="stylesheet" href="css/25-animasi-refresh-dan-riwayat.css?v=20261201_15">
   <link rel="stylesheet" href="css/26-auth-supabase.css?v=20261207_01">
-  <link rel="stylesheet" href="css/27-auth-gate.css?v=20261208_01">
+  <link rel="stylesheet" href="css/27-auth-gate.css?v=20261215_01">
   <link rel="stylesheet" href="css/28-sbm-viewer-cockpit.css?v=20261126_13">
   <link rel="stylesheet" href="css/29-dashboard-kpi-dan-viewer.css?v=20261207_01">
   <link rel="stylesheet" href="css/30-modal-dokumen-pdf.css?v=20261202_01">
@@ -52,7 +52,7 @@
   <link rel="stylesheet" href="css/32-revisi-dan-mobile-nav.css?v=20261201_02">
   <link rel="stylesheet" href="css/33-kalkulator-simulasi.css?v=20261126_21">
   <link rel="stylesheet" href="css/34-reimburse-bbm.css?v=20261207_01">
-  <link rel="stylesheet" href="css/35-tema-fintech.css?v=20261211_07">
+  <link rel="stylesheet" href="css/35-tema-fintech.css?v=20261215_01">
 </head>
 <body class="auth-locked">
 
@@ -101,40 +101,33 @@
   <symbol id="i-cloud-sun" viewBox="0 0 24 24"><path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41"/><path d="M15.2 12.8a4 4 0 0 0-4.4-4.4M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
 </svg>
 
-<!-- App Splash Loader (3 detik) -->
-<div id="appLoader" class="app-loader" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+<!-- App Splash Loader -->
+<div id="appLoader" class="app-loader" role="status" aria-label="Memuat PerdinKu">
   <div class="loader-backdrop"></div>
   <div class="loader-card">
     <div class="loader-logo-wrap">
-      <div class="loader-pulse-ring"></div>
       <img src="logo-perdinku.png?v=3" alt="Logo PerdinKu" class="loader-logo">
     </div>
     <div class="loader-brand-title">PerdinKu</div>
     <div class="loader-brand-sub">Sistem Administrasi Perjalanan Dinas Biro Komunikasi Publik Kementerian Perumahan dan Kawasan Permukiman</div>
     
-    <div class="loader-track-wrap">
-      <div class="loader-track">
-        <div class="loader-fill" id="loaderFill"></div>
-      </div>
-      <div class="loader-meta">
-        <span class="loader-status" id="loaderStatus">Memuat modul &amp; komponen sistem...</span>
-        <span class="loader-pct" id="loaderPct">0%</span>
-      </div>
-    </div>
-    
-    <div class="loader-badge">
-      <span class="loader-badge-dot"></span> TA 2026 &bull; SBM PMK Kemenkeu RI
-    </div>
+    <div class="loader-spinner"></div>
   </div>
 </div>
 <script>
-  // Fallback safety: pastikan splash screen tertutup maksimal dalam 3.2 detik jika terjadi gangguan/cache lama
-  setTimeout(function() {
-    var l = document.getElementById('appLoader');
-    if (l && !l.classList.contains('is-hidden')) {
-      l.classList.add('is-hidden');
+  // Splash tampil minimal 1,2 detik, ditutup setelah status login diketahui (dipanggil gerbang login).
+  (function () {
+    var shownAt = performance.now();
+    function close() {
+      var l = document.getElementById('appLoader');
+      if (l) l.classList.add('is-hidden');
     }
-  }, 3200);
+    window.hideAppLoader = function () {
+      setTimeout(close, Math.max(0, 1200 - (performance.now() - shownAt)));
+    };
+    // Pengaman: jangan sampai splash tertahan jika pengecekan login gagal atau lambat
+    setTimeout(close, 3200);
+  })();
 </script>
 
 <!-- Top Lazy-Loading Progress Bar for Tabs -->
@@ -651,6 +644,6 @@
     return false;
   }
 </script>
-<script src="js/00-load-pages.js?v=20261214_01"></script>
+<script src="js/00-load-pages.js?v=20261215_01"></script>
 </body>
 </html>
