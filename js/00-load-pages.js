@@ -11,7 +11,7 @@
     "js/01-shim/01-pocketbase-shim.js?v=20261210_01",
     "js/02-supabase/01-klien-dan-konfigurasi.js?v=20261210_01",
     "js/02-supabase/02-gerbang-login.js?v=20261215_02",
-    "js/02-supabase/03-proses-autentikasi.js?v=20261215_34",
+    "js/02-supabase/03-proses-autentikasi.js?v=20261215_35",
     "js/02-supabase/04-sinkron-riwayat-cloud.js?v=20261208_02",
     "js/02-supabase/05-modal-auth-dan-konfigurasi.js?v=20261207_01",
     "js/02-supabase/06-kelola-pengguna.js?v=20261210_01",
@@ -49,7 +49,7 @@
     "js/08-ui/15-umpan-balik.js?v=20261215_03",
     "js/08-ui/16-gerak-dinamis.js?v=20261215_06",
     "js/08-ui/17-karakter.js?v=20261215_07",
-    "js/08-ui/18-kalender-aktivitas.js?v=20261215_34"
+    "js/08-ui/18-kalender-aktivitas.js?v=20261215_35"
 ];
   const documentReady = new Promise(resolve => {
     if (document.readyState === 'loading') {
