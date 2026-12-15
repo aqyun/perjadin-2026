@@ -80,12 +80,11 @@
         + '" data-d="' + k + '"' + (out ? ' tabindex="-1" aria-hidden="true"' : '') + ' aria-label="' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ', ' + ts.length + ' berkas" title="' + esc(ts.map(t => t.st + ' (' + LABEL[t.s] + ')').join('; ')) + '">'
         + '<span class="kal-n">' + d.getDate() + '</span>'
         + (ts.length ? '<span class="kal-dots">' + ts.slice(0, 3).map(t => '<i style="--c:' + COLOR[t.s] + '"></i>').join('') + (ts.length > 3 ? '<span class="kal-more">+' + (ts.length - 3) + '</span>' : '') + '</span>' : '')
-        + (ts.length ? '<span class="kal-chips">' + ts.slice(0, 2).map(t => '<em style="--c:' + COLOR[t.s] + '">' + esc(String(t.st).split('/')[0]) + '</em>').join('') + '</span>' : '')
+        + (ts.length ? '<span class="kal-chips">' + ts.slice(0, 2).map(t => '<em style="--c:' + COLOR[t.s] + '">' + esc(String(t.st).split('/')[0]) + '</em>').join('') + (ts.length > 2 ? '<em class="kal-rest">+' + (ts.length - 2) + ' lagi</em>' : '') + '</span>' : '')
         + bar + '</button>';
     }
     grid.innerHTML = h;
     renderList(all);
-    renderUpcoming(all);
   }
 
   function renderList(all) {
@@ -102,27 +101,6 @@
       : '<div class="kal-empty">Tidak ada perjalanan dinas pada tanggal ini.</div>';
   }
 
-  function dayDiff(a, b) { return Math.round((new Date(a + 'T00:00:00') - new Date(b + 'T00:00:00')) / 86400000); }
-
-  function renderUpcoming(all) {
-    const box = document.getElementById('kalUpcoming');
-    if (!box) return;
-    const t0 = iso(today());
-    const list = all.filter(t => t.b >= t0 && t.s !== 'done').sort((x, y) => x.a.localeCompare(y.a)).slice(0, 5);
-    document.getElementById('kalUpCount').textContent = list.length ? list.length + ' berkas' : '';
-    box.innerHTML = list.length ? list.map((t, i) => {
-      const ongoing = t.a <= t0;
-      const total = dayDiff(t.b, t.a) + 1;
-      const when = ongoing ? 'Berlangsung \u00b7 hari ke-' + (dayDiff(t0, t.a) + 1) + ' dari ' + total
-        : (dayDiff(t.a, t0) === 1 ? 'Besok' : dayDiff(t.a, t0) + ' hari lagi');
-      const pct = ongoing ? Math.round((dayDiff(t0, t.a) + 1) / total * 100) : 0;
-      return '<button type="button" class="kal-up" data-id="' + esc(t.id) + '" data-d="' + t.a + '" style="--c:' + COLOR[t.s] + ';--i:' + i + '">'
-        + '<span class="kal-up-when' + (ongoing ? ' live' : '') + '">' + esc(when) + '</span>'
-        + '<b>' + esc(t.st) + '</b><small>' + esc(t.agenda) + '</small>'
-        + '<small>' + esc([t.kota, t.a.slice(8) + '/' + t.a.slice(5, 7) + ' \u2013 ' + t.b.slice(8) + '/' + t.b.slice(5, 7)].filter(Boolean).join(' \u00b7 ')) + '</small>'
-        + (ongoing ? '<i class="kal-up-bar"><u style="width:' + pct + '%"></u></i>' : '') + '</button>';
-    }).join('') : '<div class="kal-empty">Tidak ada perjalanan yang akan datang atau sedang berlangsung.</div>';
-  }
   function openInRiwayat(id) {
     if (typeof showTab !== 'function') return;
     showTab('riwayat');
@@ -163,13 +141,7 @@
       this.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       renderKal();
     });
-    document.getElementById('kalUpcoming').addEventListener('click', function (e) {
-      const b = e.target.closest('.kal-up');
-      if (!b) return;
-      const d = new Date(b.dataset.d + 'T00:00:00');
-      view = new Date(d.getFullYear(), d.getMonth(), 1); sel = b.dataset.d; renderKal();
-      const g = document.getElementById('kalGrid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    });    document.getElementById('kalList').addEventListener('click', function (e) {
+    document.getElementById('kalList').addEventListener('click', function (e) {
       const b = e.target.closest('.kal-item');
       if (b) openInRiwayat(b.dataset.id);
     });

@@ -5,7 +5,6 @@
   @media (min-width: 1080px) {
     #tab-kalender.active { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
     #tab-kalender .kal-side { margin-top: 0; }
-    #tab-kalender .kal-day { height: 58px; }
     #tab-kalender .kal-n { font-size: 14px; width: 28px; height: 28px; }
   }
   .kal-card { padding-bottom: 16px; }
@@ -134,12 +133,13 @@
   .kal-chips { display: none; }
   .kal-bar { bottom: 5px; }
   @media (min-width: 720px) {
-    .kal-day { height: 84px; align-items: stretch; padding: 8px 8px 0; }
+    .kal-day { height: 96px; align-items: stretch; padding: 8px 8px 6px; overflow: hidden; }
     .kal-day .kal-n { align-self: flex-start; }
     .kal-dots { display: none; }
     .kal-chips { display: flex; flex-direction: column; gap: 3px; margin-top: 2px; }
     .kal-chips em { font-style: normal; font-size: 10.5px; font-weight: 800; line-height: 1; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border-radius: 6px; padding: 3px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
     .kal-bar { display: none; }
+    .kal-chips em.kal-rest { color: var(--text-muted, #6b7280); background: transparent; padding: 0 2px; font-weight: 700; }
     .kal-more { position: absolute; top: 10px; right: 10px; }
   }
   /* Kalender: panel samping + agenda mendatang */
