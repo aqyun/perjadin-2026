@@ -56,9 +56,28 @@
   <link rel="stylesheet" href="css/36-umpan-balik.css?v=20261215_02">
   <link rel="stylesheet" href="css/37-gerak-dinamis.css?v=20261215_12">
   <link rel="stylesheet" href="css/38-karakter.css?v=20261215_08">
-  <link rel="stylesheet" href="css/39-kalender-aktivitas.css?v=20261215_31">
+  <link rel="stylesheet" href="css/39-kalender-aktivitas.css?v=20261215_33">
 </head>
 <body class="auth-locked">
+<script>
+  // Sesi masih aktif? Langsung buka aplikasi di balik splash, jangan tampilkan halaman login sama sekali.
+  // Jika token ternyata tidak valid, gerbang login tetap muncul lewat lockAuthGate().
+  (function () {
+    try {
+      var raw = localStorage.getItem('pocketbase_auth');
+      if (!raw) return;
+      var tok = (JSON.parse(raw) || {}).token;
+      if (!tok) return;
+      var p = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      if (p.exp && p.exp * 1000 < Date.now()) return;
+      document.body.classList.remove('auth-locked');
+      var st = document.createElement('style');
+      st.textContent = '#authGateScreen{display:none}';
+      st.id = 'sessionPrecheckStyle';
+      document.head.appendChild(st);
+    } catch (e) { /* biarkan gerbang login tampil */ }
+  })();
+</script>
 
 <svg class="svg-sprite" aria-hidden="true" focusable="false">
   <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d="M15 10h2a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 3 0V9l-3-3"/><path d="M3 22h12"/><path d="M7 9h4"/></symbol>
@@ -667,6 +686,6 @@
     return false;
   }
 </script>
-<script src="js/00-load-pages.js?v=20261215_31"></script>
+<script src="js/00-load-pages.js?v=20261215_33"></script>
 </body>
 </html>
