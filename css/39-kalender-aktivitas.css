@@ -80,7 +80,7 @@
   .act-feed::before { content: ""; position: absolute; left: 17px; top: 14px; bottom: 14px; width: 2px; background: var(--line, #e5e7eb); }
   .act-item { display: flex; gap: 12px; padding: 10px 0; position: relative; cursor: pointer; animation: kalSlide .5s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i) * 70ms); --c: #ea7a1a; }
   .act-item[data-k="buat"] { --c: #2563eb; } .act-item[data-k="cair"] { --c: #0f9d58; }
-  .act-ico { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--surface-1, #fff); border: 2px solid var(--c); color: var(--c); z-index: 1; font-size: 15px; transition: transform .2s; }
+  .act-ico { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; line-height: 0; flex: none; background: var(--surface-1, #fff); border: 2px solid var(--c); color: var(--c); z-index: 1; font-size: 15px; transition: transform .2s; }
   .act-item:hover .act-ico { transform: scale(1.12) rotate(-6deg); }
   .act-body { flex: 1; min-width: 0; padding-top: 1px; }
   .act-line { font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -134,6 +134,7 @@
   .kal-day.today { border-color: #0b0b0b; }
   .kal-day.sel { background: rgba(245, 197, 66, .28); border-color: #f5c542; }
   .kal-chips { display: none; }
+  .kal-rest-top { display: none; }
   .kal-bar { bottom: 5px; }
   @media (min-width: 720px) {
     .kal-day { height: 96px; align-items: stretch; padding: 8px 8px 6px; overflow: hidden; }
@@ -142,7 +143,7 @@
     .kal-chips { display: flex; flex-direction: column; gap: 3px; margin-top: 2px; }
     .kal-chips em { font-style: normal; font-size: 10.5px; font-weight: 800; line-height: 1; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border-radius: 6px; padding: 3px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
     .kal-bar { display: none; }
-    .kal-chips em.kal-rest { color: var(--text-muted, #6b7280); background: transparent; padding: 0 2px; font-weight: 700; }
+    .kal-rest-top { display: block; position: absolute; top: 9px; right: 7px; min-width: 20px; padding: 3px 6px; border-radius: 999px; text-align: center; font-size: 10.5px; font-weight: 800; line-height: 1; color: #7a5a00; background: rgba(245, 197, 66, .35); white-space: nowrap; }
     .kal-more { position: absolute; top: 10px; right: 10px; }
   }
   /* Kalender: panel samping + agenda mendatang */

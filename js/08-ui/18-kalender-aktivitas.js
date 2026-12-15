@@ -80,7 +80,7 @@
         + '" data-d="' + k + '"' + (out ? ' tabindex="-1" aria-hidden="true"' : '') + ' aria-label="' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ', ' + ts.length + ' berkas" title="' + esc(ts.map(t => t.st + ' (' + LABEL[t.s] + ')').join('; ')) + '">'
         + '<span class="kal-n">' + d.getDate() + '</span>'
         + (ts.length ? '<span class="kal-dots">' + ts.slice(0, 3).map(t => '<i style="--c:' + COLOR[t.s] + '"></i>').join('') + (ts.length > 3 ? '<span class="kal-more">+' + (ts.length - 3) + '</span>' : '') + '</span>' : '')
-        + (ts.length ? '<span class="kal-chips">' + ts.slice(0, 2).map(t => '<em style="--c:' + COLOR[t.s] + '">' + esc(String(t.st).split('/')[0]) + '</em>').join('') + (ts.length > 2 ? '<em class="kal-rest">+' + (ts.length - 2) + ' lagi</em>' : '') + '</span>' : '')
+        + (ts.length ? '<span class="kal-chips">' + ts.slice(0, 2).map(t => '<em style="--c:' + COLOR[t.s] + '">' + esc(String(t.st).split('/')[0]) + '</em>').join('') + '</span>' + (ts.length > 2 ? '<span class="kal-rest-top">+' + (ts.length - 2) + '</span>' : '') : '')
         + bar + '</button>';
     }
     grid.innerHTML = h;
@@ -167,7 +167,13 @@
   if (document.readyState !== 'loading') watchKalenderTab();
 
   /* ================= AKTIVITAS TERBARU (DASHBOARD) ================= */
-  const ACT_ICON = { buat: '+', revisi: '✎', cair: '✓', proses: '↺' };
+  const SV = (d) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const ACT_ICON = {
+    buat: SV('<path d="M12 5v14M5 12h14"/>'),
+    revisi: SV('<path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16l-1 4z"/>'),
+    cair: SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+    proses: SV('<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>')
+  };
   let actFilter = 'all';
 
   function relTime(t) {
