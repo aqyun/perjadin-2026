@@ -45,7 +45,7 @@ html body #tab-bbm .bbm-items-table th { font-size: 12px !important; }
 html body #tab-bbm .bbm-items-table td { font-size: 13.5px !important; }
 html body #tab-bbm .bbm-category-card { border-radius: 18px !important; }
 
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   html body #tab-sbm .card-title { font-size: 18px !important; }
   html body #tab-sbm .sbm-hero-title { font-size: 22px !important; }
   html body #tab-sbm .sbm-card-val { font-size: 21px !important; }
@@ -55,12 +55,12 @@ html body #tab-bbm .bbm-category-card { border-radius: 18px !important; }
 }
 
 /* Kartu hero SBM: kalau sempit, catatan turun ke bawah judul */
-@media (max-width: 1250px) {
+@media screen and (max-width: 1250px) {
   html body #tab-sbm .sbm-location-hero-card { flex-direction: column !important; align-items: stretch !important; }
   html body #tab-sbm .sbm-location-hero-note { max-width: none !important; }
 }
 
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   /* Tab BBM jadi satu baris tiga kolom */
   html body #tab-bbm .bbm-sub-nav { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 4px !important; }
   html body #tab-bbm .bbm-sub-nav-btn { flex-direction: column; justify-content: center; white-space: normal !important; text-align: center; padding: 8px 4px !important; min-height: 58px; line-height: 1.25; font-size: 11.5px !important; width: auto !important; }
@@ -101,7 +101,7 @@ html body #tab-bbm .bbm-category-card { border-radius: 18px !important; }
 #tab-bbm .bw-actions button { min-height: 48px; padding: 10px 22px; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; border: 1px solid var(--line, #e8eaee); background: var(--surface, #fff); color: inherit; }
 #tab-bbm .bw-actions .bw-next { background: #F4C842; border-color: #F4C842; color: #111; margin-left: auto; }
 #tab-bbm .bbm-sub-nav-btn:disabled { opacity: .4; cursor: not-allowed; }
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   #tab-bbm .bw-actions { margin-bottom: 150px; }
   #tab-bbm .bw-actions .bw-next { flex: 1; }
   #tab-bbm .bw-step span { font-size: 11.5px; }
@@ -131,7 +131,7 @@ html[data-theme="dark"] #tab-bbm .mp-pop button.on { background: #F4C842; color:
 #tab-bbm .bbm-doc-actions { display: flex !important; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; width: 100%; }
 #tab-bbm .bbm-doc-actions .bbm-doc-back { margin: 0 auto 0 0; }
 #tab-bbm .bbm-doc-month-control { display: flex !important; align-items: center; gap: 10px; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; height: auto !important; }
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   #tab-bbm .bbm-doc-actions .bbm-doc-back, #tab-bbm .bbm-doc-month-control { width: 100%; justify-content: center; margin: 0; }
   #tab-bbm .bbm-doc-month-control .mp { flex: 1; }
 }
@@ -141,7 +141,7 @@ html body #tab-input .alat-angkut-bar { display: flex !important; flex-direction
 html body #tab-input .alat-angkut-seg { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; width: 100% !important; max-width: none !important; }
 html body #tab-input .alat-angkut-pill { width: 100%; min-height: 44px; justify-content: center; text-align: center; }
 html body #tab-input .alat-angkut-preview { align-self: flex-start; margin: 0 !important; }
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   html body #tab-input .alat-angkut-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 18px !important; }
 }
 

@@ -47,20 +47,20 @@ html body #tab-riwayat .history-card[class*="card-method-"] .history-st-badge { 
 html body #tab-riwayat .history-card[class*="card-method-"] .history-metode-pill, html body #tab-riwayat .history-card[class*="card-method-"] .history-mak-pill {
   background: rgba(255,255,255,.1) !important; color: #f6e7b4 !important; border-color: rgba(212,175,55,.5) !important; }
 html body #tab-riwayat .history-card { --pt: 20px; --pr: 24px; --pl: 24px; padding: var(--pt) var(--pr) 20px var(--pl) !important; }
-@media (max-width: 720px) { html body #tab-riwayat .history-card { --pt: 12px; --pr: 12px; --pl: 14px; padding: var(--pt) var(--pr) 12px var(--pl) !important; } }
+@media screen and (max-width: 720px) { html body #tab-riwayat .history-card { --pt: 12px; --pr: 12px; --pl: 14px; padding: var(--pt) var(--pr) 12px var(--pl) !important; } }
 /* Label kecil (Cloud, Lokal, Perorangan/KDO, Sinkron Perdin, BBM terkait): alas terang supaya terbaca di kepala gelap */
 html body #tab-riwayat .history-card[class*="card-method-"] > .history-card-top :is(.history-cloud-pill, .history-local-pill, .history-bbm-pill, .history-perdin-sync-pill) {
   background: #fff8e1 !important; color: #3a2c05 !important; border: 1px solid #D4AF37 !important; opacity: 1 !important; }
 html body #tab-riwayat .history-card[class*="card-method-"] > .history-card-top :is(.history-cloud-pill, .history-local-pill, .history-bbm-pill, .history-perdin-sync-pill) * { color: #3a2c05 !important; opacity: 1 !important; }
 
 /* Daftar Pengajuan Terkini: tombol riwayat di paling kanan (desktop) */
-@media (min-width: 721px) {
+@media screen and (min-width: 721px) {
   html body #tab-dashboard .dashboard-recent-card > .card-head > .btn { margin-left: auto !important; }
 }
 
 /* Aktivitas Terbaru: angka dan keterangan pas di tengah kotak */
 html body #tab-dashboard .act-stat { display: flex !important; align-items: center !important; justify-content: center !important; gap: 10px; text-align: center; }
 html body #tab-dashboard .act-stat > :is(b, span) { margin: 0 !important; line-height: 1.2 !important; }
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   html body #tab-dashboard .act-stat { flex-direction: column; gap: 2px; }
 }

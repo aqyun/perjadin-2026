@@ -71,7 +71,7 @@ html body #tab-simulasi .sim-breakdown-list > * { animation: hdNaik .35s ease ba
   #tab-sbm *, #tab-simulasi *, #tab-sbm *::before, #tab-sbm *::after, #tab-simulasi *::before, #tab-simulasi *::after { animation: none !important; transition: none !important; }
 }
 
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   html body #tab-simulasi .sim-res-kpi-strip { grid-template-columns: minmax(0, 1fr) !important; }
 }
 
