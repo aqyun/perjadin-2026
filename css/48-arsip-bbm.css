@@ -52,3 +52,5 @@ html body :is(#tab-bbm, #tab-riwayat) .history-card.card-method-kkp.abx { --p1: 
 html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .abx-nilai strong { color: #f6d77a; }
 html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .abx-nilai small, html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .abx-alur li:not(.ok) { color: rgba(255,255,255,.88); }
 html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .abx-nilai b { background: rgba(255,255,255,.18); }
+/* Label "Lokal" di kepala kartu: teks digelapkan supaya kontrasnya cukup */
+html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-top .history-local-pill { background: #fff8e1 !important; color: #3a2c05 !important; opacity: 1 !important; }
