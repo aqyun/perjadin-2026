@@ -357,7 +357,7 @@ function openDkiTransportModal() {
   if (overlay) {
     overlay.classList.add('is-open');
   } else {
-    alert('⚠️ PERJALANAN DINAS DKI JAKARTA\n\nUntuk kegiatan perjalanan dinas di DKI Jakarta, komponen transport menggunakan tarif tetap Daftar Pengeluaran Riil (DPR) sebesar Rp 170.000 / orang secara default/otomatis sesuai ketentuan SBM, sehingga tidak dapat ditambah atau diedit dengan rincian transport manual.');
+    alert('⚠️ PERJALANAN DINAS DKI JAKARTA\n\nUntuk kegiatan perjalanan dinas di DKI Jakarta, komponen transport menggunakan tarif tetap Daftar Pengeluaran Riil (DPR) sebesar Rp 170.000 / orang / hari secara otomatis sesuai ketentuan SBM, sehingga tidak dapat ditambah atau diedit dengan rincian transport manual.');
   }
 }
 
@@ -435,6 +435,8 @@ function renderRincianTransportEditor(targetEmpId) {
 
   // Jika tujuan DKI JAKARTA (seluruh tujuan pegawai ini di dalam kota DKI): Transport otomatis tarif tetap DPR Rp 170.000
   if (isTripToDki(empId)) {
+    const hariDki = getEmpDkiDays(empId) || getEmpDays(empId).days || 1;
+    const totalDki = 'Rp ' + (170000 * hariDki).toLocaleString('id-ID');
     rowsContainer.innerHTML = `
       <div class="emp-trans-dki-notice" style="background: linear-gradient(135deg, rgba(37,99,235,0.06), rgba(59,130,246,0.12)); border: 1.5px solid rgba(59,130,246,0.35); border-radius: 12px; padding: 18px 20px; margin: 10px 0;">
         <div style="display: flex; align-items: flex-start; gap: 14px;">
@@ -442,17 +444,17 @@ function renderRincianTransportEditor(targetEmpId) {
           <div>
             <div style="font-weight: 700; font-size: 14px; color: #1e40af; margin-bottom: 5px;">Perjalanan Dinas Dalam Kota DKI Jakarta (Tarif Tetap DPR)</div>
             <p style="margin: 0 0 8px 0; font-size: 12.5px; color: #1e3a8a; line-height: 1.5;">
-              Sesuai ketentuan SBM TA 2026, biaya transport kegiatan di DKI Jakarta telah ditetapkan berupa <strong>Daftar Pengeluaran Riil (DPR) sebesar Rp 170.000 / orang</strong> secara default/otomatis.
+              Sesuai ketentuan SBM TA 2026, biaya transport kegiatan di DKI Jakarta telah ditetapkan berupa <strong>Daftar Pengeluaran Riil (DPR) sebesar Rp 170.000 / orang / hari</strong> secara otomatis.
             </p>
             <div style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 6px;">
-              🔒 Transport Terkunci: Default Rp 170.000 (Otomatis)
+              🔒 Transport Terkunci: ${hariDki} hari × Rp 170.000 = ${totalDki}
             </div>
           </div>
         </div>
       </div>
     `;
     if (summaryEl) {
-      summaryEl.innerHTML = `Transport DKI: <strong>Rp 170.000 (DPR Otomatis)</strong>`;
+      summaryEl.innerHTML = `Transport DKI: <strong>${totalDki} (DPR Otomatis)</strong>`;
     }
     return;
   }
@@ -1102,7 +1104,8 @@ function hitungBiaya(emp) {
   const representatif = representatifRate * days;
 
   // DPR otomatis Rp 170.000 hanya jika tujuan DKI JAKARTA
-  const dprVal = isEmpHasDki ? 170000 : 0;
+  const hariDki = isEmpHasDki ? (getEmpDkiDays(emp.id) || days) : 0;
+  const dprVal = 170000 * hariDki;
   const maxLegTiket = legs.length > 0 ? Math.max(...legs.map(l => l.sbm?.tiket || 0)) : (sbm?.tiket || 0);
   const tiketVal = document.getElementById('cbTiket')?.checked ? maxLegTiket : 0;
   const ticketCustomTotal = customCosts.filter(c => c.isTicket).reduce((sum, c) => sum + (c.amount || 0), 0);

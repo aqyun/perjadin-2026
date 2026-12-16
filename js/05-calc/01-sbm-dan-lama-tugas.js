@@ -672,6 +672,11 @@ function isEmpHasDkiNoUh(empId) {
   return legs.some(l => l.isDkiNoUh);
 }
 
+// Jumlah hari tugas di dalam kota DKI Jakarta (dasar DPR Rp 170.000 per hari)
+function getEmpDkiDays(empId) {
+  return getEmpDestinationLegs(empId).filter(l => l.isDkiNoUh).reduce((s, l) => s + (l.days || 0), 0);
+}
+
 function getEmpTujuanDisplay(empId) {
   const hasCustom = empId !== undefined && empId !== null && empTripDestinations.has(Number(empId));
   if (!hasCustom) {
@@ -1748,7 +1753,7 @@ function updateSBMPreview() {
   } else {
     document.getElementById('sbm_jkt').textContent = sbm.jktPP ? rp(sbm.jktPP) : '(tidak ada/dalam kota)';
     document.getElementById('sbm_taxi').textContent = isDkiNoUh ? '- (dalam kota)' : (sbm.taxi ? rp(sbm.taxi) : '-');
-    document.getElementById('sbm_dpr').textContent = isDkiJakarta ? `${rp(170000)} (otomatis)` : '- (hanya DKI Jakarta)';
+    document.getElementById('sbm_dpr').textContent = isDkiJakarta ? `${rp(170000)} per hari (otomatis)` : '- (hanya DKI Jakarta)';
   }
   document.getElementById('sbm_tiket').textContent = sbm.tiket ? rp(sbm.tiket) : '(tidak ada tiket pesawat)';
 
@@ -1766,7 +1771,7 @@ function updateSBMPreview() {
       noteJkt.setAttribute('title', 'Klik untuk membuka dokumen resmi PMK Hal 68 (Transport Jakarta ke Daerah Sekitar)');
     } else if (isDkiTarget) {
       noteJkt.style.display = 'block';
-      noteJkt.innerHTML = `*Khusus DKI Jakarta tidak mendapatkan uang harian. Tetapi, DPR yang dibayarkan sebesar Rp170.000 <span class="note-link">(Cek PMK Hal 69 ↗)</span>`;
+      noteJkt.innerHTML = `*Khusus DKI Jakarta tidak mendapatkan uang harian. Tetapi, DPR yang dibayarkan sebesar Rp170.000 per hari <span class="note-link">(Cek PMK Hal 69 ↗)</span>`;
       noteJkt.setAttribute('onclick', 'openPmkModal(69)');
       noteJkt.setAttribute('title', 'Klik untuk membuka dokumen resmi PMK Hal 69');
     } else {
@@ -1811,10 +1816,10 @@ function updateSbmWarnings() {
     const empSbm = getEmpSbm(id);
     if (!emp || !empSbm) return;
     const empHasDki = isEmpHasDkiNoUh(id);
-    const dprBase = empHasDki ? 170000 : 0;
+    const dprBase = empHasDki ? 170000 * Math.max(1, getEmpDkiDays(id)) : 0;
     if (empSbm.dpr > 0 && (dprBase > 0 || customCosts.some(item => item.kind === 'transport'))) {
       const transportExtra = customCosts.reduce((total, item) => total + (item.kind === 'transport' ? item.amounts[String(id)] || 0 : 0), 0);
-      const total = dprBase + transportExtra;
+      const total = transportExtra; // DPR DKI dihitung per hari, tidak ikut batas PP
       if (total > empSbm.dpr) {
         const detailNote = empSbm.isSekitarJakarta ? ` (One Way ${rp(empSbm.dprOneWay)} x 2 PP)` : '';
         items.push({
