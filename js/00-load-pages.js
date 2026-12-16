@@ -30,7 +30,7 @@
     "js/06-documents/01-render-nominatif-dan-rekap.js?v=20261209_03",
     "js/06-documents/02-render-rincian-per-orang.js?v=20261216_03",
     "js/06-documents/03-render-dpr-per-orang.js?v=20261216_02",
-    "js/06-documents/04-render-bbm.js?v=20261214_01",
+    "js/06-documents/04-render-bbm.js?v=20261216_91",
     "js/07-excel/01-ekspor-impor-excel.js?v=20261214_01",
     "js/07-excel/02-ekspor-bbm-excel.js?v=20261207_02",
     "js/08-ui/01-mode-tampilan.js?v=20261126_13",

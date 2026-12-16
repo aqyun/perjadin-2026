@@ -490,7 +490,7 @@ function renderBbmChecklistHtml(d) {
         <div>
           <div>Disetujui</div>
           <div style="font-weight: bold;">Pejabat Pembuat Komitmen</div>
-          <div style="height: 60px;"></div>
+          <div style="height: 76px;"></div>
           <div>${(typeof document !== 'undefined' && document.getElementById('cfg_ppkNama')?.value) || data.pejabat?.ppkNama || 'Emanuel Pati Libak, S.Pd., M.T.'}</div>
           <div>${formatNip((typeof document !== 'undefined' && document.getElementById('cfg_ppkNip')?.value) || data.pejabat?.ppkNip || '197512072010121001')}</div>
         </div>
@@ -498,7 +498,7 @@ function renderBbmChecklistHtml(d) {
         <div>
           <div style="font-weight: bold;">PPSPM</div>
           <div>(Pejabat Penanda Tangan SPM)</div>
-          <div style="height: 60px;"></div>
+          <div style="height: 76px;"></div>
           <div>${(typeof document !== 'undefined' && document.getElementById('cfg_ppspmNama')?.value) || data.pejabat?.ppspmNama || 'Mala Hayati Rahayu, S.E'}</div>
           <div>${formatNip((typeof document !== 'undefined' && document.getElementById('cfg_ppspmNip')?.value) || data.pejabat?.ppspmNip || '198408012009122003')}</div>
         </div>
@@ -506,13 +506,15 @@ function renderBbmChecklistHtml(d) {
         <div>
           <div>Jakarta,</div>
           <div class="bbm-signature-verifier-title" style="font-weight: bold;">Verifikator Pejabat Pembuat Komitmen</div>
-          <div style="height: 60px;"></div>
+          <div style="height: 76px;"></div>
+          <div style="display: inline-block; text-align: left;">
           <div>${(() => {
             const raw = (typeof document !== 'undefined' && document.getElementById('cfg_verifikatorNama')?.value) || data.pejabat?.verifikatorNama || '';
             const cleaned = String(raw).replace(/[ΓÇªrÇªÇª…]+/g, '').trim();
             return (cleaned && cleaned !== '-') ? cleaned : '..................................';
           })()}</div>
           <div>${formatNip((typeof document !== 'undefined' && document.getElementById('cfg_verifikatorNip')?.value) || data.pejabat?.verifikatorNip, 'NIP.')}</div>
+          </div>
         </div>
       </div>
     </div>

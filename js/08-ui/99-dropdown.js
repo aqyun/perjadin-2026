@@ -110,3 +110,24 @@
   window.addEventListener('scroll', e => { if (pop && !hp() && !pop.contains(e.target)) tutup(); }, true);
   window.addEventListener('resize', () => { if (pop && !hp()) tutup(); });
 })();
+
+/* Kode MAK: data lama dengan kode di luar daftar tetap dipertahankan, ditambahkan sebagai pilihan */
+(function () {
+  const asli = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  function jaga() {
+    const s = document.getElementById('mak');
+    if (!s || s.tagName !== 'SELECT' || s.dataset.jaga) return;
+    s.dataset.jaga = '1';
+    Object.defineProperty(s, 'value', {
+      configurable: true,
+      get() { return asli.get.call(this); },
+      set(v) {
+        v = String(v == null ? '' : v).trim();
+        if (v && ![...this.options].some(o => o.value === v)) this.add(new Option(v, v));
+        asli.set.call(this, v);
+      }
+    });
+  }
+  document.addEventListener('perdinku:modules-ready', jaga);
+  if (document.readyState !== 'loading') setTimeout(jaga, 0);
+})();

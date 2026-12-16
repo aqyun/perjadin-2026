@@ -207,16 +207,16 @@
             </div>
             <div class="form-group" data-field="mak">
               <label for="mak">MAK <span class="req-star">*</span></label>
-              <div class="field-control">
-                <input type="text" id="mak" value="524111" list="makList" oninput="if(document.getElementById('lk_jenisPerjalanan')) document.getElementById('lk_jenisPerjalanan').dataset.userEdited=''; syncJenisPerjalananFromMak(); if(typeof renderLembarKendali==='function')renderLembarKendali();">
+              <div class="field-control is-select">
+                <select id="mak" onchange="if(document.getElementById('lk_jenisPerjalanan')) document.getElementById('lk_jenisPerjalanan').dataset.userEdited=''; syncJenisPerjalananFromMak(); if(typeof renderLembarKendali==='function')renderLembarKendali();">
+                  <option value="">-- Pilih MAK --</option>
+                  <option value="524111" selected>524111 (Dinas Luar Kota)</option>
+                  <option value="524113">524113 (Dinas Dalam Kota)</option>
+                  <option value="524114">524114 (Rapat Dalam Kota)</option>
+                  <option value="524119">524119 (Rapat Luar Kota)</option>
+                </select>
                 <span class="field-inner-icon" title="Wajib diisi">!</span>
               </div>
-              <datalist id="makList">
-                <option value="524111">524111 (Dinas Luar Kota)</option>
-                <option value="524113">524113 (Dinas Dalam Kota)</option>
-                <option value="524114">524114 (Rapat Dalam Kota)</option>
-                <option value="524119">524119 (Rapat Luar Kota)</option>
-              </datalist>
               <span class="field-error-msg">MAK wajib diisi</span>
               <!-- <small class="field-tip" id="makDescHint">Akun: Kegiatan di luar kota &rarr; Lembar Kendali: Luar Kota</small> -->
             </div>
