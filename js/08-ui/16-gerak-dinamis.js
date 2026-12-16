@@ -69,7 +69,7 @@
   function watchAll() {
     watchHero(document.getElementById('dashHeroTotalDicairkan'));
     ['dashHoldValLS', 'dashHoldValKKP', 'dashHoldValBBM', 'dashHoldValProc',
-      'dashDonutTotal', 'kpiNominalDicairkan', 'simResGrandTotal'
+      'dashDonutTotal', 'kpiNominalDicairkan'
     ].forEach(id => watchText(document.getElementById(id)));
   }
 

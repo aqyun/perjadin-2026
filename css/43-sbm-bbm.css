@@ -144,3 +144,9 @@ html body #tab-input .alat-angkut-preview { align-self: flex-start; margin: 0 !i
 @media (max-width: 720px) {
   html body #tab-input .alat-angkut-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 18px !important; }
 }
+
+/* Daftar SPT: agenda panjang dipotong, tidak meluber keluar kartu */
+#tab-bbm .bw-list { grid-template-columns: minmax(0, 1fr); }
+#tab-bbm .bw-list button { width: 100%; min-width: 0; overflow: hidden; }
+#tab-bbm .bw-list span { flex: 1 1 0; }
+#tab-bbm .bw-list strong, #tab-bbm .bw-list small { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
