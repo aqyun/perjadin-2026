@@ -1,0 +1,146 @@
+/* Poles halaman Kamus Tarif SBM dan Reimburse BBM (tampilan saja).
+   Matikan: hapus <link> 43-sbm-bbm.css di index.html. */
+
+/* ===== Kamus Tarif SBM ===== */
+html body #tab-sbm .card-title { font-size: 22px !important; line-height: 1.25; }
+html body #tab-sbm .card-sub { font-size: 14px !important; }
+html body #tab-sbm .sbm-search-input { font-size: 16px !important; min-height: 52px; }
+html body #tab-sbm .sbm-filter-select { font-size: 15px !important; min-height: 48px; }
+html body #tab-sbm .sbm-field-label { font-size: 13px !important; font-weight: 700; }
+html body #tab-sbm .sbm-chips-label { font-size: 13px !important; }
+html body #tab-sbm .sbm-chip-btn { font-size: 13px !important; min-height: 36px; padding: 7px 16px !important; }
+html body #tab-sbm .sbm-hero-title { font-size: 30px !important; }
+html body #tab-sbm .sbm-hero-sub { font-size: 14px !important; }
+html body #tab-sbm .sbm-cat-title { font-size: 18px !important; }
+html body #tab-sbm .sbm-cat-sub { font-size: 13px !important; }
+html body #tab-sbm .sbm-card-label { font-size: 13.5px !important; }
+html body #tab-sbm .sbm-card-val { font-size: 26px !important; }
+html body #tab-sbm .sbm-card-item { border-radius: 20px !important; }
+html body #tab-sbm .sbm-category-group { margin-top: 26px; }
+html body #tab-sbm .sbm-category-grid { gap: 14px !important; }
+
+/* ===== Reimburse BBM ===== */
+/* Kartu atas: ringkas. Dua info statis (MAK & Output) disembunyikan; MAK sudah ada di judul. */
+html body #tab-bbm .bbm-hero-card { padding: 18px 20px !important; }
+html body #tab-bbm .bbm-hero-sub { display: none; }
+html body #tab-bbm .bbm-hero-title { font-size: 22px !important; }
+html body #tab-bbm .bbm-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; margin-top: 14px !important; gap: 12px !important; }
+html body #tab-bbm .bbm-kpi-item:nth-child(2), html body #tab-bbm .bbm-kpi-item:nth-child(3) { display: none !important; }
+html body #tab-bbm .bbm-kpi-item { padding: 14px 18px !important; }
+html body #tab-bbm .bbm-kpi-label { font-size: 12px !important; }
+html body #tab-bbm .bbm-kpi-val { font-size: 26px !important; }
+html body #tab-bbm .bbm-kpi-sub { display: none; }
+/* Tab alur: lebih jelas */
+html body #tab-bbm .bbm-sub-nav-btn { min-height: 48px; font-size: 14px !important; font-weight: 700; }
+/* Status SPT induk: lebih tenang */
+html body #tab-bbm .bbm-spt-live-card { padding: 16px 18px !important; }
+html body #tab-bbm .bbm-spt-lock-warning { background: #fff7db !important; border-color: #F4C842 !important; color: inherit !important; font-size: 13px !important; line-height: 1.55; }
+html body #tab-bbm .bbm-spt-lock-warning * { color: inherit !important; }
+html body #tab-bbm .bbm-spt-lock-warning .btn:first-child { background: #F4C842 !important; border-color: #F4C842 !important; color: #111 !important; }
+html[data-theme="dark"] body #tab-bbm .bbm-spt-lock-warning { background: #2c2510 !important; }
+/* Formulir & tabel: lebih terbaca */
+html body #tab-bbm .form-label { font-size: 13px !important; font-weight: 700; }
+html body #tab-bbm .form-control { font-size: 14px !important; min-height: 46px; }
+html body #tab-bbm .bbm-items-table th { font-size: 12px !important; }
+html body #tab-bbm .bbm-items-table td { font-size: 13.5px !important; }
+html body #tab-bbm .bbm-category-card { border-radius: 18px !important; }
+
+@media (max-width: 720px) {
+  html body #tab-sbm .card-title { font-size: 18px !important; }
+  html body #tab-sbm .sbm-hero-title { font-size: 22px !important; }
+  html body #tab-sbm .sbm-card-val { font-size: 21px !important; }
+  html body #tab-bbm .bbm-kpi-val { font-size: 20px !important; }
+  html body #tab-bbm .bbm-kpi-item { padding: 12px !important; }
+  html body #tab-bbm .bbm-sub-nav-btn { font-size: 12.5px !important; }
+}
+
+/* Kartu hero SBM: kalau sempit, catatan turun ke bawah judul */
+@media (max-width: 1250px) {
+  html body #tab-sbm .sbm-location-hero-card { flex-direction: column !important; align-items: stretch !important; }
+  html body #tab-sbm .sbm-location-hero-note { max-width: none !important; }
+}
+
+@media (max-width: 720px) {
+  /* Tab BBM jadi satu baris tiga kolom */
+  html body #tab-bbm .bbm-sub-nav { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 4px !important; }
+  html body #tab-bbm .bbm-sub-nav-btn { flex-direction: column; justify-content: center; white-space: normal !important; text-align: center; padding: 8px 4px !important; min-height: 58px; line-height: 1.25; font-size: 11.5px !important; width: auto !important; }
+  /* Tujuan populer SBM: satu baris geser samping */
+  html body #tab-sbm .sbm-chips-scroll { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+  html body #tab-sbm .sbm-chip-btn { flex: none; }
+  html body #tab-sbm .card-sub { display: none; }
+}
+
+/* ===== Alur dipandu BBM (js/08-ui/99-wizard-bbm.js) ===== */
+#tab-bbm .bw-hide { display: none !important; }
+#tab-bbm .bw-gate { display: none; }
+#tab-bbm .bw-locked > * { display: none !important; }
+#tab-bbm .bw-locked > .bw-gate { display: flex !important; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 32px 22px; border-radius: 24px; background: var(--surface, #fff); border: 1px solid var(--line, #e8eaee); }
+#tab-bbm .bw-gate-ic { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; background: #0f1115; color: #F4C842; }
+#tab-bbm .bw-gate-ic .ico { width: 28px; height: 28px; }
+#tab-bbm .bw-gate h3 { margin: 0; font-size: 20px; }
+#tab-bbm .bw-gate p { margin: 0; max-width: 460px; font-size: 14px; line-height: 1.55; color: var(--muted, #667085); }
+#tab-bbm .bw-gate button { font: inherit; cursor: pointer; color: inherit; }
+#tab-bbm .bw-main, #tab-bbm .bw-alt { min-height: 48px; padding: 10px 24px; border-radius: 999px; font-weight: 700 !important; border: 1px solid var(--line, #e8eaee); background: transparent; }
+#tab-bbm .bw-gate .bw-main { background: #F4C842; border-color: #F4C842; color: #111; }
+#tab-bbm .bw-list-title { font-size: 13px; font-weight: 700; margin-top: 6px; }
+#tab-bbm .bw-list { width: 100%; max-width: 560px; display: grid; gap: 8px; }
+#tab-bbm .bw-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--line, #e8eaee); background: transparent; min-height: 58px; }
+#tab-bbm .bw-list button:hover { border-color: #F4C842; }
+#tab-bbm .bw-list span { display: flex; flex-direction: column; min-width: 0; }
+#tab-bbm .bw-list small { font-size: 12.5px; opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tab-bbm .bw-list b { flex: none; font-size: 13px; }
+#tab-bbm .bw-nav { position: relative; display: flex; margin: 16px 0; padding: 16px 8px; border-radius: 20px; background: var(--surface, #fff); border: 1px solid var(--line, #e8eaee); scroll-margin-top: 90px; }
+#tab-bbm .bw-line { position: absolute; left: 17%; right: 17%; top: 34px; height: 4px; border-radius: 4px; background: var(--line, #e8eaee); }
+#tab-bbm .bw-fill { display: block; height: 100%; background: #F4C842; border-radius: 4px; transition: width .3s; }
+#tab-bbm .bw-step { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit; }
+#tab-bbm .bw-step b { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface, #fff); border: 3px solid var(--line, #e8eaee); }
+#tab-bbm .bw-step span { font-size: 13px; font-weight: 700; }
+#tab-bbm .bw-step.done b { background: #F4C842; border-color: #F4C842; color: #111; }
+#tab-bbm .bw-step.cur b { background: #0f1115; border-color: #0f1115; color: #F4C842; box-shadow: 0 0 0 5px rgba(244,200,66,.35); }
+#tab-bbm .bw-actions { display: flex; justify-content: space-between; gap: 10px; margin: 14px 0; }
+#tab-bbm .bw-actions button { min-height: 48px; padding: 10px 22px; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; border: 1px solid var(--line, #e8eaee); background: var(--surface, #fff); color: inherit; }
+#tab-bbm .bw-actions .bw-next { background: #F4C842; border-color: #F4C842; color: #111; margin-left: auto; }
+#tab-bbm .bbm-sub-nav-btn:disabled { opacity: .4; cursor: not-allowed; }
+@media (max-width: 720px) {
+  #tab-bbm .bw-actions { margin-bottom: 150px; }
+  #tab-bbm .bw-actions .bw-next { flex: 1; }
+  #tab-bbm .bw-step span { font-size: 11.5px; }
+}
+
+/* ===== Dokumen BBM: tombol Kembali & pemilih bulan (js/08-ui/99-bbm-dokumen.js) ===== */
+#tab-bbm .bbm-doc-back { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; margin: 0 0 12px; border-radius: 999px; border: 1px solid var(--line, #e8eaee); background: var(--surface, #fff); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+#tab-bbm .bbm-doc-back:hover { border-color: #F4C842; }
+#tab-bbm select.mp-native { display: none !important; }
+#tab-bbm .mp { position: relative; min-width: 190px; }
+#tab-bbm .mp-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 8px 16px; border-radius: 14px; border: 1.5px solid var(--line, #e8eaee); background: var(--surface, #fff); color: inherit; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+#tab-bbm .mp-btn:hover, #tab-bbm .mp-btn[aria-expanded="true"] { border-color: #F4C842; box-shadow: 0 0 0 3px rgba(244,200,66,.25); }
+#tab-bbm .mp-btn .ico { width: 18px; height: 18px; }
+#tab-bbm .mp-btn i { margin-left: auto; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+#tab-bbm .mp-pop { position: absolute; z-index: 60; top: calc(100% + 8px); left: 0; width: 260px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px; border-radius: 18px; background: #fff; border: 1px solid #e8eaee; box-shadow: 0 18px 40px -12px rgba(15,17,21,.28); }
+#tab-bbm .mp-pop[hidden] { display: none; }
+#tab-bbm .mp-pop.right { left: auto; right: 0; }
+#tab-bbm .mp-pop button { min-height: 42px; border: 0; border-radius: 12px; background: #f6f7f9; color: #111; font: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+#tab-bbm .mp-pop button:hover { background: #fdeeb8; }
+#tab-bbm .mp-pop button.on { background: #0f1115; color: #F4C842; }
+html[data-theme="dark"] #tab-bbm .mp-pop { background: #1b1e24; border-color: #2c3038; }
+html[data-theme="dark"] #tab-bbm .mp-pop button { background: #262a32; color: #fff; }
+html[data-theme="dark"] #tab-bbm .mp-pop button.on { background: #F4C842; color: #111; }
+#tab-bbm .bbm-doc-toolbar, #tab-bbm .bbm-doc-actions, #tab-bbm .bbm-doc-month-control { overflow: visible !important; }
+
+/* Tombol Kembali sebaris dengan tombol cetak; kotak bulan tanpa bingkai ganda */
+#tab-bbm .bbm-doc-actions { display: flex !important; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; width: 100%; }
+#tab-bbm .bbm-doc-actions .bbm-doc-back { margin: 0 auto 0 0; }
+#tab-bbm .bbm-doc-month-control { display: flex !important; align-items: center; gap: 10px; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; height: auto !important; }
+@media (max-width: 720px) {
+  #tab-bbm .bbm-doc-actions .bbm-doc-back, #tab-bbm .bbm-doc-month-control { width: 100%; justify-content: center; margin: 0; }
+  #tab-bbm .bbm-doc-month-control .mp { flex: 1; }
+}
+
+/* Input Perjalanan: pilihan Alat Angkut selebar formulir, keterangan di bawahnya */
+html body #tab-input .alat-angkut-bar { display: flex !important; flex-direction: column; align-items: stretch !important; gap: 8px; width: 100%; }
+html body #tab-input .alat-angkut-seg { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; width: 100% !important; max-width: none !important; }
+html body #tab-input .alat-angkut-pill { width: 100%; min-height: 44px; justify-content: center; text-align: center; }
+html body #tab-input .alat-angkut-preview { align-self: flex-start; margin: 0 !important; }
+@media (max-width: 720px) {
+  html body #tab-input .alat-angkut-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 18px !important; }
+}

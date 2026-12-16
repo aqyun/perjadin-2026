@@ -1009,7 +1009,7 @@ function buildBbmVirtualPencairanEntry(rec) {
  * Menggabungkan berkas Perjalanan Dinas & Berkas BBM yang memenuhi syarat Pencairan.
  * Ketentuan:
  * - Penugasan dalam kota DKI Jakarta (MAK 524113) tidak pernah diperlakukan sebagai Berkas BBM.
- * - BBM KDO Dinas masuk pencairan; BBM Perorangan hanya masuk pencairan s.d. sebelum 1 Desember 2026.
+ * - BBM KDO Dinas masuk pencairan dan BBM Perorangan sama-sama masuk pencairan.
  */
 function getUnifiedPencairanEntries(passedTripList = null) {
   const rawTrips = Array.isArray(passedTripList) ? passedTripList : getTripHistoryList();
@@ -1081,7 +1081,7 @@ function renderDashboardModule(passedList = null) {
     } else {
       elNominalDicairkan.innerHTML = `<div class="kpi-hint-total">Dana LS &amp; BBM Dibayarkan: <strong>${fmt(sumNominalDicairkan)}</strong></div>`;
     }
-    elNominalDicairkan.title = 'Menghitung total pencairan berkas LS Perdin dan Berkas BBM (khusus perorangan s.d. sebelum 1 Des 2026 & KDO Dinas). KKP non-tunai tidak dijumlahkan.';
+    elNominalDicairkan.title = 'Menghitung total pencairan berkas LS Perdin dan Berkas BBM (perorangan & KDO Dinas). KKP non-tunai tidak dijumlahkan.';
   }
 
   const elCountTotal = document.getElementById('kpiCountTotal');
@@ -1473,7 +1473,7 @@ function renderTripHistory(filterText = '') {
       `;
 
       const policyPill = `
-        <span class="history-cloud-pill history-bbm-pill" title="${item.isMixedKendaraan ? 'Gabungan Kendaraan Dinas Operasional (KDO) & Kendaraan Pribadi (Perorangan s.d. sebelum 1 Desember 2026)' : (item.isPerorangan ? 'Berkas BBM khusus perorangan (diperkenankan s.d. sebelum 1 Desember 2026)' : 'Kendaraan Dinas Operasional (KDO)')}">
+        <span class="history-cloud-pill history-bbm-pill" title="${item.isMixedKendaraan ? 'Gabungan Kendaraan Dinas Operasional (KDO) & Kendaraan Pribadi (Perorangan)' : (item.isPerorangan ? 'Berkas BBM khusus perorangan' : 'Kendaraan Dinas Operasional (KDO)')}">
           <svg class="ico" style="width:13px;height:13px;"><use href="#i-fuel"></use></svg>
           ${safePolicyLbl}
         </span>

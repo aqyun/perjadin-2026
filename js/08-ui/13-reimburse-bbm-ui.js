@@ -251,7 +251,7 @@ function setBbmKategori(val, preserveItemPlates = false) {
 
   if (!hasValidSpt) {
     renderBbmItemRows([]);
-    checkBbmDecemberRule();
+    updateBbmKategoriBadge();
     updateBbmUraianOtomatis();
     return;
   }
@@ -285,7 +285,7 @@ function setBbmKategori(val, preserveItemPlates = false) {
   renderBbmItemRows(currentItems);
   syncBbmTopKategoriFromRows();
 
-  checkBbmDecemberRule();
+  updateBbmKategoriBadge();
   updateBbmUraianOtomatis();
 }
 
@@ -335,7 +335,7 @@ async function initBbmModule() {
     }
 
     renderBbmHistoryTable();
-    checkBbmDecemberRule();
+    updateBbmKategoriBadge();
     updateBbmDocPreview();
   } catch (err) {
     console.error('Error initializing BBM module:', err);
@@ -601,7 +601,7 @@ function applyTripMetadataToBbmContext(trip) {
   const currentItems = collectBbmFormData().items;
   renderBbmItemRows(currentItems);
   updateBbmUraianOtomatis();
-  checkBbmDecemberRule();
+  updateBbmKategoriBadge();
 }
 
 function openLinkedPerdinFromBbm(e = null) {
@@ -818,7 +818,7 @@ function syncBbmFromActiveSpt(showToast = true, allowCreateDraft = true) {
   const currentItems = collectBbmFormData().items;
   renderBbmItemRows(currentItems);
 
-  checkBbmDecemberRule();
+  updateBbmKategoriBadge();
   updateBbmDocPreview();
 
   if (showToast && typeof showRefreshToast === 'function') {
@@ -827,11 +827,10 @@ function syncBbmFromActiveSpt(showToast = true, allowCreateDraft = true) {
 }
 
 /**
- * Validasi Aturan 2: Larangan Penggantian BBM Khusus Perorangan / Kendaraan Pribadi per 1 Desember 2026
+ * Perbarui label kategori kendaraan sesuai isi berkas
  */
-function checkBbmDecemberRule() {
+function updateBbmKategoriBadge() {
   const kat = document.getElementById('bbm_kategoriKendaraan')?.value || 'dinas';
-  const banner = document.getElementById('bbm_rule_december_banner');
   const badgeKategori = document.getElementById('bbm_kategori_badge');
 
   const items = [];
@@ -853,12 +852,11 @@ function checkBbmDecemberRule() {
     : {
         isPerorangan: kat === 'pribadi' || items.some(i => i.kategoriKendaraan === 'pribadi'),
         isMixed: items.some(i => i.kategoriKendaraan === 'dinas') && items.some(i => i.kategoriKendaraan === 'pribadi'),
-        eligiblePencairan: kat !== 'pribadi' || !items.some(i => i.tanggal >= '2026-12-01'),
+        eligiblePencairan: true,
         badgeLabel: kat === 'pribadi' ? 'Perorangan' : 'KDO Dinas'
       };
 
   if (!policy.isPerorangan) {
-    if (banner) banner.style.display = 'none';
     if (badgeKategori) {
       badgeKategori.textContent = 'Mobil Dinas / KDO (Masuk Pencairan)';
       badgeKategori.className = 'badge badge-success';
@@ -866,22 +864,10 @@ function checkBbmDecemberRule() {
     return true;
   }
 
-  if (!policy.eligiblePencairan) {
-    if (banner) banner.style.display = 'block';
-    if (badgeKategori) {
-      badgeKategori.textContent = policy.isMixed
-        ? 'Gabungan KDO + Perorangan ≥ 1 Des 2026 (Tidak Masuk Pencairan)'
-        : 'Perorangan ≥ 1 Des 2026 (Tidak Masuk Pencairan)';
-      badgeKategori.className = 'badge badge-danger';
-    }
-    return false;
-  }
-
-  if (banner) banner.style.display = 'none';
   if (badgeKategori) {
     badgeKategori.textContent = policy.isMixed
-      ? 'Gabungan KDO + Perorangan ≤ 30 Nov 2026 (Masuk Pencairan)'
-      : 'Perorangan s.d. 30 Nov 2026 (Masuk Pencairan)';
+      ? 'Gabungan KDO + Perorangan (Masuk Pencairan)'
+      : 'Perorangan (Masuk Pencairan)';
     badgeKategori.className = policy.isMixed ? 'badge badge-success' : 'badge badge-warning';
   }
   return true;
@@ -1321,7 +1307,7 @@ function onBbmItemKategoriChange(selectEl) {
 
   syncBbmTopKategoriFromRows();
   recalcBbmTotal();
-  checkBbmDecemberRule();
+  updateBbmKategoriBadge();
   updateBbmUraianOtomatis();
 }
 
@@ -1352,7 +1338,7 @@ function addBbmItemRow(preferredKat = null) {
     jumlah: ''
   });
   syncBbmTopKategoriFromRows();
-  checkBbmDecemberRule();
+  updateBbmKategoriBadge();
   recalcBbmTotal();
   if (typeof markBbmUnsaved === 'function') markBbmUnsaved(true);
 }
@@ -1368,7 +1354,7 @@ function removeBbmItemRow(btn) {
       if (tdNo) tdNo.textContent = i + 1;
     });
     syncBbmTopKategoriFromRows();
-    checkBbmDecemberRule();
+    updateBbmKategoriBadge();
     recalcBbmTotal();
   } else {
     alert('Minimal harus ada 1 baris pembelian BBM.');
@@ -1398,7 +1384,7 @@ function onBbmJumlahInput(inputEl, isBlur = false) {
 }
 
 function onBbmRowFieldChange() {
-  checkBbmDecemberRule();
+  updateBbmKategoriBadge();
   collectBbmFormData();
   updateBbmDocPreview();
 }
@@ -1632,12 +1618,7 @@ async function saveCurrentBbmRecord() {
 
   const policy = (typeof evaluateBbmPencairanPolicy === 'function')
     ? evaluateBbmPencairanPolicy(record)
-    : { isPerorangan: record.kategoriKendaraan === 'pribadi', eligiblePencairan: checkBbmDecemberRule(), badgeLabel: 'BBM' };
-
-  if (!policy.eligiblePencairan) {
-    const konfirm = await uiConfirmText('PERHATIAN KETENTUAN KEMENKEU / SETJEN:\nTerhitung mulai tanggal 1 Desember 2026, penggantian biaya (reimburse/klaim) pembelian BBM khusus PERORANGAN / KENDARAAN PRIBADI tidak lagi diperkenankan dan TIDAK AKAN MASUK PENCAIRAN.\n\nApakah Anda tetap ingin menyimpannya sebagai arsip non-pencairan di database?', { title: 'Perhatian ketentuan Kemenkeu / Setjen', confirmText: 'Tetap simpan' });
-    if (!konfirm) return false;
-  }
+    : { isPerorangan: record.kategoriKendaraan === 'pribadi', eligiblePencairan: updateBbmKategoriBadge(), badgeLabel: 'BBM' };
 
   // Ambil daftar existing untuk mendeteksi pembuatan baru vs revisi dan menjaga cloudId & track record
   const existingAll = getSavedBbmRecordsList();
@@ -1722,7 +1703,7 @@ async function saveCurrentBbmRecord() {
     record.createdBy = actor;
     record.status_berkas = policy.eligiblePencairan ? 'diproses' : 'non_pencairan';
     record.status = record.status_berkas;
-    const statusAwalText = policy.eligiblePencairan ? 'Diproses ke Satker (Masuk Pencairan)' : 'Arsip Non-Pencairan (≥ 1 Des 2026)';
+    const statusAwalText = policy.eligiblePencairan ? 'Diproses ke Satker (Masuk Pencairan)' : 'Arsip Non-Pencairan';
     record.revision_log = [{
       id: 'rev_bbm_init_' + Date.now(),
       at: nowIso,
@@ -1766,7 +1747,7 @@ async function saveCurrentBbmRecord() {
       if (savedCloudId) {
         showRefreshToast(
           'Berkas BBM Tersimpan di Database',
-          `Pengajuan BBM ${tipeLabel} sebesar ${formatRupiahMurni(normalized.nilaiTotal)} berhasil masuk ke Database Cloud${normalized.layakPencairan ? ' & Daftar Pencairan' : ' (Arsip Non-Pencairan ≥ 1 Des 2026)'}.`
+          `Pengajuan BBM ${tipeLabel} sebesar ${formatRupiahMurni(normalized.nilaiTotal)} berhasil masuk ke Database Cloud${normalized.layakPencairan ? ' & Daftar Pencairan' : ' (Arsip Non-Pencairan)'}.`
         );
       } else {
         showRefreshToast(
@@ -2019,7 +2000,7 @@ function updateBbmHistoryRoleNotice() {
       el.style.display = 'flex';
       el.innerHTML = `
         <svg class="ico"><use href="#i-check"></use></svg>
-        <span><strong>Akses ${user.role === 'admin' ? 'Administrator' : 'Role Khusus'} (${user.email}):</strong> Anda dapat menyimpan berkas BBM ke Database Cloud, memperbarui status pencairan (<em>Diproses ke Satker</em> &rarr; <em>Sudah Dicairkan</em>), dan memantau rekam jejak berkas. Khusus BBM perorangan berlaku s.d. sebelum <strong>1 Desember 2026</strong>.</span>
+        <span><strong>Akses ${user.role === 'admin' ? 'Administrator' : 'Role Khusus'} (${user.email}):</strong> Anda dapat menyimpan berkas BBM ke Database Cloud, memperbarui status pencairan (<em>Diproses ke Satker</em> &rarr; <em>Sudah Dicairkan</em>), dan memantau rekam jejak berkas.</span>
       `;
     } else {
       el.className = 'history-role-banner banner-guest';
@@ -2087,11 +2068,6 @@ async function toggleBbmPencairanStatus(bbmId, e = null) {
   const policy = (typeof evaluateBbmPencairanPolicy === 'function')
     ? evaluateBbmPencairanPolicy(item)
     : { eligiblePencairan: true, badgeLabel: 'BBM' };
-
-  if (!policy.eligiblePencairan) {
-    alert('Berkas BBM khusus Perorangan mulai tanggal 1 Desember 2026 tidak memenuhi syarat masuk pencairan (hanya berlaku s.d. sebelum 1 Desember 2026).');
-    return;
-  }
 
   const curStatus = item.status_berkas || 'diproses';
   const newStatus = (curStatus === 'dicairkan') ? 'diproses' : 'dicairkan';
@@ -2165,7 +2141,7 @@ function openBbmTrackRecordModal(bbmId, e = null) {
   const logs = Array.isArray(norm.revision_log) ? norm.revision_log : [];
 
   const statusBadge = !norm.layakPencairan
-    ? '<span class="badge badge-danger">Non-Pencairan (Perorangan ≥ 1 Des 2026)</span>'
+    ? '<span class="badge badge-danger">Non-Pencairan</span>'
     : (norm.status_berkas === 'dicairkan'
         ? '<span class="badge badge-success">Sudah Dicairkan</span>'
         : '<span class="badge badge-warning">Diproses ke Satker</span>');
@@ -2227,7 +2203,7 @@ function closeBbmTrackRecordModal() {
 window.closeBbmTrackRecordModal = closeBbmTrackRecordModal;
 
 /**
- * Render tabel daftar riwayat pengajuan BBM dengan Status Pencairan, Batas 1 Des 2026, Cloud Sync, & Track Record
+ * Render tabel daftar riwayat pengajuan BBM dengan Status Pencairan, Cloud Sync, & Track Record
  */
 function renderBbmHistoryTable() {
   const tbody = document.getElementById('bbm_history_tbody');
@@ -2347,13 +2323,13 @@ function renderBbmHistoryTable() {
       ? '<span class="history-cloud-pill" title="Tersimpan di Database Cloud PocketBase">&#9729;&#65039; Database</span>'
       : '<span class="history-local-pill" title="Belum tersinkron ke Database Cloud">&#128190; Lokal</span>';
 
-    const badgeText = item.policyBadgeLabel || (item.isPerorangan ? 'Perorangan ≤ 30 Nov' : 'KDO Dinas');
+    const badgeText = item.policyBadgeLabel || (item.isPerorangan ? 'Perorangan' : 'KDO Dinas');
     const policyCls = item.policyJenis === 'perorangan_expired'
       ? 'is-expired'
       : (item.isPerorangan ? 'is-perorangan' : 'is-kdo');
     const policyTitle = item.policyJenis === 'perorangan_expired'
-      ? 'Klaim perorangan ≥ 1 Des 2026 tidak masuk pencairan'
-      : (item.keteranganPencairan || (item.isPerorangan ? 'Khusus perorangan s.d. sebelum 1 Desember 2026 (Masuk Pencairan)' : 'Kendaraan Dinas Operasional (KDO) — Masuk Pencairan'));
+      ? 'Tidak masuk pencairan'
+      : (item.keteranganPencairan || (item.isPerorangan ? 'Kendaraan Perorangan (Masuk Pencairan)' : 'Kendaraan Dinas Operasional (KDO) — Masuk Pencairan'));
     const tipeBadge = `<span class="bbm-policy-pill ${policyCls}" title="${esc(policyTitle)}">${esc(badgeText)}</span>`;
 
     const linkedTrip = (typeof findLinkedPerjadinTrip === 'function')
@@ -2386,7 +2362,7 @@ function renderBbmHistoryTable() {
     let statusBadgeHtml = '';
     let statusActionBtn = '';
     if (!item.layakPencairan) {
-      statusBadgeHtml = `<span class="badge badge-danger" title="Mulai 1 Des 2026, BBM Perorangan tidak masuk pencairan">Non-Pencairan</span>`;
+      statusBadgeHtml = `<span class="badge badge-danger" title="Tidak masuk pencairan">Non-Pencairan</span>`;
     } else if (item.status_berkas === 'dicairkan') {
       statusBadgeHtml = `<span class="history-status-badge status-dicairkan" ${canEdit ? `onclick="toggleBbmPencairanStatus('${escId}', event)" style="cursor:pointer;" title="Klik untuk ubah status kembali ke Diproses ke Satker"` : ''}><svg class="ico" style="width:13px;height:13px;"><use href="#i-check"></use></svg><span>Sudah Dicairkan</span></span>`;
       if (canEdit) {

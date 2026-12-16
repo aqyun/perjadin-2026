@@ -103,7 +103,6 @@ function mergeTripItemsCleanly(existing, incoming) {
 // =====================================================================
 const BBM_CLOUD_STORAGE_KEY = 'perdinku_bbm_records_v1';
 const BBM_KDO_PLATES = ['B 2223 UKQ', 'B 2602 UYZ', 'B 2577 KRK', 'B 2223 URD'];
-const BBM_PERORANGAN_CUTOFF_DATE = '2026-12-01'; // Klaim perorangan hanya diperkenankan s.d. sebelum 1 Desember 2026
 
 function normalizePlateText(plate = '') {
   return String(plate || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -208,7 +207,7 @@ function isKdoItemOrPlate(item, fallbackPlat = '') {
 /**
  * Evaluasi kelayakan pencairan Berkas BBM:
  * - Kendaraan Dinas Operasional (KDO, plat resmi biro B 2223 UKQ / B 2602 UYZ / B 2577 KRK): Masuk pencairan (berlaku seterusnya).
- * - Khusus Perorangan / Kendaraan Pribadi (non-KDO): Hanya masuk pencairan s.d. sebelum 1 Desember 2026 (< 2026-12-01).
+ * - Perorangan / Kendaraan Pribadi (non-KDO): Masuk pencairan, tanpa batas tanggal.
  */
 function evaluateBbmPencairanPolicy(record = {}) {
   const kat = String(record.kategoriKendaraan || 'dinas').toLowerCase().trim() === 'pribadi' ? 'pribadi' : 'dinas';
@@ -254,12 +253,6 @@ function evaluateBbmPencairanPolicy(record = {}) {
   const isMixed = hasKdoItems && personalItems.length > 0;
   const isPerorangan = personalItems.length > 0;
 
-  const personalDates = personalItems
-    .map(it => String(it?.tanggal || '').trim())
-    .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
-  const checkDates = personalDates.length ? personalDates : allDates;
-  const isOverDec1Cutoff = isPerorangan && checkDates.some(d => d >= BBM_PERORANGAN_CUTOFF_DATE);
-
   if (!isPerorangan) {
     return {
       isPerorangan: false,
@@ -272,28 +265,16 @@ function evaluateBbmPencairanPolicy(record = {}) {
     };
   }
 
-  if (isOverDec1Cutoff) {
-    return {
-      isPerorangan: true,
-      isMixed,
-      policyJenis: 'perorangan_expired',
-      eligiblePencairan: false,
-      latestDate,
-      badgeLabel: isMixed ? 'KDO + Perorangan ≥ 1 Des' : 'Perorangan ≥ 1 Des 2026',
-      reason: 'Tidak masuk pencairan: Klaim BBM perorangan/kendaraan pribadi tidak diperkenankan terhitung mulai 1 Desember 2026'
-    };
-  }
-
   return {
     isPerorangan: true,
     isMixed,
     policyJenis: 'perorangan_valid',
     eligiblePencairan: true,
     latestDate,
-    badgeLabel: isMixed ? 'KDO + Perorangan ≤ 30 Nov' : 'Perorangan ≤ 30 Nov',
+    badgeLabel: isMixed ? 'KDO + Perorangan' : 'Perorangan',
     reason: isMixed
-      ? 'Gabungan KDO & Perorangan sebelum 1 Desember 2026 — Masuk Pencairan'
-      : 'BBM Khusus Perorangan sebelum 1 Desember 2026 — Masuk Pencairan'
+      ? 'Gabungan KDO & Perorangan — Masuk Pencairan'
+      : 'BBM Perorangan — Masuk Pencairan'
   };
 }
 window.evaluateBbmPencairanPolicy = evaluateBbmPencairanPolicy;

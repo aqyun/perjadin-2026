@@ -66,13 +66,13 @@
       <!-- 2. Sub-View Switcher Tabs Modern (Full width sejajar card di bawahnya) -->
       <div class="bbm-sub-nav no-print">
         <button type="button" class="bbm-sub-nav-btn active" id="btn_bbm_sub_form" onclick="switchBbmTabSubView('form')">
-          <svg class="ico"><use href="#i-edit"></use></svg> 1. Input Struk BBM
+          <svg class="ico"><use href="#i-edit"></use></svg> Input Struk
         </button>
         <button type="button" class="bbm-sub-nav-btn" id="btn_bbm_sub_docs" onclick="switchBbmTabSubView('docs')">
-          <svg class="ico"><use href="#i-file-lines"></use></svg> 2. Pratinjau &amp; Cetak Dokumen
+          <svg class="ico"><use href="#i-file-lines"></use></svg> Dokumen
         </button>
         <button type="button" class="bbm-sub-nav-btn" id="btn_bbm_sub_history" onclick="switchBbmTabSubView('history')">
-          <svg class="ico"><use href="#i-clipboard"></use></svg> 3. Arsip Riwayat BBM
+          <svg class="ico"><use href="#i-clipboard"></use></svg> Arsip
         </button>
       </div>
 
@@ -157,7 +157,7 @@
                 <span class="bbm-category-icon"><svg class="ico"><use href="#i-user"></use></svg></span>
                 <span class="bbm-category-info">
                   <h5>Mobil Pribadi Penugasan (Perorangan)</h5>
-                  <p>Masuk pencairan hanya s.d. sebelum 1 Des 2026</p>
+                  <p>Kendaraan pribadi untuk penugasan (Masuk Pencairan)</p>
                 </span>
               </button>
               <button type="button" class="bbm-category-card" id="bbm_cat_card_campuran" role="radio" aria-checked="false" onclick="setBbmKategori('campuran')">
@@ -167,10 +167,6 @@
                   <p>Gabung struk KDO &amp; kendaraan pribadi dalam 1 berkas</p>
                 </span>
               </button>
-            </div>
-            <div id="bbm_rule_december_banner" class="bbm-december-banner" style="display: none;">
-              <strong>Perhatian Ketentuan Kemenkeu / Setjen (Batas 1 Desember 2026):</strong>
-              <span>Terhitung mulai tanggal <strong>1 Desember 2026</strong>, penggantian biaya (reimburse/pencairan) pembelian BBM khusus <strong>Perorangan / Kendaraan Pribadi</strong> tidak lagi diperkenankan. Berkas ini tidak dapat dimasukkan ke daftar pencairan (hanya dapat disimpan sebagai arsip non-pencairan).</span>
             </div>
             <input type="hidden" id="bbm_kategoriKendaraan" value="dinas">
 
@@ -426,10 +422,9 @@
                 <button type="button" class="btn-filter-pill bbm-hist-filter-pill active" data-filter="all" onclick="setBbmHistoryFilter('all')">Semua (<span id="bbmFilterCountAll">0</span>)</button>
                 <button type="button" class="btn-filter-pill bbm-hist-filter-pill filter-pill-bbm" data-filter="pencairan" onclick="setBbmHistoryFilter('pencairan')">Masuk Pencairan (<span id="bbmFilterCountPencairan">0</span>)</button>
                 <button type="button" class="btn-filter-pill bbm-hist-filter-pill" data-filter="dinas" onclick="setBbmHistoryFilter('dinas')">KDO Dinas (<span id="bbmFilterCountDinas">0</span>)</button>
-                <button type="button" class="btn-filter-pill bbm-hist-filter-pill" data-filter="perorangan" onclick="setBbmHistoryFilter('perorangan')">Perorangan ≤ 30 Nov (<span id="bbmFilterCountPerorangan">0</span>)</button>
+                <button type="button" class="btn-filter-pill bbm-hist-filter-pill" data-filter="perorangan" onclick="setBbmHistoryFilter('perorangan')">Perorangan (<span id="bbmFilterCountPerorangan">0</span>)</button>
                 <button type="button" class="btn-filter-pill bbm-hist-filter-pill filter-pill-diproses" data-filter="diproses" onclick="setBbmHistoryFilter('diproses')">Diproses Satker (<span id="bbmFilterCountDiproses">0</span>)</button>
                 <button type="button" class="btn-filter-pill bbm-hist-filter-pill filter-pill-dicairkan" data-filter="dicairkan" onclick="setBbmHistoryFilter('dicairkan')">Sudah Dicairkan (<span id="bbmFilterCountDicairkan">0</span>)</button>
-                <button type="button" class="btn-filter-pill bbm-hist-filter-pill" data-filter="non_pencairan" onclick="setBbmHistoryFilter('non_pencairan')">Non-Pencairan ≥ 1 Des (<span id="bbmFilterCountNonPencairan">0</span>)</button>
               </div>
               
               <div class="history-toolbar bbm-history-toolbar">
