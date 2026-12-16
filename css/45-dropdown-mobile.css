@@ -1,0 +1,145 @@
+/* Daftar dropdown (js/08-ui/99-dropdown.js) */
+select.dd-terbuka { border-color: #F4C842 !important; box-shadow: 0 0 0 3px rgba(244,200,66,.3) !important; }
+.dd-latar { position: fixed; inset: 0; z-index: 100000; background: rgba(10,12,18,.45); }
+.dd-pop { position: fixed; z-index: 100001; display: flex; flex-direction: column; overflow: hidden; padding: 8px; border-radius: 18px; background: #fff; color: #111; border: 1px solid #e8eaee; box-shadow: 0 22px 48px -14px rgba(15,17,21,.32); animation: ddMuncul .18s ease; }
+@keyframes ddMuncul { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+.dd-judul { display: none; }
+.dd-cari { flex: none; width: 100%; margin: 0 0 6px; padding: 9px 12px; border-radius: 12px; border: 1px solid #e8eaee; background: #f6f7f9; color: inherit; font: inherit; font-size: 13.5px; outline: none; }
+.dd-cari:focus { border-color: #F4C842; }
+.dd-list { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.dd-grup { padding: 10px 12px 4px; font-size: 11px; font-weight: 800; text-transform: uppercase; opacity: .55; }
+.dd-list button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; font-size: 13.5px; font-weight: 600; text-align: left; cursor: pointer; }
+.dd-list button[hidden] { display: none; }
+.dd-list button:hover, .dd-list button:focus-visible { background: #fdf1c4; outline: none; }
+.dd-list button.on { background: #0f1115; color: #F4C842; }
+.dd-list button.on::after { content: "✓"; flex: none; }
+.dd-list button:disabled { opacity: .4; }
+html[data-theme="dark"] .dd-pop { background: #1b1e24; color: #f3f4f6; border-color: #2c3038; }
+html[data-theme="dark"] .dd-cari { background: #262a32; border-color: #2c3038; }
+html[data-theme="dark"] .dd-list button:hover { background: #333845; }
+html[data-theme="dark"] .dd-list button.on { background: #F4C842; color: #111; }
+.dd-pop.dd-sheet { left: 0; right: 0; bottom: 0; max-height: 70vh; border-radius: 22px 22px 0 0; padding: 14px 12px calc(14px + env(safe-area-inset-bottom)); animation: ddNaik .25s ease; }
+.dd-pop.dd-sheet .dd-judul { display: block; flex: none; padding: 0 4px 10px; font-size: 14px; font-weight: 800; }
+.dd-pop.dd-sheet .dd-list button { padding: 12px; }
+@keyframes ddNaik { from { transform: translateY(100%); } }
+
+/* ===== Ukuran ringkas khusus HP ===== */
+@media (max-width: 720px) {
+  /* Umum */
+  html body .tab-content .card { border-radius: 18px !important; margin-bottom: 12px !important; }
+  html body .tab-content .card-head { padding: 12px 14px !important; gap: 8px; }
+  html body .tab-content .card-body { padding: 14px !important; }
+  html body .tab-content .card-title { font-size: 15px !important; }
+  html body .tab-content .card-sub { font-size: 12px !important; }
+  html body .tab-content input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), html body .tab-content select { font-size: 13.5px !important; min-height: 40px !important; }
+  html body .tab-content textarea { font-size: 13.5px !important; }
+  html body .tab-content .form-grid { gap: 10px !important; }
+  html body .tab-content .form-group { margin-bottom: 8px; }
+  html body .tab-content .btn { min-height: 40px; padding: 8px 14px !important; font-size: 13px !important; }
+
+  /* Dashboard: tiga angka sebaris */
+  html body #tab-dashboard .dash-greeting-title, html body #tab-dashboard .dash-greeting-title * { font-size: 19px !important; }
+  html body #tab-dashboard .dashboard-kpi-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+  html body #tab-dashboard .kpi-card { padding: 12px 10px !important; min-height: 0 !important; border-radius: 16px !important; }
+  html body #tab-dashboard .kpi-card [id^="kpiCount"] { font-size: 22px !important; }
+  html body #tab-dashboard .dash-obsidian-card, html body #tab-dashboard #dashActivityCard { padding: 14px !important; }
+  html body #tab-dashboard #actStatToday, html body #tab-dashboard #actStatRev, html body #tab-dashboard #actStatCair { font-size: 18px !important; }
+
+  /* Kalender */
+  html body #tab-kalender #kalStatTotal, html body #tab-kalender #kalStatProc, html body #tab-kalender #kalStatDone { font-size: 19px !important; }
+
+  /* Kamus SBM: kartu tarif dua kolom */
+  html body #tab-sbm .sbm-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  html body #tab-sbm .sbm-card-item { padding: 12px !important; border-radius: 16px !important; min-height: 0 !important; }
+  html body #tab-sbm .sbm-card-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  html body #tab-sbm .sbm-card-val { font-size: 16px !important; line-height: 1.25; overflow-wrap: anywhere; }
+  html body #tab-sbm .sbm-card-label { font-size: 12px !important; }
+  html body #tab-sbm .sbm-card-unit { font-size: 11px !important; }
+  html body #tab-sbm .sbm-card-foot { flex-direction: column; align-items: flex-start; gap: 6px; }
+  html body #tab-sbm .sbm-cat-title { font-size: 14.5px !important; }
+  html body #tab-sbm .sbm-cat-sub { font-size: 11.5px !important; }
+  html body #tab-sbm .sbm-category-group { margin-top: 16px !important; }
+  html body #tab-sbm .sbm-location-hero-card { padding: 14px !important; gap: 10px !important; }
+  html body #tab-sbm .sbm-hero-title { font-size: 18px !important; }
+  html body #tab-sbm .sbm-hero-sub { display: none; }
+  html body #tab-sbm .sbm-location-hero-note { padding: 10px 12px !important; }
+  html body #tab-sbm .sbm-search-input { font-size: 13.5px !important; min-height: 42px !important; }
+
+  /* BBM & Berkas Rekap */
+  html body #tab-bbm .bbm-hero-card { padding: 14px !important; }
+  html body #tab-bbm .bbm-hero-title { font-size: 17px !important; }
+  html body #tab-bbm .bbm-hero-icon { width: 40px !important; height: 40px !important; }
+  html body #tab-bbm .bbm-kpi-val { font-size: 17px !important; }
+  html body #tab-bbm .bbm-kpi-item { padding: 10px !important; }
+  html body #tab-bbm .bbm-kpi-ic { display: none; }
+  html body #tab-bbm .bw-gate { padding: 20px 14px !important; gap: 10px !important; }
+  html body #tab-bbm .bw-gate h3 { font-size: 16px; }
+  html body #tab-bbm .bw-gate p { font-size: 12.5px; }
+  html body #tab-bbm .bw-gate-ic { width: 46px; height: 46px; }
+
+  /* Kalkulator */
+  html body #tab-simulasi .sim-section-card { padding: 14px !important; }
+  html body #tab-simulasi .sim-controls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  html body #tab-simulasi .sim-controls-grid > .sim-control-box:nth-child(n+3) { grid-column: 1 / -1; }
+  html body #tab-simulasi .sim-result-hero { padding: 16px !important; }
+  html body #tab-simulasi .sim-grand-total { font-size: 28px !important; }
+  html body #tab-simulasi .hd-donat { width: 104px; height: 104px; }
+}
+
+/* Panah dropdown tertutup: tidak pakai bawaan peramban */
+html body .tab-content select.sbm-filter-select { -webkit-appearance: none; appearance: none; padding-right: 38px !important;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%) !important;
+  background-position: calc(100% - 19px) 52%, calc(100% - 13px) 52% !important; background-size: 6px 6px !important; background-repeat: no-repeat !important; }
+
+@media (max-width: 720px) {
+  /* Kartu angka dashboard: tanpa ikon & keterangan supaya tidak bertumpuk */
+  html body #tab-dashboard .kpi-card .kpi-icon-wrap, html body #tab-dashboard .kpi-card .kpi-hint { display: none !important; }
+  html body #tab-dashboard .kpi-card .kpi-content { width: 100%; padding: 0 !important; }
+  html body #tab-dashboard .kpi-card .kpi-label { display: block; font-size: 11.5px !important; line-height: 1.3; min-height: 2.6em; }
+  html body #tab-dashboard .kpi-card .kpi-number { font-size: 22px !important; }
+  html body #tab-dashboard .kpi-card .kpi-unit { font-size: 11px !important; }
+
+  /* Input: tanggal berpasangan dua kolom */
+  html body #tab-input .form-grid:has(input[type="date"]) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  html body #tab-input .form-grid:has(input[type="date"]) > * { grid-column: 1 / -1; min-width: 0; }
+  html body #tab-input .form-grid > .form-group:has(input[type="date"]), html body #tab-input .form-grid > .form-group:has(input[type="date"]:not([id="tglST"])) { grid-column: auto; }
+  html body #tab-input input[type="date"] { padding-left: 10px !important; padding-right: 6px !important; }
+}
+
+@media (max-width: 720px) {
+  /* ===== Riwayat Perjalanan ===== */
+  html body #tab-riwayat .history-page-head .card-sub, html body #tab-riwayat .history-autosave-badge, html body #tab-riwayat .history-stats { display: none !important; }
+  html body #tab-riwayat .history-role-banner { padding: 8px 12px !important; margin-bottom: 8px !important; font-size: 12px !important; }
+  html body #tab-riwayat .history-role-banner .banner-text { line-height: 1.45 !important; }
+  html body #tab-riwayat .history-role-banner a { display: inline !important; min-height: 0 !important; padding: 0 !important; }
+  html body #tab-riwayat .history-console-bar { padding: 10px !important; gap: 8px !important; }
+  html body #tab-riwayat .history-filter-pill-row { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; gap: 6px !important; padding: 4px !important; }
+  html body #tab-riwayat .history-filter-pill-row .btn-filter-pill { flex: none !important; width: auto !important; min-height: 34px !important; padding: 6px 12px !important; font-size: 12px !important; white-space: nowrap; }
+  html body #tab-riwayat .history-filter-sep { display: none; }
+  html body #tab-riwayat .history-list-container { gap: 10px !important; }
+  html body #tab-riwayat .history-card { padding: 12px 12px 12px 14px !important; border-radius: 16px !important; margin: 0 !important; }
+  html body #tab-riwayat .history-card-top { gap: 6px !important; margin-bottom: 8px !important; }
+  html body #tab-riwayat .history-card-st { gap: 5px !important; }
+  html body #tab-riwayat .history-card-st > span { padding: 3px 8px !important; font-size: 11px !important; min-height: 0 !important; }
+  html body #tab-riwayat .history-card-date { font-size: 11.5px !important; }
+  html body #tab-riwayat .history-card-body { padding: 0 !important; }
+  html body #tab-riwayat .history-card-agenda { font-size: 13.5px !important; line-height: 1.4; margin: 0 0 8px !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  html body #tab-riwayat .history-meta-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px 10px !important; padding: 10px !important; margin: 0 !important; }
+  html body #tab-riwayat .history-meta-item { min-width: 0; padding: 0 !important; }
+  html body #tab-riwayat .history-meta-item .meta-val { font-size: 12.5px !important; line-height: 1.35; }
+  html body #tab-riwayat .history-revision-box { margin-top: 8px !important; }
+  html body #tab-riwayat .history-revision-toggle { padding: 6px 10px !important; min-height: 34px !important; font-size: 11.5px !important; }
+  html body #tab-riwayat .rev-latest-summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+  /* Tombol aksi: kisi 2 kolom, tombol utama selebar kartu */
+  html body #tab-riwayat .history-card-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; padding: 10px 0 0 !important; margin-top: 8px !important; }
+  html body #tab-riwayat .history-card-actions > * { display: contents; }
+  html body #tab-riwayat .history-card-actions .btn { display: inline-flex !important; justify-content: center; width: 100% !important; margin: 0 !important; min-height: 36px !important; padding: 6px 8px !important; font-size: 12px !important; }
+  html body #tab-riwayat .history-card-actions > .btn { display: inline-flex; }
+  html body #tab-riwayat .history-card-actions .btn-primary { grid-column: 1 / -1; }
+}
+
+@media (max-width: 720px) {
+  html body #tab-riwayat .history-card-actions .trip-pdf-btn-bundle { grid-column: auto !important; }
+  html body #tab-riwayat .history-revision-toggle .rev-role-tag, html body #tab-riwayat .history-revision-toggle .rev-latest-time { display: none; }
+  html body #tab-riwayat .history-revision-toggle { flex-wrap: nowrap !important; gap: 8px; }
+}
