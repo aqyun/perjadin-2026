@@ -3,11 +3,11 @@
 // =====================================================================
 const tabMeta = {
   input: ['Input Perjalanan', 'Formulir'],
-  bbm: ['Reimburse BBM Kendaraan Dinas', 'Pengadaan Barang & Jasa (MAK 523121)'],
+  bbm: ['Reimburse BBM', 'MAK 523121'],
   dashboard: ['Dashboard', 'Portal Pemantau'],
   riwayat: ['Riwayat Perjalanan Dinas', 'Arsip & Berkas'],
   kalender: ['Kalender Berkas', 'Jadwal & Arsip'],
-  sbm: ['Kamus & Cek Tarif SBM 2026', 'Standar Biaya Masukan'],
+  sbm: ['Kamus Tarif SBM', 'SBM 2026'],
   simulasi: ['Simulasi Perhitungan Perdin', 'Kalkulator Estimasi SBM 2026'],
   nominatif: ['Daftar Nominatif', 'Rekapitulasi'],
   'rekap-kuitansi': ['Rekap Kuitansi', 'Rekapitulasi'],
