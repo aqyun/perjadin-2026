@@ -660,7 +660,7 @@ function renderLembarKendali() {
         </div>
       </header>
 
-      <div class="lembar-kendali-section-title lembar-kendali-section-title-berkas">Tanggal Masuk Berkas: ${formatTgl(tanggalMasuk)}</div>
+      <div class="lembar-kendali-section-title lembar-kendali-section-title-berkas">Tanggal Masuk Berkas: ${tanggalMasuk ? formatTgl(tanggalMasuk) : ''}</div>
       <table class="lembar-kendali-meta">
         <colgroup>
           <col style="width:15%"><col style="width:14%"><col style="width:2%"><col style="width:33%">
@@ -730,7 +730,7 @@ function renderLembarKendali() {
         <div class="lk-sig-col">
           <div class="lk-sig-head">
             <strong>Disetujui</strong>
-            <div>${jabatanDuaBaris(ppkJabatan)}</div>
+            <div style="font-weight: bold;">${jabatanDuaBaris(ppkJabatan)}</div>
           </div>
           <div class="lembar-kendali-signature-space"></div>
           <div>${document.getElementById('cfg_ppkNama').value}</div>
