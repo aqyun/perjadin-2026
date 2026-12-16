@@ -1,0 +1,19 @@
+/* Panel pratinjau halaman (pasangan js/08-ui/99-pratinjau-halaman.js) */
+.pv-panel[hidden] { display: none !important; }
+.pv-panel { background: #eceef1; border: 1px solid var(--line, #e2e5ea); border-radius: 16px; padding: 10px; margin: 0 0 14px; }
+.pv-judul { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #4b5563; margin: 0 2px 8px; }
+.pv-daftar { display: flex; gap: 12px; overflow-x: auto; padding: 4px; }
+.pv-item { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; }
+.pv-kertas { position: relative; display: block; width: 118px; height: 160px; overflow: hidden; background: #fff; border-radius: 4px; box-shadow: 0 1px 6px rgba(0,0,0,.18); outline: 3px solid transparent; transition: outline-color .15s, transform .15s; }
+.pv-isi { position: absolute; top: 4px; left: 0; display: block; transform-origin: 0 0; pointer-events: none; text-align: left; color: #000; }
+.pv-isi > * { margin: 0 !important; box-shadow: none !important; }
+.pv-nama { max-width: 126px; font-size: 11.5px; font-weight: 600; color: #374151; text-align: center; line-height: 1.3; }
+.pv-item:hover .pv-kertas, .pv-item:focus-visible .pv-kertas { outline-color: #F4C842; transform: translateY(-2px); }
+.pv-item.on .pv-kertas { outline-color: #111; }
+.pv-item.on .pv-nama { color: #111; font-weight: 800; }
+@media screen and (min-width: 1200px) {
+  .pv-panel { position: fixed; top: 92px; left: 16px; bottom: 16px; width: 162px; margin: 0; z-index: 30; display: flex; flex-direction: column; }
+  .pv-daftar { flex: 1; flex-direction: column; align-items: center; overflow-x: hidden; overflow-y: auto; }
+  body.pv-ada .tab-content.active { padding-left: 178px; }
+}
+@media print { .pv-panel { display: none !important; } body.pv-ada .tab-content.active { padding-left: 0 !important; } }

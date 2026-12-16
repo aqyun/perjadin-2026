@@ -538,6 +538,11 @@ async function confirmResetPerjadinDraft() {
   if (!(await uiConfirm({ title: 'Kosongkan formulir?', message: msg, confirmText: 'Ya, kosongkan', danger: true }))) return;
 
   resetPerjadinForm(false);
+
+  // Langsung bawa ke halaman Input yang sudah kosong, mulai dari langkah 1
+  if (typeof showTab === 'function') showTab('input');
+  if (typeof window.wizardInputGo === 'function') window.wizardInputGo(1);
+  window.scrollTo(0, 0);
 }
 
 function initAutoSaveAndProtection() {
