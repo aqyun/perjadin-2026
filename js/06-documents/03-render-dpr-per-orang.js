@@ -304,7 +304,7 @@ function buildDPRLSHtml(emp, extraClass = '') {
         <td>
           <div class="dpr-uraian-title">Daftar Pengeluaran Riil</div>
           <div>${kotaAsal} - ${tujuan} (PP)</div>
-          <div>1 orang x 1 hari x @${dprAmount.toLocaleString('id-ID')}</div>
+          <div>1 orang x ${Math.round(dprAmount / 170000) || 1} hari x @${(dprAmount / (Math.round(dprAmount / 170000) || 1)).toLocaleString('id-ID')}</div>
         </td>
         <td class="dpr-jumlah">${rp(dprAmount)}</td>
       </tr>`;
@@ -474,7 +474,7 @@ function renderDPR() {
         <div style="font-size: 34px; margin-bottom: 12px;">📋</div>
         <div style="font-weight: 700; font-size: 16px; margin-bottom: 8px; color: #78350f;">Lembar DPR Perorangan Hanya Berlaku untuk Kegiatan di DKI Jakarta</div>
         <p style="margin: 0 0 14px 0; font-size: 13.5px; line-height: 1.6; color: #92400e;">
-          Berdasarkan ketentuan perjalanan dinas LS, lembar <strong>Daftar Pengeluaran Riil (DPR)</strong> hanya diterbitkan untuk perjalanan dinas dalam kota <strong>DKI Jakarta (Rp 170.000)</strong>.<br>
+          Berdasarkan ketentuan perjalanan dinas LS, lembar <strong>Daftar Pengeluaran Riil (DPR)</strong> hanya diterbitkan untuk perjalanan dinas dalam kota <strong>DKI Jakarta (Rp 170.000 per hari)</strong>.<br>
           Untuk perjalanan dinas luar kota/luar Jakarta, pertanggungjawaban biaya transport menggunakan kuitansi riil/nominatif dan tidak memerlukan lembar DPR.
         </p>
         <div style="display: inline-block; background: rgba(255,255,255,0.85); border: 1px solid #fde68a; border-radius: 8px; padding: 7px 16px; font-size: 12px; color: #b45309; font-weight: 500;">
@@ -501,7 +501,7 @@ function printDPR() {
   const isKKP = (document.getElementById('metodePembayaran')?.value || document.getElementById('lk_metodePembayaran')?.value || 'LS') === 'KKP';
   const isDki = typeof hasEmpDkiDpr === 'function' ? hasEmpDkiDpr(empId) : (typeof isTripToDki === 'function' ? isTripToDki(empId) : false);
   if (!isKKP && !isDki) {
-    const msg = 'Lembar DPR (LS) hanya diterbitkan untuk Perjalanan Dinas dalam kota DKI Jakarta (Rp 170.000) atau perjalanan dengan metode KKP.';
+    const msg = 'Lembar DPR (LS) hanya diterbitkan untuk Perjalanan Dinas dalam kota DKI Jakarta (Rp 170.000 per hari) atau perjalanan dengan metode KKP.';
     if (typeof showValidationToast === 'function') {
       showValidationToast([{ label: 'DPR' }], msg);
     } else {
@@ -527,7 +527,7 @@ function printAllDPR() {
     ? allEmps
     : allEmps.filter(emp => (typeof hasEmpDkiDpr === 'function' ? hasEmpDkiDpr(emp.id) : (typeof isTripToDki === 'function' ? isTripToDki(emp.id) : false)));
   if (!emps.length) {
-    const msg = 'Lembar DPR (LS) hanya diterbitkan untuk Perjalanan Dinas dalam kota DKI Jakarta (Rp 170.000) atau perjalanan dengan metode KKP.';
+    const msg = 'Lembar DPR (LS) hanya diterbitkan untuk Perjalanan Dinas dalam kota DKI Jakarta (Rp 170.000 per hari) atau perjalanan dengan metode KKP.';
     if (typeof showValidationToast === 'function') {
       showValidationToast([{ label: 'DPR' }], msg);
     } else {

@@ -209,7 +209,7 @@ function syncSimDestinationRules(sbm, cityObj) {
           <div class="sim-pagu-metrics">
             <div class="sim-pagu-item"><span>Uang Harian:</span> <strong>Rp 0 (Tanpa Uang Harian)</strong></div>
             <div class="sim-pagu-item"><span>Penginapan:</span> <strong>Rp 0 (0 Hari 0 Malam)</strong></div>
-            <div class="sim-pagu-item"><span>Total Biaya Penugasan:</span> <strong>Flat Rp 170.000 (DPR)</strong></div>
+            <div class="sim-pagu-item"><span>Total Biaya Penugasan:</span> <strong>Rp 170.000 per hari (DPR)</strong></div>
           </div>
         </div>
       `;
@@ -359,7 +359,7 @@ function getSimInputLimit(inputId) {
     const arahFactor = (transArah === 'berangkat' || transArah === 'pulang') ? 0.5 : 1.0;
     let baseCap = 0;
     if (isDkiLocal) {
-      baseCap = 170000;
+      baseCap = 170000 * Math.max(1, parseInt(document.getElementById('simHari')?.value, 10) || 1);
     } else if (isKepSeribu) {
       baseCap = 772000;
     } else if (isBodetabek && cityObj?.transportPP) {
@@ -380,7 +380,7 @@ function getSimInputLimit(inputId) {
     };
   }
   if (inputId === 'simLokalManual') {
-    const lokalSbmCap = isDkiLocal ? 170000 : ((isKepSeribu || isBodetabek) ? 0 : ((sbm.jktPP || 0) + (sbm.taxi || 0)));
+    const lokalSbmCap = isDkiLocal ? 170000 * Math.max(1, parseInt(document.getElementById('simHari')?.value, 10) || 1) : ((isKepSeribu || isBodetabek) ? 0 : ((sbm.jktPP || 0) + (sbm.taxi || 0)));
     const maxVal = lokalSbmCap > 0 ? lokalSbmCap : 1000000;
     return {
       max: maxVal,
@@ -540,7 +540,7 @@ function computeSimulasiData() {
       isDkiLocal: true,
       isKepSeribu: false,
       isBodetabek: false,
-      hari: 1,
+      hari,
       malam: 0,
       peserta: 1,
       golongan,
@@ -569,11 +569,11 @@ function computeSimulasiData() {
       cbTransport: true,
       transportArah: 'pp',
       transportMode: 'sbm',
-      transportLabel: 'DPR Transport Lokal DKI Jakarta (Flat)',
-      transportSub: 'Biaya flat seluruh penugasan dalam kota DKI Jakarta (PMK 32/2025)',
+      transportLabel: `DPR Transport Lokal DKI Jakarta (${hari} hari)`,
+      transportSub: 'Rp 170.000 per hari untuk penugasan dalam kota DKI Jakarta',
       transportSbmCapRate: 170000,
-      transportPerPerson: 170000,
-      transportTotal: 170000,
+      transportPerPerson: 170000 * hari,
+      transportTotal: 170000 * hari,
       transportExceed: 0,
       cbLokal: false,
       lokalMode: 'sbm',
@@ -587,11 +587,11 @@ function computeSimulasiData() {
       repTotal: 0,
       biayaLainPerPerson: 0,
       biayaLainTotal: 0,
-      transCombinedTotal: 170000,
+      transCombinedTotal: 170000 * hari,
       lainCombinedTotal: 0,
-      grandTotal: 170000,
-      avgPerPerson: 170000,
-      sbmCapTotal: 170000,
+      grandTotal: 170000 * hari,
+      avgPerPerson: 170000 * hari,
+      sbmCapTotal: 170000 * hari,
       exceedTotal: 0,
       formatRp
     };

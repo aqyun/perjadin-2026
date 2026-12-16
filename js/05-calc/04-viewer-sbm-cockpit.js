@@ -185,7 +185,7 @@ function onViewerSbmProvChange(provId, cityIdOrObj = null) {
       if (elUhUnit) elUhUnit.textContent = '/ Orang / Hari (Kep. Seribu PMK Hal 15)';
     } else if (isDkiNoUh) {
       elUh.textContent = `${formatRp(0)} (tidak dibayarkan)`;
-      if (elUhUnit) elUhUnit.textContent = 'Dalam kota: Tanpa Uang Harian (Flat Rp 170.000)';
+      if (elUhUnit) elUhUnit.textContent = 'Dalam kota: Tanpa Uang Harian (Rp 170.000 per hari)';
     } else {
       elUh.textContent = formatRp(sbm.uh || 0);
       if (elUhUnit) elUhUnit.textContent = '/ Orang / Hari (OH) Penuh 100%';
@@ -250,7 +250,7 @@ function onViewerSbmProvChange(provId, cityIdOrObj = null) {
   const elDpr = document.getElementById('vsbm_dpr');
   if (elDpr) {
     if (isDki) {
-      elDpr.textContent = `${formatRp(170000)}`;
+      elDpr.textContent = `${formatRp(170000)} / hari`;
     } else {
       elDpr.textContent = '- (khusus DKI Jakarta)';
     }
@@ -285,7 +285,7 @@ function onViewerSbmProvChange(provId, cityIdOrObj = null) {
       noticeBox.innerHTML = `
         <div class="sbm-notice-card notice-dki">
           <div class="notice-badge">🏛️ KETENTUAN PERJALANAN DALAM KOTA DKI JAKARTA (PMK HAL 69)</div>
-          <strong class="notice-headline">Uang Harian Rp 0 | Hotel Rp 0 | DPR Lokal Flat Rp 170.000</strong>
+          <strong class="notice-headline">Uang Harian Rp 0 | Hotel Rp 0 | DPR Lokal Rp 170.000 per hari</strong>
           <p class="notice-desc">Sesuai ketentuan, penugasan di wilayah DKI Jakarta tidak diberikan uang harian (biasa/diklat/fullboard) dan tanpa penginapan/hotel. Flat dibayarkan uang transport lokal (DPR) sebesar <strong>Rp 170.000</strong>.</p>
         </div>
       `;
