@@ -39,3 +39,9 @@
   html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-top, html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-body, html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-actions, :is(#tab-bbm, #tab-riwayat) .abx-hero { padding-left: 14px !important; padding-right: 14px !important; }
 }
 @media (prefers-reduced-motion: reduce) { :is(#tab-bbm, #tab-riwayat) .abx, :is(#tab-bbm, #tab-riwayat) .abx .btn { transition: none !important; transform: none !important; } }
+/* HP: tombol yang sendirian di barisnya melebar penuh */
+@media screen and (max-width: 720px) {
+  html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-actions { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
+  html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-actions > .btn { flex: 1 1 calc(50% - 4px) !important; width: auto !important; max-width: none !important; margin: 0 !important; justify-content: center; }
+  html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-actions > :is(.btn-primary, .btn-status-toggle, .bbm-card-del-btn, [onclick*="delete"], [onclick*="Delete"]) { flex-basis: 100% !important; }
+}
