@@ -83,12 +83,6 @@ html body #tab-bbm .bbm-category-card { border-radius: 18px !important; }
 #tab-bbm .bw-main, #tab-bbm .bw-alt { min-height: 48px; padding: 10px 24px; border-radius: 999px; font-weight: 700 !important; border: 1px solid var(--line, #e8eaee); background: transparent; }
 #tab-bbm .bw-gate .bw-main { background: #F4C842; border-color: #F4C842; color: #111; }
 #tab-bbm .bw-list-title { font-size: 13px; font-weight: 700; margin-top: 6px; }
-#tab-bbm .bw-list { width: 100%; max-width: 560px; display: grid; gap: 8px; }
-#tab-bbm .bw-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--line, #e8eaee); background: transparent; min-height: 58px; }
-#tab-bbm .bw-list button:hover { border-color: #F4C842; }
-#tab-bbm .bw-list span { display: flex; flex-direction: column; min-width: 0; }
-#tab-bbm .bw-list small { font-size: 12.5px; opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#tab-bbm .bw-list b { flex: none; font-size: 13px; }
 #tab-bbm .bw-nav { position: relative; display: flex; margin: 16px 0; padding: 16px 8px; border-radius: 20px; background: var(--surface, #fff); border: 1px solid var(--line, #e8eaee); scroll-margin-top: 90px; }
 #tab-bbm .bw-line { position: absolute; left: 17%; right: 17%; top: 34px; height: 4px; border-radius: 4px; background: var(--line, #e8eaee); }
 #tab-bbm .bw-fill { display: block; height: 100%; background: #F4C842; border-radius: 4px; transition: width .3s; }
@@ -146,7 +140,22 @@ html body #tab-input .alat-angkut-preview { align-self: flex-start; margin: 0 !i
 }
 
 /* Daftar SPT: agenda panjang dipotong, tidak meluber keluar kartu */
-#tab-bbm .bw-list { grid-template-columns: minmax(0, 1fr); }
-#tab-bbm .bw-list button { width: 100%; min-width: 0; overflow: hidden; }
-#tab-bbm .bw-list span { flex: 1 1 0; }
-#tab-bbm .bw-list strong, #tab-bbm .bw-list small { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Kartu pilihan SPT dari Riwayat */
+#tab-bbm .bw-list-title { font-size: 13px; font-weight: 700; margin-top: 8px; }
+#tab-bbm .bw-cards { width: 100%; max-width: 940px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 14px; text-align: left; }
+#tab-bbm .bw-gate .bw-card { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 18px 18px 16px; border-radius: 20px; border: 1px solid var(--line, #e8eaee); background: var(--surface, #fff); text-align: left; overflow: hidden; box-shadow: 0 2px 8px rgba(15, 17, 21, .05); transition: border-color .18s, box-shadow .18s, transform .18s; }
+#tab-bbm .bw-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, #F4C842, #c9971c); }
+#tab-bbm .bw-gate .bw-card:hover, #tab-bbm .bw-gate .bw-card:focus-visible { border-color: #F4C842; box-shadow: 0 12px 26px rgba(15, 17, 21, .12); transform: translateY(-3px); }
+#tab-bbm .bw-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+#tab-bbm .bw-card-head strong { font-size: 15.5px; overflow-wrap: anywhere; }
+#tab-bbm .bw-card-head em { display: inline-flex; align-items: center; gap: 5px; font-style: normal; font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: #fdf3d1; color: #6b4e00; white-space: nowrap; }
+#tab-bbm .bw-card .ico { width: 14px; height: 14px; flex: none; }
+#tab-bbm .bw-card-lok { display: flex; align-items: flex-start; gap: 7px; font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+#tab-bbm .bw-card-lok .ico { margin-top: 2px; color: #b8860b; }
+#tab-bbm .bw-card-agenda { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; line-height: 1.5; color: var(--muted, #667085); }
+#tab-bbm .bw-card-go { margin-top: auto; align-self: stretch; text-align: center; padding: 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #0f1115; color: #F4C842; }
+#tab-bbm .bw-card:hover .bw-card-go { background: #F4C842; color: #111; }
+html[data-theme="dark"] #tab-bbm .bw-card-head em { background: #3a2f0e; color: #ffe08a; }
+html[data-theme="dark"] #tab-bbm .bw-card-go { background: #23262d; }
+@media (prefers-reduced-motion: reduce) { #tab-bbm .bw-gate .bw-card { transition: none; transform: none !important; } }

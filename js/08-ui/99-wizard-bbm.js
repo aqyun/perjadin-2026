@@ -18,6 +18,24 @@
       .slice(0, 5);
   }
 
+  const tanggal = (a, b) => {
+    const f = (d, opt) => new Date(d + 'T12:00:00').toLocaleDateString('id-ID', opt);
+    if (!a) return '';
+    const penuh = { day: 'numeric', month: 'short', year: 'numeric' };
+    if (!b || b === a) return f(a, penuh);
+    return a.slice(0, 7) === b.slice(0, 7) ? `${+a.slice(8)}–${f(b, penuh)}` : `${f(a, { day: 'numeric', month: 'short' })} – ${f(b, penuh)}`;
+  };
+
+  function kartu(t) {
+    const tgl = tanggal(t.tglBerangkat, t.tglKembali);
+    const ikon = n => `<svg class="ico"><use href="#i-${n}"></use></svg>`;
+    return `<button type="button" class="bw-card" data-trip="${esc(t.id)}">` +
+      `<span class="bw-card-head"><strong>${esc(t.noST)}</strong>${tgl ? `<em>${ikon('calendar')}${esc(tgl)}</em>` : ''}</span>` +
+      `<span class="bw-card-lok">${ikon('map-pin')}<span>${esc(t.kotaTujuan || t.provinsiTujuan || 'Tujuan belum diisi')}</span></span>` +
+      (t.agenda ? `<span class="bw-card-agenda">${esc(t.agenda)}</span>` : '') +
+      '<span class="bw-card-go">Pakai SPT ini →</span></button>';
+  }
+
   function renderGate() {
     const tab1 = typeof getActiveTab1SptInfo === 'function' ? getActiveTab1SptInfo() : null;
     const list = trips();
@@ -26,8 +44,7 @@
       '<h3>Butuh SPT aktif dulu</h3>' +
       '<p>Berkas BBM satu bundel dengan SPT perjalanan dinas (luar DKI Jakarta). Pilih perjalanannya, lalu isi struk.</p>' +
       (tab1 ? `<button type="button" class="bw-main" data-act="tab1">Pakai SPT yang sedang diisi: ${esc(tab1.noST)} →</button>` : '') +
-      (list.length ? '<div class="bw-list-title">Atau pilih dari Riwayat</div><div class="bw-list">' + list.map(t =>
-        `<button type="button" data-trip="${esc(t.id)}"><span><strong>${esc(t.noST)}</strong><small>${esc(t.kotaTujuan || t.provinsiTujuan || '')}${t.agenda ? ' · ' + esc(t.agenda) : ''}</small></span><b>Pakai →</b></button>`).join('') + '</div>' : '') +
+      (list.length ? '<div class="bw-list-title">Atau pilih dari Riwayat</div><div class="bw-cards">' + list.map(kartu).join('') + '</div>' : '') +
       `<button type="button" class="${tab1 || list.length ? 'bw-alt' : 'bw-main'}" data-act="input">Isi perjalanan baru</button>`;
     gate.querySelectorAll('button').forEach(b => b.onclick = () => {
       if (b.dataset.trip) openOrCreateBbmForTrip(b.dataset.trip);
