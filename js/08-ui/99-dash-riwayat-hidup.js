@@ -37,10 +37,10 @@
     jeda = setTimeout(() => { urut = 0; }, 150);
     el.classList.add('dr-muncul');
     el.addEventListener('animationend', ev => { if (ev.target === el) el.classList.remove('dr-muncul'); });
-    el.querySelectorAll('.cost-text, .kpi-number').forEach(hitung);
+    el.querySelectorAll('.kpi-number').forEach(hitung);
   }), { threshold: .08 });
 
-  const SASARAN = '#historyListContainer > .history-card, #tab-dashboard .kpi-card, #tab-dashboard .dashboard-recent-table-wrap tbody tr';
+  const SASARAN = '#tab-dashboard .kpi-card';
   const pasang = () => document.querySelectorAll(SASARAN).forEach(el => { if (!el._dr) { el._dr = true; lihat.observe(el); } });
 
   document.addEventListener('pointermove', e => {
@@ -53,8 +53,8 @@
   }, { passive: true });
 
   document.addEventListener('pointerdown', e => {
-    const b = e.target.closest?.('#tab-dashboard button, #tab-riwayat button');
-    if (!b) return;
+    const b = e.target.closest?.('#tab-dashboard button');
+    if (!b || b.closest('.card')?.querySelector('.dashboard-recent-table-wrap')) return;
     if (getComputedStyle(b).position === 'static') b.classList.add('dr-riak-wadah'); else b.style.overflow = 'hidden';
     const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2;
     const i = document.createElement('i');
@@ -65,7 +65,7 @@
   }, { passive: true });
 
   function init() {
-    ['tab-dashboard', 'tab-riwayat'].forEach(id => {
+    ['tab-dashboard'].forEach(id => {
       const t = $(id);
       if (!t || t._drPantau) return;
       t._drPantau = true;

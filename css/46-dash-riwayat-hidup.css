@@ -1,8 +1,6 @@
 /* Dashboard & Riwayat: gerak dan interaksi, warna tema asli tidak diubah.
    Matikan: hapus <link> 46-dash-riwayat-hidup.css dan <script> 99-dash-riwayat-hidup.js di index.html. */
 @keyframes drMuncul { from { opacity: 0; transform: translateY(26px) scale(.96); } }
-@keyframes drGeser { from { opacity: 0; transform: translateX(-14px); } }
-@keyframes drDenyut { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
 @keyframes drGoyang { 25% { transform: rotate(-14deg) scale(1.14); } 60% { transform: rotate(9deg) scale(1.1); } }
 @keyframes drRiak { to { transform: scale(1); opacity: 0; } }
 
@@ -11,26 +9,19 @@
 
 /* Kartu miring mengikuti kursor */
 html body #tab-dashboard .kpi-card, html body #tab-dashboard .dash-obsidian-card, html body #tab-dashboard .dash-holdings-card { transition: transform .18s ease-out, box-shadow .25s ease; }
-html body #tab-riwayat .history-card { transition: transform .25s cubic-bezier(.3,1.6,.5,1), box-shadow .25s ease; }
 @media (hover: hover) {
   html body #tab-dashboard .kpi-card:hover { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px); box-shadow: 0 20px 32px -20px rgba(17,17,17,.4); }
   html body #tab-dashboard .dash-obsidian-card:hover, html body #tab-dashboard .dash-holdings-card:hover { transform: perspective(1100px) rotateX(calc(var(--rx, 0deg) * .4)) rotateY(calc(var(--ry, 0deg) * .4)); }
   html body #tab-dashboard .kpi-card:hover .kpi-icon-wrap { animation: drGoyang .6s ease; }
-  html body #tab-riwayat .history-card:hover { transform: translateY(-5px); box-shadow: 0 20px 34px -22px rgba(17,17,17,.4); }
-  html body #tab-riwayat .history-card-actions .btn:hover { transform: translateY(-3px); }
-  html body #tab-riwayat .history-card-actions .btn:hover .ico { animation: drGoyang .5s ease; }
-  html body #tab-riwayat .history-meta-item { transition: transform .2s ease; }
-  html body #tab-riwayat .history-meta-item:hover { transform: translateY(-3px); }
-  html body #tab-dashboard .dashboard-recent-table-wrap tbody tr { transition: transform .2s ease; }
-  html body #tab-dashboard .dashboard-recent-table-wrap tbody tr:hover { transform: translateX(6px); }
+  html body #tab-riwayat .history-card:hover { box-shadow: 0 20px 34px -22px rgba(17,17,17,.4); }
 }
 
-html body #tab-riwayat .history-status-badge.status-diproses .ico { animation: drDenyut 1.8s ease-in-out infinite; }
-html body #tab-riwayat .history-revision-timeline .rev-log-entry { animation: drGeser .3s ease backwards; }
-html body #tab-riwayat .history-revision-timeline .rev-log-entry:nth-child(2) { animation-delay: .06s; }
-html body #tab-riwayat .history-revision-timeline .rev-log-entry:nth-child(3) { animation-delay: .12s; }
-html body #tab-riwayat .history-revision-timeline .rev-log-entry:nth-child(n+4) { animation-delay: .18s; }
-html body #tab-riwayat .rev-chevron { display: inline-block; transition: transform .25s; }
+
+/* Tanpa gerak di Riwayat dan Daftar Pengajuan Terkini (termasuk efek lama saat pindah halaman) */
+html body #tab-riwayat :is(.card, .history-card), html body #tab-riwayat .history-card *,
+html body #tab-dashboard .card:has(.dashboard-recent-table-wrap), html body #tab-dashboard .card:has(.dashboard-recent-table-wrap) * { animation: none !important; transition: none !important; }
+html body #tab-riwayat :is(.history-card, .history-card .btn, .history-meta-item, .btn-filter-pill):hover,
+html body #tab-dashboard .dashboard-recent-table-wrap tr:hover, html body #tab-dashboard .card:has(.dashboard-recent-table-wrap):hover { transform: none !important; }
 
 /* Riak saat tombol ditekan */
 .dr-riak-wadah { position: relative; overflow: hidden; }
@@ -61,3 +52,15 @@ html body #tab-riwayat .history-card { --pt: 20px; --pr: 24px; --pl: 24px; paddi
 html body #tab-riwayat .history-card[class*="card-method-"] > .history-card-top :is(.history-cloud-pill, .history-local-pill, .history-bbm-pill, .history-perdin-sync-pill) {
   background: #fff8e1 !important; color: #3a2c05 !important; border: 1px solid #D4AF37 !important; opacity: 1 !important; }
 html body #tab-riwayat .history-card[class*="card-method-"] > .history-card-top :is(.history-cloud-pill, .history-local-pill, .history-bbm-pill, .history-perdin-sync-pill) * { color: #3a2c05 !important; opacity: 1 !important; }
+
+/* Daftar Pengajuan Terkini: tombol riwayat di paling kanan (desktop) */
+@media (min-width: 721px) {
+  html body #tab-dashboard .dashboard-recent-card > .card-head > .btn { margin-left: auto !important; }
+}
+
+/* Aktivitas Terbaru: angka dan keterangan pas di tengah kotak */
+html body #tab-dashboard .act-stat { display: flex !important; align-items: center !important; justify-content: center !important; gap: 10px; text-align: center; }
+html body #tab-dashboard .act-stat > :is(b, span) { margin: 0 !important; line-height: 1.2 !important; }
+@media (max-width: 720px) {
+  html body #tab-dashboard .act-stat { flex-direction: column; gap: 2px; }
+}
