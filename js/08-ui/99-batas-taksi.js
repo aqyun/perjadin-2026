@@ -85,7 +85,7 @@
         if (item.amountBatas) teks = `Dihitung tarif one-way ${rupiah(item.amountBatas)} (biaya riil ${rupiah(item.amountAsli)})`;
         else if (item.amount > batas && !BUKAN_TAKSI.test(item.name || '')) teks = `⚠️ Melebihi tarif sekali jalan${kena ? ' ' + kena[1] : ''} ${rupiah(batas)} (lebih ${rupiah(item.amount - batas)})`;
       }
-      let p = baris.querySelector('.bt-peringatan');
+      let p = baris.querySelector('.bt-peringatan:not(.bt-tanggal)');
       if (teks) {
         if (!p) { p = document.createElement('div'); p.className = 'bt-peringatan'; p.setAttribute('role', 'status'); baris.appendChild(p); }
         if (p.textContent !== teks) p.textContent = teks;
