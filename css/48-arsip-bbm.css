@@ -54,3 +54,6 @@ html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .abx-nilai small, html b
 html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .abx-nilai b { background: rgba(255,255,255,.18); }
 /* Label "Lokal" di kepala kartu: teks digelapkan supaya kontrasnya cukup */
 html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-top .history-local-pill { background: #fff8e1 !important; color: #3a2c05 !important; opacity: 1 !important; }
+/* Semua label kecil di kepala kartu (termasuk "Sinkron Perdin"): alas terang, teks gelap */
+html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-top :is(.history-cloud-pill, .history-local-pill, .history-bbm-pill, .history-perdin-sync-pill) { background: #fff8e1 !important; color: #3a2c05 !important; border: 1px solid #D4AF37 !important; opacity: 1 !important; text-decoration: none !important; }
+html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-top :is(.history-cloud-pill, .history-local-pill, .history-bbm-pill, .history-perdin-sync-pill) * { color: #3a2c05 !important; fill: none; opacity: 1 !important; }
