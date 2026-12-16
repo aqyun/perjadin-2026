@@ -45,3 +45,10 @@
   html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-actions > .btn { flex: 1 1 calc(50% - 4px) !important; width: auto !important; max-width: none !important; margin: 0 !important; justify-content: center; }
   html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-actions > :is(.btn-primary, .btn-status-toggle, .bbm-card-del-btn, [onclick*="delete"], [onclick*="Delete"]) { flex-basis: 100% !important; }
 }
+/* Warna kepala kartu: sedang dan kalem */
+html body :is(#tab-bbm, #tab-riwayat) .history-card.card-method-bbm.abx { --p1: #245c4b; --p2: #1b4a3c; }
+html body :is(#tab-bbm, #tab-riwayat) .history-card.card-method-ls.abx { --p1: #2e4a70; --p2: #243b5a; }
+html body :is(#tab-bbm, #tab-riwayat) .history-card.card-method-kkp.abx { --p1: #554368; --p2: #443554; }
+html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .abx-nilai strong { color: #f6d77a; }
+html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .abx-nilai small, html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .abx-alur li:not(.ok) { color: rgba(255,255,255,.88); }
+html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .abx-nilai b { background: rgba(255,255,255,.18); }
