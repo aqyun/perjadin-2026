@@ -24,7 +24,7 @@ html[data-theme="dark"] .dd-list button.on { background: #F4C842; color: #111; }
 @keyframes ddNaik { from { transform: translateY(100%); } }
 
 /* ===== Ukuran ringkas khusus HP ===== */
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   /* Umum */
   html body .tab-content .card { border-radius: 18px !important; margin-bottom: 12px !important; }
   html body .tab-content .card-head { padding: 12px 14px !important; gap: 8px; }
@@ -91,7 +91,7 @@ html body .tab-content select.sbm-filter-select { -webkit-appearance: none; appe
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%) !important;
   background-position: calc(100% - 19px) 52%, calc(100% - 13px) 52% !important; background-size: 6px 6px !important; background-repeat: no-repeat !important; }
 
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   /* Kartu angka dashboard: tanpa ikon & keterangan supaya tidak bertumpuk */
   html body #tab-dashboard .kpi-card .kpi-icon-wrap, html body #tab-dashboard .kpi-card .kpi-hint { display: none !important; }
   html body #tab-dashboard .kpi-card .kpi-content { width: 100%; padding: 0 !important; }
@@ -106,7 +106,7 @@ html body .tab-content select.sbm-filter-select { -webkit-appearance: none; appe
   html body #tab-input input[type="date"] { padding-left: 10px !important; padding-right: 6px !important; }
 }
 
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   /* ===== Riwayat Perjalanan ===== */
   html body #tab-riwayat .history-page-head .card-sub, html body #tab-riwayat .history-autosave-badge, html body #tab-riwayat .history-stats { display: none !important; }
   html body #tab-riwayat .history-role-banner { padding: 8px 12px !important; margin-bottom: 8px !important; font-size: 12px !important; }
@@ -138,7 +138,7 @@ html body .tab-content select.sbm-filter-select { -webkit-appearance: none; appe
   html body #tab-riwayat .history-card-actions .btn-primary { grid-column: 1 / -1; }
 }
 
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   html body #tab-riwayat .history-card-actions .trip-pdf-btn-bundle { grid-column: auto !important; }
   html body #tab-riwayat .history-revision-toggle .rev-role-tag, html body #tab-riwayat .history-revision-toggle .rev-latest-time { display: none; }
   html body #tab-riwayat .history-revision-toggle { flex-wrap: nowrap !important; gap: 8px; }

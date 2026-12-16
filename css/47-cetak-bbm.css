@@ -1,0 +1,23 @@
+/* Cetak berkas BBM mengikuti cetakan asli kantor: A4, margin bawaan, lebar isi 645px, tepat 3 halaman. */
+@media print {
+  /* Hanya berkas yang dicetak: elemen lain yang lebar membuat browser mengecilkan seluruh halaman */
+  html body.print-bbm *:not(:has(#bbm_document_render_target), #bbm_document_render_target, #bbm_document_render_target *) { display: none !important; }
+  html body.print-bbm, html body.print-bbm *:has(#bbm_document_render_target), html body.print-bbm #bbm_document_render_target {
+    display: block !important; position: static !important; float: none !important; transform: none !important; zoom: 1 !important;
+    width: auto !important; min-width: 0 !important; max-width: none !important; min-height: 0 !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: visible !important;
+  }
+  html body.print-bbm #tab-bbm .bbm-doc-render-area .bbm-paper {
+    width: 645px !important;
+    max-width: 645px !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    min-height: 0 !important;
+    margin: 0 auto !important;
+    padding: 12mm 0 0 !important;
+  }
+  html body.print-bbm #tab-bbm .bbm-doc-render-area .bbm-paper.bbm-paper-checklist { padding-top: 9mm !important; width: 665px !important; max-width: 665px !important; }
+  html body.print-bbm #tab-bbm .bbm-doc-render-area .bbm-paper:has(.bbm-kuitansi-border-box) { padding-top: 15mm !important; }
+  html body.print-bbm #tab-bbm .bbm-kuitansi-border-box { break-inside: avoid; }
+  html body.print-bbm #tab-bbm .bbm-kuitansi-border-box h2 { font-size: 16px !important; }
+}
