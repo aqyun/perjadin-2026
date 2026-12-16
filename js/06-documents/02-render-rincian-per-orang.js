@@ -524,6 +524,11 @@ function buildRincianHtml(emp) {
     if (transportCosts.length) {
       const hasDates = transportCosts.some(t => t.date);
       let detailRows = '';
+      // Baris yang melebihi tarif taksi sekali jalan diberi keterangan (ikut tercetak)
+      const ketTarif = item => {
+        const batas = item.oneWay || (typeof window.batasSekaliJalan === 'function' ? window.batasSekaliJalan(item, sbm) : 0);
+        return batas ? `<br><strong>Tarif one-way ${rp(batas)}</strong>` : '';
+      };
       let subRowCount = 1; // starts with 1 for the "Rincian Transport:" label row
       if (hasDates) {
         const groups = {};
@@ -569,7 +574,7 @@ function buildRincianHtml(emp) {
             const isLast = itemIndex === totalItems;
             const route = [item.pickup, item.dropoff].filter(Boolean).join(' - ');
             const paddingLeft = dateKey !== 'tanpa_tanggal' ? '28px' : '24px';
-            return `<tr class="rincian-item-sub${isLast ? ' rincian-item-last' : ''}"><td class="live-editable" contenteditable="true" style="padding-left: ${paddingLeft};"><em>${escHtml(item.name)}</em></td><td class="tr live-editable" contenteditable="true"><em>${rp(item.amount)}</em></td><td class="live-editable" contenteditable="true">${escHtml(route)}</td></tr>`;
+            return `<tr class="rincian-item-sub${isLast ? ' rincian-item-last' : ''}"><td class="live-editable" contenteditable="true" style="padding-left: ${paddingLeft};"><em>${escHtml(item.name)}</em></td><td class="tr live-editable" contenteditable="true"><em>${rp(item.amount)}</em></td><td class="live-editable" contenteditable="true">${escHtml(route)}${ketTarif(item)}</td></tr>`;
           }).join('');
 
           return headerHtml + itemsHtml;
@@ -579,7 +584,7 @@ function buildRincianHtml(emp) {
         detailRows = transportCosts.map((item, idx) => {
           const isLast = idx === transportCosts.length - 1;
           const route = [item.pickup, item.dropoff].filter(Boolean).join(' - ');
-          return `<tr class="rincian-item-sub${isLast ? ' rincian-item-last' : ''}"><td class="live-editable" contenteditable="true" style="padding-left: 24px;"><em>${escHtml(item.name)}</em></td><td class="tr live-editable" contenteditable="true"><em>${rp(item.amount)}</em></td><td class="live-editable" contenteditable="true">${escHtml(route)}</td></tr>`;
+          return `<tr class="rincian-item-sub${isLast ? ' rincian-item-last' : ''}"><td class="live-editable" contenteditable="true" style="padding-left: 24px;"><em>${escHtml(item.name)}</em></td><td class="tr live-editable" contenteditable="true"><em>${rp(item.amount)}</em></td><td class="live-editable" contenteditable="true">${escHtml(route)}${ketTarif(item)}</td></tr>`;
         }).join('');
       }
       const totalRows = 1 + subRowCount;

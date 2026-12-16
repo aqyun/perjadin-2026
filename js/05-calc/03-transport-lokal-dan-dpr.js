@@ -819,7 +819,8 @@ function hitungBiaya(emp) {
       isTicket: false,
       pickup: t.pickup || '',
       dropoff: t.dropoff || '',
-      date: t.date || ''
+      date: t.date || '',
+      oneWay: t.amountBatas && t.amount === t.amountBatas ? t.amountBatas : 0
     }));
 
   // Global custom costs (if any configured from customCostList)
