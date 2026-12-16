@@ -1,0 +1,41 @@
+/* Kartu Arsip BBM & Riwayat (pasangan js/08-ui/99-arsip-bbm.js). Gerak hanya saat disentuh. */
+@media screen {
+  html body :is(#tab-bbm, #tab-riwayat) .history-card.abx { padding: 0 !important; gap: 0 !important; overflow: hidden; border: 1px solid var(--line, #e8eaee) !important; border-radius: 22px; transition: transform .18s, box-shadow .18s, border-color .18s; }
+  html body :is(#tab-bbm, #tab-riwayat) .history-card.abx::before { display: none; }
+  html body :is(#tab-bbm, #tab-riwayat) .history-card.abx:hover { transform: translateY(-3px); border-color: #F4C842 !important; box-shadow: 0 16px 34px rgba(5, 26, 19, .18); }
+  html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-top { margin: 0 !important; padding: 16px 20px 12px !important; border-bottom: 0 !important; border: 0 !important; background: var(--p1, #0d4534) !important; }
+  html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-date, html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-date * { color: #e9dcb3 !important; }
+  html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-st-badge { background: #F4C842 !important; color: #14110a !important; border-color: #F4C842 !important; }
+  html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-mak-pill { background: rgba(255,255,255,.12) !important; border-color: rgba(255,255,255,.22) !important; color: #fff !important; }
+  html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-status-badge[onclick]:hover { filter: brightness(1.08); box-shadow: 0 0 0 3px rgba(244,200,66,.45); }
+
+  :is(#tab-bbm, #tab-riwayat) .abx-hero { margin: 0; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; padding: 6px 20px 20px; background: linear-gradient(180deg, var(--p1, #0d4534) 0%, var(--p2, #061f17) 100%); color: #fff; border-bottom: 3px solid #F4C842; }
+  :is(#tab-bbm, #tab-riwayat) .abx-nilai small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.72); }
+  :is(#tab-bbm, #tab-riwayat) .abx-nilai strong { display: block; margin: 2px 0 8px; font-size: 30px; line-height: 1.15; color: #ffd966; font-variant-numeric: tabular-nums; }
+  :is(#tab-bbm, #tab-riwayat) .abx-nilai span { display: flex; flex-wrap: wrap; gap: 6px; }
+  :is(#tab-bbm, #tab-riwayat) .abx-nilai b { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.1); color: #fff; }
+  :is(#tab-bbm, #tab-riwayat) .abx-alur { display: flex; flex: 1 1 260px; max-width: 380px; margin: 0; padding: 0; list-style: none; }
+  :is(#tab-bbm, #tab-riwayat) .abx-alur li { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; text-align: center; color: rgba(255,255,255,.6); }
+  :is(#tab-bbm, #tab-riwayat) .abx-alur li + li::before { content: ''; position: absolute; top: 13px; right: 50%; width: 100%; height: 3px; background: rgba(255,255,255,.14); }
+  :is(#tab-bbm, #tab-riwayat) .abx-alur li.ok + li.ok::before { background: #F4C842; }
+  :is(#tab-bbm, #tab-riwayat) .abx-alur i { position: relative; z-index: 1; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; background: var(--p2, #15392c); border: 2px solid rgba(255,255,255,.2); }
+  :is(#tab-bbm, #tab-riwayat) .abx-alur li.ok { color: #fff; }
+  :is(#tab-bbm, #tab-riwayat) .abx-alur li.ok i { background: #F4C842; border-color: #F4C842; color: #14110a; }
+  :is(#tab-bbm, #tab-riwayat) .abx-proses .abx-alur li:nth-child(2) i { box-shadow: 0 0 0 5px rgba(244,200,66,.25); }
+  :is(#tab-bbm, #tab-riwayat) .abx-tolak { padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: #5c1f1f; color: #ffd9d9; }
+
+  html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-body { padding: 16px 20px 4px !important; }
+  html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-meta-grid { display: none !important; }
+  html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-agenda { margin-top: 0; }
+  :is(#tab-bbm, #tab-riwayat) .abx .emp-pill[data-ini] { display: inline-flex; align-items: center; gap: 8px; padding-left: 4px !important; }
+  :is(#tab-bbm, #tab-riwayat) .abx .emp-pill[data-ini]::before { content: attr(data-ini); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 800; background: var(--p1, #0d4534); color: #ffd966; }
+  html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-actions { padding: 12px 20px 18px !important; margin: 0 !important; border: 0; }
+  :is(#tab-bbm, #tab-riwayat) .abx .history-card-actions .btn { transition: transform .15s; }
+  :is(#tab-bbm, #tab-riwayat) .abx .history-card-actions .btn:hover { transform: translateY(-2px); }
+}
+@media screen and (max-width: 620px) {
+  :is(#tab-bbm, #tab-riwayat) .abx-nilai strong { font-size: 24px; }
+  :is(#tab-bbm, #tab-riwayat) .abx-alur { flex-basis: 100%; max-width: none; }
+  html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-top, html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-body, html body :is(#tab-bbm, #tab-riwayat) .history-card.abx .history-card-actions, :is(#tab-bbm, #tab-riwayat) .abx-hero { padding-left: 14px !important; padding-right: 14px !important; }
+}
+@media (prefers-reduced-motion: reduce) { :is(#tab-bbm, #tab-riwayat) .abx, :is(#tab-bbm, #tab-riwayat) .abx .btn { transition: none !important; transform: none !important; } }
