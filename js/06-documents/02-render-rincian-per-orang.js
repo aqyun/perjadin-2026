@@ -117,7 +117,8 @@ function buildRincianHtml(emp) {
     ? `${uhDisplayDays} hari &nbsp; X &nbsp; ${rp(uhAppliedRate)} / hari`
     : `${uhDisplayDays} hari &nbsp; X &nbsp; ${rp(b.uhBaseRate)}`;
 
-  const uhKeterangan = b.jenisKeg === 'fullboard'
+  const uhHariNote = b.uhPaidReduced ? `Uang harian dibayarkan ${b.uhDays} dari ${b.uhTripDays} hari` : '';
+  const uhKeteranganDasar = b.jenisKeg === 'fullboard'
     ? 'Paket Fullboard'
     : b.jenisKeg === 'diklat'
     ? 'Diklat / Pelatihan'
@@ -127,6 +128,7 @@ function buildRincianHtml(emp) {
         b.uhDaysSewa > 0 ? `Sewa Kendaraan selama ${b.uhDaysSewa} Hari` : ''
       ].filter(Boolean).join('; ')
     : (is60 ? facilityDescription : '');
+  const uhKeterangan = [uhKeteranganDasar, uhHariNote].filter(Boolean).join('; ');
 
   if (cbUH && (b.uhGross > 0 || b.uh > 0)) {
     const hasMultiDisplayRows = !!(b.isMultiProv && Array.isArray(b.uhMultiDisplayRows) && b.uhMultiDisplayRows.length > 0);
@@ -293,7 +295,7 @@ function buildRincianHtml(emp) {
           ${index === 0 ? `<td class="tc rincian-no-cell" rowspan="${totalRows}">${no++}</td>` : ''}
           <td class="live-editable" contenteditable="true">${row.title}<br><span style="padding-left:12px">${row.days} hari &nbsp; X &nbsp; ${rp(row.rate)}</span></td>
           <td class="tr live-editable tr-amount" contenteditable="true" oninput="onRincianDocAmountChange()" style="vertical-align:top;">${rp(row.gross)}</td>
-          <td class="rincian-ket-cell live-editable" contenteditable="true">${row.detail}</td>
+          <td class="rincian-ket-cell live-editable" contenteditable="true">${[row.detail, index === 0 ? uhHariNote : ''].filter(Boolean).join('; ')}</td>
         </tr>`).join('');
 
       rincianRows += `

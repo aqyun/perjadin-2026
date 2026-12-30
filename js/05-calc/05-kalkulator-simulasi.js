@@ -803,7 +803,9 @@ function computeSimulasiData() {
 
   // 4. SECTION 4: UANG REPRESENTASI PEJABAT (OPSIONAL)
   const cbRep = !!document.getElementById('simCbRep')?.checked;
-  const repRate = cbRep ? (isDki ? 75000 : 150000) : 0;
+  // diklat/rapat di luar kota: tanpa uang representatif
+  const repGugur = !isDki && (document.getElementById('simJenisKegiatan')?.value || 'biasa') !== 'biasa';
+  const repRate = cbRep && !repGugur ? (isDki ? 75000 : 150000) : 0;
   const repTotal = repRate * hari;
 
   const lainCombinedTotal = repTotal;

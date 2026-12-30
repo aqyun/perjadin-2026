@@ -8,7 +8,9 @@ function getInitials(nama) {
 function renderEmployeeList() {
   const box = document.getElementById('empListBox');
   const q = document.getElementById('empSearch').value.toLowerCase();
-  const filtered = employees.filter(e => e.nama.toLowerCase().includes(q) || e.jabatan.toLowerCase().includes(q));
+  // pegawai nonaktif hanya tampil bila memang tercantum di perjalanan yang sedang dibuka
+  const filtered = employees.filter(e => (!e.nonaktif || selectedEmpIds.has(e.id))
+    && (e.nama.toLowerCase().includes(q) || e.jabatan.toLowerCase().includes(q)));
   box.innerHTML = filtered.map(e => `
     <div class="emp-item ${selectedEmpIds.has(e.id)?'selected':''}" onclick="toggleEmployee(${e.id})">
       <input type="checkbox" ${selectedEmpIds.has(e.id)?'checked':''} onclick="event.stopPropagation();toggleEmployee(${e.id})">
