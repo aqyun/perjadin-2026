@@ -106,6 +106,19 @@
             </div>
 
             <div id="rc_uhBody" class="rincian-pane-inner">
+              <div class="uhp-card">
+                <div class="uhp-head">
+                  <label for="rc_uhPaidDays" class="uhp-title">Hari Uang Harian Dibayar</label>
+                  <div class="uhp-stepper">
+                    <button type="button" aria-label="Kurangi satu hari" onclick="stepUhPaidDays(-1)">&minus;</button>
+                    <input type="number" id="rc_uhPaidDays" min="0" step="1" inputmode="numeric" onchange="onCockpitUHChange()">
+                    <button type="button" aria-label="Tambah satu hari" onclick="stepUhPaidDays(1)">+</button>
+                  </div>
+                </div>
+                <div id="rc_uhPaidPips" class="uhp-pips"></div>
+                <small id="rc_uhPaidInfo" class="uhp-info"></small>
+              </div>
+              <div id="rc_repInfo" class="uhp-note" style="display:none">Uang representatif tidak dibayarkan: agenda diklat/rapat di luar kota.</div>
               <div class="rincian-uh-top-grid">
                 <div class="form-group">
                   <label for="rc_uhPercent" class="field-label-pro">Skema Uang Harian</label>
@@ -133,6 +146,7 @@
                   <label for="rc_jenisKeg" class="field-label-pro">Jenis Kegiatan</label>
                   <select id="rc_jenisKeg" class="field-select-pro" onchange="onCockpitUHChange()">
                     <option value="biasa">Perjalanan Dinas Biasa</option>
+                    <option value="rapat">Rapat / Bimbingan Teknis</option>
                     <option value="fullboard">Fullboard</option>
                     <option value="fullday">Fullday</option>
                     <option value="residence">Rapat Biasa</option>

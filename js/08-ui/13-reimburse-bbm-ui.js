@@ -166,7 +166,7 @@ function resolveBbmPelaksanaIdentity(rawNama, fallbackNip) {
       // Cocokkan lewat unsur nama (mis. "Aqyun (Kompu)" -> pegawai bernama Aqyun)
       const tokens = raw.toLowerCase().match(/[a-z]{3,}/g) || [];
       const candidates = employees.filter(p => {
-        if (!p || !p.nama) return false;
+        if (!p || !p.nama || p.nonaktif) return false;
         const nameTokens = p.nama.toLowerCase().match(/[a-z]{3,}/g) || [];
         return tokens.some(t => nameTokens.includes(t));
       });

@@ -14,6 +14,15 @@ function getUhFacilityRate(baseRate, facility) {
   return rate;
 }
 
+// Jumlah hari uang harian yang benar-benar dibayarkan (bisa lebih sedikit dari lama tugas di SPT,
+// misal ada hari yang hanya pertanggungjawaban tiket). Kosong = semua hari.
+function getUhPaidDays(cfg, tripDays) {
+  const v = cfg && cfg.uhPaidDays;
+  if (v === null || v === undefined || v === '') return tripDays;
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) && n >= 0 ? Math.min(n, tripDays) : tripDays;
+}
+
 function getMixedUhDayCounts(cfg, totalDays) {
   const legacyFacilityDays = Number(cfg.uhDaysKdo);
   const legacyDays = Number.isFinite(legacyFacilityDays) && legacyFacilityDays >= 0 ? legacyFacilityDays : 1;
@@ -909,6 +918,7 @@ function hitungBiaya(emp) {
   }
 
   const { days, nights } = getEmpDays(emp.id);
+  const uhPaid = getUhPaidDays(cfg, days);
   const cbUH = cfg.uhActive;
   const cbHotel = cfg.hotelActive;
   const uhPercent = cfg.uhPercent ?? (document.getElementById('uhPersentase')?.value || 1);
@@ -946,7 +956,7 @@ function hitungBiaya(emp) {
   } else {
     uhBaseRate = isKepSeribu ? 210000 : (sbm ? sbm.uh : 0);
     if (isMixedUh) {
-      const mixedDays = getMixedUhDayCounts(cfg, days);
+      const mixedDays = getMixedUhDayCounts(cfg, uhPaid);
       uhDaysKdo = mixedDays.daysKdo;
       uhDaysSewa = mixedDays.daysSewa;
       uhDaysFull = mixedDays.daysFull;
@@ -959,12 +969,12 @@ function hitungBiaya(emp) {
       uhGrossFull = Math.round(uhRateFull * uhDaysFull);
 
       const totalGross = uhGrossKdo + uhGrossSewa + uhGrossFull;
-      effectivePercent = (days > 0 && uhBaseRate > 0) ? (totalGross / (uhBaseRate * days)) : 0.8;
+      effectivePercent = (uhPaid > 0 && uhBaseRate > 0) ? (totalGross / (uhBaseRate * uhPaid)) : 0.8;
       uhTitle = `Uang Harian Campuran (${uhDaysKdo}h KDO, ${uhDaysSewa}h sewa, ${uhDaysFull}h mandiri)`;
     } else if (Number(uhPercent) === 0.6) {
       const facility = cfg.uhAlasan60 || 'Sewa Kendaraan';
       const facilityRate = getUhFacilityRate(uhBaseRate, facility);
-      uhGrossFacility = Math.round(facilityRate * days);
+      uhGrossFacility = Math.round(facilityRate * uhPaid);
       effectivePercent = uhBaseRate > 0 ? facilityRate / uhBaseRate : 0;
       uhTitle = facility === 'Menggunakan Kendaraan Dinas Operasional'
         ? 'Uang Harian'
@@ -975,8 +985,16 @@ function hitungBiaya(emp) {
     }
   }
 
-  const groupedUhLegs = groupUhLegsByProvince(legs);
-  const effectiveSingleDays = groupedUhLegs.length === 1 ? Math.max(days, groupedUhLegs[0].days) : days;
+  let sisaUh = uhPaid;
+  // Bila hari UH dikurangi, pemotongan diambil dari tujuan/provinsi paling akhir
+  const groupedUhLegs = groupUhLegsByProvince(legs).map(leg => {
+    if (uhPaid >= days) return leg;
+    const pakai = Math.min(sisaUh, Math.max(0, Number(leg.days) || 0));
+    sisaUh -= pakai;
+    return { ...leg, days: pakai };
+  });
+  const effectiveSingleDays = uhPaid < days ? uhPaid
+    : (groupedUhLegs.length === 1 ? Math.max(days, groupedUhLegs[0].days) : days);
   const isMultiProv = groupedUhLegs.length >= 2;
   let multiLegs = [];
   let uhMultiDisplayRows = [];
@@ -1100,7 +1118,9 @@ function hitungBiaya(emp) {
   const hotelRefundNote = hotelRef.note;
 
   const isKepalaBiro = /kepala biro/i.test(emp.jabatan || '');
-  const representatifRate = isKepalaBiro ? (isEmpOnlyDki ? 75000 : 150000) : 0;
+  // Di luar kota dengan agenda diklat/rapat (selain perjalanan dinas biasa): tanpa uang representatif
+  const representatifGugur = isKepalaBiro && !isEmpOnlyDki && jenisKeg !== 'biasa';
+  const representatifRate = isKepalaBiro && !representatifGugur ? (isEmpOnlyDki ? 75000 : 150000) : 0;
   const representatif = representatifRate * days;
 
   // DPR otomatis Rp 170.000 hanya jika tujuan DKI JAKARTA
@@ -1120,6 +1140,8 @@ function hitungBiaya(emp) {
     uhGross,
     uhBaseRate,
     uhDays: effectiveSingleDays,
+    uhTripDays: days,
+    uhPaidReduced: uhPaid < days,
     uhTitle,
     effectivePercent,
     jenisKeg,
@@ -1142,6 +1164,7 @@ function hitungBiaya(emp) {
     hotelDetails,
     representatif,
     representatifRate,
+    representatifGugur,
     dpr: dprVal,
     tiket: tiketVal,
     ticketGross,

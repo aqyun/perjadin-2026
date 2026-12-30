@@ -271,6 +271,13 @@ function renderRincianCockpit(targetEmpId) {
 
   // Pane 1: Uang Harian
   const uhActiveEl = document.getElementById('rc_uhActive');
+  const uhPaidEl = document.getElementById('rc_uhPaidDays');
+  if (uhPaidEl && typeof getEmpDays === 'function') {
+    const tugas = getEmpDays(empId).days;
+    uhPaidEl.max = tugas;
+    uhPaidEl.value = getUhPaidDays(cfg, tugas);
+    renderUhPaidPips(getUhPaidDays(cfg, tugas), tugas);
+  }
   const uhBodyEl = document.getElementById('rc_uhBody');
   const uhRateEl = document.getElementById('rc_uhRateHighlight');
   const uhPercentEl = document.getElementById('rc_uhPercent');
@@ -394,7 +401,7 @@ function renderRincianCockpit(targetEmpId) {
       const rateKdo = b.uhRateKdo ?? getUhFacilityRate(sbmUhRate, 'kdo');
       const rateSewa = b.uhRateSewa ?? getUhFacilityRate(sbmUhRate, 'sewa');
       const rateFull = b.uhRateFull ?? sbmUhRate;
-      const mixedDays = getMixedUhDayCounts(cfg, days);
+      const mixedDays = getMixedUhDayCounts(cfg, getUhPaidDays(cfg, days));
       const daysKdo = mixedDays.daysKdo;
       const daysSewa = mixedDays.daysSewa;
       const daysFull = mixedDays.daysFull;
@@ -520,27 +527,31 @@ function renderRincianCockpit(targetEmpId) {
     deductSummaryEl.innerHTML = `Total Potongan Konsumsi: <strong>${typeof rp === 'function' ? rp(totalDeduct) : 'Rp ' + totalDeduct}</strong>`;
   }
 
+  const repInfoEl = document.getElementById('rc_repInfo');
+  if (repInfoEl) repInfoEl.style.display = b.representatifGugur ? '' : 'none';
+
   // Update UH Effective Rate summary card
+  const hariUh = b.uhPaidReduced ? b.uhDays : days; // hari yang benar-benar dibayar
   const uhEffectiveRateEl = document.getElementById('rc_uhEffectiveRate');
   const uhEffectiveSubEl = document.getElementById('rc_uhEffectiveSub');
   if (uhEffectiveRateEl) {
     if (b.isMixedUh) {
-      const effectiveDailyRate = days > 0 ? Math.round(b.uhGross / days) : 0;
+      const effectiveDailyRate = hariUh > 0 ? Math.round(b.uhGross / hariUh) : 0;
       uhEffectiveRateEl.textContent = typeof rp === 'function' ? rp(effectiveDailyRate) : 'Rp ' + effectiveDailyRate;
     } else {
-      const effRate = days > 0 ? Math.round(b.uhGross / days) : 0;
+      const effRate = hariUh > 0 ? Math.round(b.uhGross / hariUh) : 0;
       uhEffectiveRateEl.textContent = typeof rp === 'function' ? rp(effRate) : 'Rp ' + effRate;
     }
   }
   if (uhEffectiveSubEl) {
     if (b.isMixedUh) {
-      uhEffectiveSubEl.textContent = `${b.uhDaysKdo}h KDO + ${b.uhDaysSewa}h sewa + ${b.uhDaysFull}h mandiri • Total ${days} hari`;
+      uhEffectiveSubEl.textContent = `${b.uhDaysKdo}h KDO + ${b.uhDaysSewa}h sewa + ${b.uhDaysFull}h mandiri • Total ${hariUh} hari`;
     } else if (Number(cfg.uhPercent) === 0.6 && supportsFacilityRule && isMultiProvUh) {
       const appliedNames = b.uhMultiLegDetails.filter(l => l.facilityApplies && !l.isDkiNoUh).map(l => l.provShort);
       const facText = appliedNames.length > 0
         ? `${isKdoFacility ? 'KDO' : 'Sewa kendaraan'} di ${appliedNames.join(', ')}`
         : 'Belum ada provinsi dipilih (100% penuh)';
-      uhEffectiveSubEl.textContent = `${facText} • ${days} hari dinas`;
+      uhEffectiveSubEl.textContent = `${facText} • ${hariUh} hari dibayar`;
     } else {
       const persenText = cfg.jenisKeg === 'diklat'
         ? 'Tarif Uang Harian Diklat'
@@ -549,7 +560,7 @@ function renderRincianCockpit(targetEmpId) {
         : Number(cfg.uhPercent) === 0.6
         ? (uhAlasanVal === 'Menggunakan Kendaraan Dinas Operasional' ? 'KDO • potong Rp170.000/hari' : 'Sewa kendaraan • 60% tarif SBM')
         : 'Uang Harian Penuh';
-      uhEffectiveSubEl.textContent = `${persenText} • ${days} hari dinas`;
+      uhEffectiveSubEl.textContent = `${persenText} • ${hariUh} hari dibayar`;
     }
   }
 
@@ -638,6 +649,33 @@ function renderRincianCockpit(targetEmpId) {
   }
 }
 
+// Kotak hari pada panel Uang Harian: hijau = dibayar, arsir = hanya pertanggungjawaban
+function renderUhPaidPips(paid, total) {
+  const box = document.getElementById('rc_uhPaidPips');
+  const info = document.getElementById('rc_uhPaidInfo');
+  if (box) {
+    box.innerHTML = Array.from({ length: Math.min(total, 31) }, (_, i) =>
+      `<button type="button" class="uhp-pip${i < paid ? ' on' : ''}" aria-pressed="${i < paid}" title="Bayar ${i + 1} hari" onclick="setUhPaidDays(${i + 1})">${i + 1}</button>`
+    ).join('');
+  }
+  if (info) {
+    info.textContent = paid < total
+      ? `${paid} dari ${total} hari SPT dibayar, ${total - paid} hari tanpa uang harian.`
+      : `Semua ${total} hari SPT dibayar. Ketuk angka bila ada hari yang hanya pertanggungjawaban tiket.`;
+  }
+}
+
+function setUhPaidDays(n) {
+  const el = document.getElementById('rc_uhPaidDays');
+  if (!el) return;
+  el.value = Math.max(0, Math.min(n, Number(el.max) || 0));
+  onCockpitUHChange();
+}
+
+function stepUhPaidDays(delta) {
+  setUhPaidDays((parseInt(document.getElementById('rc_uhPaidDays')?.value, 10) || 0) + delta);
+}
+
 function onCockpitUHChange(isBlur = false) {
   const select = document.getElementById('rincianPegawai');
   if (!select || select.value === '') return;
@@ -652,12 +690,17 @@ function onCockpitUHChange(isBlur = false) {
   cfg.jenisKeg = document.getElementById('rc_jenisKeg')?.value || 'biasa';
 
   const { days } = typeof getEmpDays === 'function' ? getEmpDays(empId) : { days: 1 };
+  const paidEl = document.getElementById('rc_uhPaidDays');
+  if (paidEl) {
+    const n = parseInt(paidEl.value, 10);
+    cfg.uhPaidDays = Number.isFinite(n) && n >= 0 && n < days ? n : null;
+  }
   const uhAlasanVal = (cfg.uhPercent === 'custom')
     ? (document.getElementById('rc_uhAlasan60')?.value || cfg.uhAlasan60 || 'Sewa Kendaraan')
     : (document.getElementById('rc_uhAlasan60')?.value || cfg.uhAlasan60 || 'Sewa Kendaraan');
   if (uhAlasanVal) cfg.uhAlasan60 = uhAlasanVal;
   if (cfg.uhPercent === 'custom') {
-    const mixedDays = getMixedUhDayCounts(cfg, days);
+    const mixedDays = getMixedUhDayCounts(cfg, getUhPaidDays(cfg, days));
     cfg.uhDaysKdo = mixedDays.daysKdo;
     cfg.uhDaysSewa = mixedDays.daysSewa;
     cfg.uhDaysFull = mixedDays.daysFull;
@@ -687,7 +730,8 @@ function onCockpitUHMixedDaysChange(trigger) {
 
   const cfg = getEmployeeCostConfig(empId);
   cfg.isCustomized = true;
-  const { days } = typeof getEmpDays === 'function' ? getEmpDays(empId) : { days: 1 };
+  const { days: hariTugas } = typeof getEmpDays === 'function' ? getEmpDays(empId) : { days: 1 };
+  const days = getUhPaidDays(cfg, hariTugas); // campuran dibagi dari hari yang dibayar
 
   let kdoVal = parseInt(document.getElementById('rc_uhDaysKdo')?.value, 10);
   let sewaVal = parseInt(document.getElementById('rc_uhDaysSewa')?.value, 10);
